@@ -1,8 +1,20 @@
 # CAMADA 0 · Doc 02 — Arquitetura de Energia (127 V AC → 24 V → 12 V / 5 V / 3,3 V)
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 > ⛔ **REVISÃO PROVISÓRIA — NÃO MONTAR NEM COMPRAR OS ITENS DE POTÊNCIA.** A proposta
-> atual substitui o PTC de 24 V/80 W por um PTC de 12 V/50 W, T2 por 24→5 V/5 A
-> e T3 por 24→12 V/20 A. Os dados e procedimentos legados abaixo não descrevem essa
+> **SUPERADO PELO RETROFIT DE 07/11/2026:** o PTC é de **12 V / 15 W**, T2 é
+> 24→5 V/5 A e T3 é **24→12 V/10 A** — e o **Peltier saiu do barramento de 24 V
+> para o ramal de 12 V**. Os dados e procedimentos legados abaixo não descrevem essa
 > topologia. Use a nova especificação em [§2.12](#212-proposta-provisoria-t2-t3-e-ptc-12-v).
 > A faixa real de entrada de T2, o modelo exato dos conversores, F3/cabos e o corte
 > CC independente do PTC ainda não foram validados.
@@ -19,7 +31,7 @@
 >
 > | Mudança | Consequência |
 > |---|---|
-> | **2× Peltier em série** e **PTC de 24 V** ligam **direto no barramento de 24 V** | A potência térmica não passa por conversor nenhum |
+> | **2× Peltier em série** e **PTC de 24 V** ligam **direto no barramento de 24 V** | A potência térmica não passa por conversor nenhum — ❌ **não vale mais:** com uma pastilha, a potência térmica é 12 V e passa pelo T3 |
 > | **T1 (XL4016 de 8 A) foi ELIMINADO** | Um módulo a menos, ~10 W a menos de calor, um ponto de falha a menos |
 > | **P1 vira poste de DERIVAÇÃO** (bornes + medidor), não mais de transformação | Ganha uma analogia nova: consumidor industrial atendido em tensão primária |
 > | **T2 e T3 = módulos LM2596 com display** | Tensão de saída **visível ao público** e proteções (térmica + curto) **nativas no chip** |
@@ -145,7 +157,17 @@ Em corrente contínua **não existe fase** (fase é um conceito de corrente alte
 | Neutro comum | **Retorno comum (0 V)** | ✅ Sim |
 | Cada regulador puxa de 1 fase | Cada conversor **ou carga direta** é alimentado por 1 ramal com **fusível próprio** | ✅ Sim, e é boa prática |
 
-> 📌 **Nota da arquitetura adotada:** dos 3 ramais, apenas **R2 e R3 terminam em conversor**. O **R1 entrega os 24 V direto à carga** (Peltier e PTC, via BTS7960) — é o ramal de maior corrente e o único sem transformação. Isso não é uma exceção improvisada: é exatamente o desenho de uma rede real, onde só existe transformador onde há necessidade de mudar de tensão.
+> 📌 **Nota da arquitetura adotada — MUDOU NO RETROFIT.** Antes, dos 3 ramais apenas
+> R2 e R3 terminavam em conversor: o R1 entregava 24 V direto à carga (duas pastilhas
+> Peltier em série e PTC de 24 V), e era o único ramal sem transformação.
+>
+> **Com uma única pastilha, a carga térmica passou a ser de 12 V**, então o R1 também
+> termina em conversor (o T3, agora de 10 A). Perdeu-se o ramal "sem transformação",
+> que era um bom argumento didático — a rede real só transforma onde precisa mudar de
+> tensão. O que se ganhou foi um Peltier operando na tensão nominal dele: **uma**
+> pastilha TEC1-12706 é um componente de 12 V, e alimentá-la com 24 V a destruiria.
+> O argumento didático da seletividade por ramal continua inteiro; o do "ramal direto"
+> não.
 
 Na maquete, 3 condutores de +24 V na cruzeta + 1 condutor de 0 V embaixo fica **visualmente idêntico a uma linha de distribuição trifásica com neutro**. E eletricamente é a prática industrial correta: **seletividade** — um curto no ramal da ventilação abre só o fusível dele, sem derrubar o comando.
 
@@ -170,9 +192,9 @@ Na maquete, 3 condutores de +24 V na cruzeta + 1 condutor de 0 V embaixo fica **
 ┌─────────────────────────────────▼───────────────────────────────────────┐
 │ NÍVEL 2 — TRANSMISSÃO                              (POSTES da maquete)  │
 │                                                                          │
-│  [F1 10A]─► R1 +24 V ──┐  vermelho 1,00 mm²  (ramal de POTÊNCIA)        │
-│  [F2 2A] ─► R2 +24 V ──┼── marrom  0,50 mm²  } 3 condutores COBERTOS    │
-│  [F3 2A] ─► R3 +24 V ──┘  cinza    0,50 mm²    na CRUZETA (as "fases")  │
+│  [F1 7,5A]► R1 +24 V ──┐  vermelho 1,00 mm²  (ramal de POTÊNCIA)        │
+│  [F2 1A] ─► R2 +24 V ──┼── marrom  0,50 mm²  } 3 condutores COBERTOS    │
+│  [F5 1A] ─► R3 +24 V ──┘  cinza    0,50 mm²    na CRUZETA (as "fases")  │
 │             0 V   ─────── azul claro 1,50 mm², 40 mm abaixo ("neutro")  │
 └──────┬──────────────┬──────────────┬────────────────────────────────────┘
        │              │              │
@@ -188,16 +210,21 @@ Na maquete, 3 condutores de +24 V na cruzeta + 1 condutor de 0 V embaixo fica **
 ┌──────▼────────────────▼───────────────▼─────────────────────────────────┐
 │ NÍVEL 4 — CONSUMO                                    (PAINEL + CÂMARA)  │
 │                                                                          │
-│ 24 V POT ─[KM1]─► BTS #1 ─► 2× PELTIER EM SÉRIE   (6,0 A · 144 W)       │
-│                   BTS #2 ─► PTC CERÂMICO 24 V     (3,3 A · 80 W)        │
-│                             ⤷ intertravados por software: nunca juntos  │
+│ 24 V POT ─[KM1]─► T3 (24→12 V / 10 A) ──► BD-12V                        │
+│                     ⚠ o KM1 corta o que ALIMENTA o T3: é assim que a     │
+│                       emergência derruba a carga térmica (ver §2.2)      │
 │                                                                          │
-│  5 V ──► Arduino · tela ES3C28P · RTC · lógica dos BTS · LEDs da rua    │
+│ BD-12V ─[F4 10A]─┬─► MOS1 ─► 1× PELTIER TEC1-12706  (5,74 A · 69 W)     │
+│                  ├─► MOS2 ─[F3 3A]─► PTC 12 V/15 W  (1,25 A · 15 W)     │
+│                  │      ⤷ bivalente: refrigera OU aquece, nunca juntos  │
+│                  ├─► ventoinha do dissipador + 2 fans dos dutos (0,5 A)  │
+│                  └─► 8 posições de ensaio, 1 fusível de 1 A cada (80 mA) │
+│                                       TOTAL do ramal: 5,42 A (pico 6,57) │
 │                                                                          │
-│ 12 V AUX ──► 2× cooler externo das Peltier · 4 fans internas            │
-│              cooler dos BTS7960                                          │
+│  5 V ──► Arduino Mega · OLED 0,96" I2C · RTC · módulo de 8 relés        │
+│          · lógica dos MOSFET · LEDs da rua                (0,83 A)      │
 │                                                                          │
-│ 24 V SERV ─► DNLCB30 ─► ESP32 3,3 V · bobina do KM1 · N4AIC24           │
+│ 24 V SERV ─► ESP32 3,3 V · bobina do KM1 · N4AIC24                      │
 │        (serviços permanentes: sobrevivem ao cogumelo de emergência)     │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
@@ -208,10 +235,70 @@ Na maquete, 3 condutores de +24 V na cruzeta + 1 condutor de 0 V embaixo fica **
 
 | Barramento | Origem | Passa pelo KM1? | Alimenta |
 |---|---|---|---|
-| **BD-POT** — 24 V de **potência** | Ramal R1 (P1) | ✅ **Sim** — cai com a emergência | Entrada VCC dos 2 BTS7960 |
-| **BD-24V** — 24 V de **serviços** | Ramal R3 | ❌ Não — permanente | DNLCB30/ESP32, bobina do KM1, **N4AIC24** (o instrumento) |
+| **BD-POT** — 24 V de **potência** | Ramal R1 (P1) | ✅ **Sim** — cai com a emergência | **Entrada do T3** (que alimenta o ramal de 12 V) |
+| **BD-12V** — 12 V de potência | Saída do T3 | ✅ Sim, por consequência | Peltier (MOS1), PTC (MOS2), ventoinhas, 8 posições |
+| **BD-24V** — 24 V de **serviços** | Ramal R3 | ❌ Não — permanente | ESP32, bobina do KM1, **N4AIC24** (o instrumento) |
 
-> Essa separação é o que permite a emergência **derrubar a potência sem derrubar a supervisão**: com o botão socado, os atuadores morrem em hardware, mas o ESP32 continua ligado e publica o evento por MQTT. É exatamente o comportamento de um painel industrial de verdade.
+> ⚠️ **O que o retrofit mudou aqui, e é a mudança mais importante deste documento:**
+> antes o KM1 cortava os 24 V que iam **direto** nas pontes-H. Agora a carga térmica
+> está em 12 V, atrás do T3 — então **o KM1 tem de cortar a entrada do T3**. Se
+> alguém ligar o T3 no barramento permanente (BD-24V) "porque é só um conversor", a
+> emergência deixa de derrubar o Peltier: o botão socado e a pastilha continuando a
+> operar. É um erro fácil de cometer na montagem e silencioso no ensaio.
+>
+> Essa separação é o que permite a emergência **derrubar a potência sem derrubar a
+> supervisão**: com o botão socado, os atuadores morrem em hardware, mas o ESP32
+> continua ligado e publica o evento por MQTT. É exatamente o comportamento de um
+> painel industrial de verdade.
+
+---
+
+## 2.2-R Árvore de cargas do retrofit (07/11/2026)
+
+Números calculados por `dimensionamento_eletrico_retrofit.py`, na raiz do projeto.
+A corrente da pastilha não é estimativa: sai do modelo térmico
+(`termica_v13.py`) resolvido no ponto de operação.
+
+### A pastilha Peltier em 12 V
+
+| Condição | Corrente | Potência elétrica |
+|---|---|---|
+| **Arranque** (câmara ainda a 25 °C) | **5,74 A** | 68,9 W |
+| Regime (equilíbrio a −10,8 °C) | 4,84 A | 58,1 W |
+
+O **arranque** é o número que dimensiona fusível e condutor: com a câmara na
+temperatura ambiente o lado frio não tem carga, o ΔT da pastilha é zero e a
+corrente é a máxima do ciclo.
+
+### Ramal de 12 V — modo frio (pior caso)
+
+| Carga | Contínua | Pico |
+|---|---|---|
+| Pastilha Peltier (MOS1) | 4,84 A | 5,74 A |
+| Ventoinha do dissipador quente | 0,20 A | 0,30 A |
+| 2× ventoinha dos dutos 40 mm | 0,30 A | 0,45 A |
+| 8 posições de ensaio (LED + 1 kΩ) | 0,08 A | 0,08 A |
+| **Total** | **5,42 A** | **6,57 A** |
+
+No **modo quente** o PTC substitui a pastilha (controle bivalente: refrigera
+**ou** aquece, nunca os dois), e o ramal cai para 1,83 A. O dimensionamento segue
+o modo frio, que é o maior.
+
+### Ramal de 5 V e barramento de 24 V
+
+| Ramal | Contínua | Pico |
+|---|---|---|
+| 5 V (Mega, ESP32, OLED, 8 relés, MAX485/RTC/nível) | 0,83 A | 1,22 A |
+| **24 V na saída da fonte** (T3 + T2 refletidos, N4AIC24, KM1, sinaleiros) | **4,18 A** | — |
+
+A fonte é de 10 A: **folga de 58 %**. Rendimento de conversor adotado: 0,88
+(hipótese de catálogo, a confirmar na bancada).
+
+> 📌 **Por que o barramento de 24 V ficou mais leve que antes:** a potência térmica
+> saiu dele. Antes, 144 W de Peltier mais 80 W de PTC passavam direto em 24 V;
+> agora os mesmos watts passam em 12 V, atrás do T3, e o que o barramento de 24 V
+> vê é o **T3 refletido** — 3,73 A em vez dos ~6 A de potência direta. Isso é
+> consequência de rendimento e tensão, não economia de energia.
 
 ---
 
@@ -827,7 +914,7 @@ projeto de proteção/corte CC para o ramal do PTC.
 | Identificação | Proposta | Estado |
 |---|---|---|
 | T2 | 24 V → 5,0 V / 5 A (25 W) | Confirmar faixa máxima de entrada com a tensão máxima real da fonte e transientes; saída de 5,0 V não é alimentação direta aprovada do pino 5V do Mega |
-| T3 | 24 V → 12 V / 20 A (240 W) | Corrente anunciada não valida operação contínua, dissipação nem proteções do modelo exato |
+| T3 | **24 V → 12 V / 10 A** (120 W) | Dimensionado para 6,57 A de pico do ramal (60 % de folga). ⚠️ "10 A" tem de ser **contínuo**, não de pico: não servem LM2596 de 3 A nem XL4016 de 8 A nominais (~5 A reais). Preferir módulo fechado ou com dissipador |
 | PTC | 12 V / 50 W ≈ **4,17 A** | Proposta; identificar elemento, temperatura, ventilação e ficha antes de comprar |
 | BD-AUX | 12 V permanente para ventoinhas e serviços | Permanece separado do ramal comutado do aquecedor |
 | Ramal PTC 12 V | Saída do T3, carga independente das ventoinhas | Topologia de corte DC, proteção, condutores e retorno ainda por dimensionar; F3 legado de 2 A não foi validado |

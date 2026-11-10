@@ -168,7 +168,7 @@ export const COMPONENTES=[
   {
     "id": "SENS",
     "pc": "PC-2",
-    "nome": "AM2315C — temperatura e umidade",
+    "nome": "DS18B20 S1 — temperatura do ar (sensor do PID)",
     "tipo": "sensor",
     "x": 402,
     "y": 310,
@@ -649,7 +649,7 @@ export const PECAS3D=[
         "t": 0.85
       }
     ],
-    "nome": "AM2315C",
+    "nome": "DS18B20 S1",
     "cor": "#f76707",
     "pc": "PC-2",
     "caixa": [
@@ -959,7 +959,7 @@ export const PRENSAS3D=[
     "cor": "#1971c2",
     "x": 155,
     "z": 228,
-    "diz": "As 8 posições de ensaio, o AM2315C, o DS18B20 e os dois tacômetros. Carrega os ~80 mA que estão sendo medidos e os pulsos do I²C.",
+    "diz": "As 8 posições de ensaio, as 3 sondas DS18B20 de dentro da câmara (num só barramento 1-Wire) e os dois tacômetros. Carrega os ~80 mA que estão sendo medidos e os pulsos do 1-Wire.",
     "porque": "⚠️ PG11 e não PG9: 8 retornos de 0,5 mm² mais 9 condutores de sinal dão 9,5 mm de feixe, e o PG9 aperta até 8 mm — não fecharia com as 8 posições ligadas. Sobram 0,5 mm; se quiser folga, use PG13,5. O PG9-3 do painel cresce junto, porque é o mesmo feixe."
   }
 ];
@@ -1224,13 +1224,13 @@ export const TRAVESSIA=[
     "de": "N4AIC24 · I1 a I8",
     "mm": "0,5 mm²",
     "condutores": 12,
-    "nota": "⚠️ 8 retornos de 0,5 mm² mais os 4 fios do AM2315C dão 9,5 mm de feixe com os 3 do DS18B20 e os 2 dos tacômetros. O PG9 aperta até 8 mm e não fecharia: este furo é PG11, no painel e na parede."
+    "nota": "⚠️ 8 retornos de 0,5 mm², mais 3 fios do barramento 1-Wire (as 3 sondas DS18B20 de dentro compartilham VCC/DATA/GND) e 2 dos tacômetros: 13 condutores, ~8,3 mm de feixe. Eram 17 e 9,5 mm quando o AM2315C levava 4 fios próprios. O PG9 aperta até 8 mm e ficaria no limite: este furo continua PG11, no painel e na parede."
   },
   {
     "pc": "PC-2",
     "g": "Sinal",
     "n": 4,
-    "o": "AM2315C (VCC GND SDA SCL)",
+    "o": "DS18B20 S1/S2/S3 (VCC GND DATA — um barramento)",
     "de": "Mega + BD-5V",
     "mm": "0,25 mm²",
     "condutores": 12

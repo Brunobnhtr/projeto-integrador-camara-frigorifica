@@ -1675,7 +1675,7 @@ export const COMPONENTES=[
       }
     ],
     "avisos": [
-      "📌 Cresceu de 10 para 12 pontos quando o AM2315C ganhou saída própria. A carga estimada é de cerca de 0,7 A; T2 está proposto em 5 A, mas o modelo e a capacidade contínua não foram confirmados."
+      "📌 Cresceu de 10 para 12 pontos quando o barramento 1-Wire dos DS18B20 ganhou saída própria (o AM2315C saiu do projeto em 10/11/2026). A carga estimada é de cerca de 0,7 A; T2 está proposto em 5 A, mas o modelo e a capacidade contínua não foram confirmados."
     ],
     "nota": "Alimentação produzida e distribuída dentro do painel. Em emergência a lógica/ventilação permanece ativa; Q0 desliga a alimentação geral."
   },

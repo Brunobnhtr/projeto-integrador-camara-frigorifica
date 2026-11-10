@@ -1,5 +1,16 @@
 # CAMADA 3 · Doc 31 — Comando, Proteções e Aterramento
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 > O acionamento do processo numa **cadeia única com um selo só**, a emergência em hardware, o que fica em software, a seletividade das proteções e o aterramento. **É o documento com mais conteúdo puro de eletrotécnica do projeto.**
 >
 > ✅ **Pré-requisito:** [Doc 30](30_forca_e_distribuicao.md) — força energizada e medida.
@@ -43,6 +54,50 @@
 > corrente independente do BTS e meio de interrupção DC independente do KM1; componentes,
 > topologia e dimensionamento ainda não foram selecionados nem validados. Não considerar
 > o trip por software como proteção para esses modos combinados.
+
+### 0. O que o retrofit fez com esta árvore de proteções (07/11/2026)
+
+**A mudança de potência do PTC mexeu na própria justificativa de ST-1 e ST-2.**
+
+O PTC passou de 50 W (e, em versões anteriores, 80 W / 24 V) para **12 V / 15 W**.
+Numa câmara de 8,89 L com 20 mm de isolante, o modelo térmico
+(`analise_termica_tec.py`, cenário 3) calcula o **pior caso com o controle em
+falha, PWM travado em 100 %**:
+
+| PTC | Pior caso a 25 °C de ambiente | Pior caso a 30 °C | Acima do limite do PMMA (~80 °C)? |
+|---|---|---|---|
+| **15 W (escolhido)** | **66 °C** | 71 °C | ❌ Não |
+| 30 W | 100 °C | 105 °C | ✅ Sim |
+| 50 W | 145 °C | 150 °C | ✅ Sim |
+| 80 W (projeto original) | 213 °C | 218 °C | ✅ Sim |
+
+> ⭐ **Isto muda a natureza do problema.** ST-1 e ST-2 existiam porque uma falha de
+> controle com 50–80 W levava a câmara a uma temperatura capaz de amolecer o
+> acrílico e queimar o aquecedor — ou seja, **a proteção tinha de ser em hardware,
+> porque a física não protegia**. Com 15 W, o pior caso de falha total do controle
+> para em **66 °C**, abaixo do limite prático do PMMA.
+>
+> A proteção passou a estar **no dimensionamento**, não num termostato. Isso é
+> coerente com a decisão registrada de não usar ST-1/ST-2 — mas agora a
+> justificativa é um número, não uma preferência.
+
+**O que isso NÃO dispensa:**
+
+1. **O PWM continua obrigatório.** 15 W fixos levariam a câmara a 66 °C, bem acima
+   do alvo de 50 °C. Controlar continua sendo trabalho do firmware.
+2. **F3 continua existindo**, agora em **3 A** (contra os 5 A anteriores): ele
+   protege o **cabo** do ramal do PTC, não a temperatura da câmara. O valor é
+   fixado pela corrente de partida do PTC frio, estimada em 1,6 × 1,25 A.
+3. **O sensor de sobretemperatura em software continua necessário** — não para
+   evitar incêndio, mas para abortar o ensaio e registrar a falha.
+4. **66 °C ainda queima a mão.** O limite de 60 °C na parede próxima ao PTC segue
+   valendo como critério de ensaio, e a câmara continua não podendo ser aberta
+   logo após o ciclo quente.
+5. **Confirmar a potência real do PTC comprado.** Se chegar um de 30 W em vez de
+   15 W, a tabela acima volta para a linha de 100 °C e **a discussão de ST-1/ST-2
+   volta inteira**. Medir a resistência a frio antes de energizar.
+
+---
 
 ### 1. Proteção térmica do PTC — ⛔ PROPOSTA NÃO APROVADA PARA ENERGIZAÇÃO
 
@@ -140,7 +195,8 @@ desapareceria sem ninguém notar.
 
 A V7 pedia exclusão mútua por hardware (o contato NF de um abrindo a bobina do
 outro). **Isso não foi implementado**, e a razão é honesta: os dois são acionados
-por **BTS7960**, que não tem bobina — tem `R_EN`, `L_EN` e `PWM`. Fazer exclusão
+por **módulo MOSFET** (antes BTS7960), que não tem bobina — tem um pino de gatilho
+com PWM. Fazer exclusão
 mútua por hardware exigiria mais um módulo de relé só para espelhar o estado de um
 dos canais, e o ganho seria pequeno:
 
@@ -158,7 +214,12 @@ independentemente do DS18B20 e do PID. **Ainda não está demonstrado** que um
 termostato de 70 °C com a tolerância proposta proteja o tipo real de acrílico;
 ver requisitos de compra e ensaio do item 1.
 
-> ⚠️ **Sobre o BTS7960:** ele é um **driver de MOSFET**, não um relé. Tem pinos
+> ⚠️ **Sobre o módulo MOSFET (MOS1/MOS2), que substituiu o BTS7960:** ele é um
+> **semicondutor**, não um relé. O argumento abaixo valia para a ponte-H e vale
+> ainda mais diretamente agora: o módulo MOSFET tem um pino de gatilho e nada de
+> bobina. Falar em "bobina do MOSFET" está errado do mesmo jeito.
+>
+> 📜 Texto original, sobre o BTS7960: ele é um **driver de MOSFET**, não um relé. Tem pinos
 > `R_EN`, `L_EN` e `PWM` — **não tem bobina**. Qualquer texto deste repositório que
 > fale em "bobina do BTS7960" está errado. O intertravamento nele é feito
 > **puxando os dois `EN` para o nível inativo por um contato NF**, além do corte
@@ -312,24 +373,34 @@ Esta é a confusão mais fácil de ter, e vale deixar explícita: **potência e 
 
   FONTE 24 V                                    ARDUINO
       │                                            │
-   [F1 10A]                                    D4 (enable)
-      │                                        D5 (PWM 1 Hz)
+   [F1 7,5A]                                   D5 (PWM do Peltier)
+      │                                        D6 (PWM do PTC)
    poste P1                                        │
       │                                            │  fios de 0,25 mm²
    [ KM1 ]  ◄── abre só na emergência/STOP         │
       │                                            │
-   BD-POT ──────────────► B+ ┌──────────────┐ ◄────┘
-                             │   BTS7960    │
-                             │  (os MOSFETs)│
-                             └──────┬───────┘
-                                 M+ │ M−
-                                    ▼
-                              2× PELTIER
+   BD-POT                                          │
+      │                                            │
+   [ T3 24→12 V / 10 A ]  ⚠ o KM1 corta AQUI       │
+      │                                            │
+   BD-12V ─[F4 10A]──────► V+ ┌──────────────┐ ◄───┘ (gatilho 3,3–5 V)
+                              │ MOS1 / MOS2  │
+                              │  (o MOSFET)  │
+                              └──────┬───────┘
+                                     │ dreno
+                                     ▼
+                     1× PELTIER (MOS1) · PTC 15 W (MOS2)
 ```
 
-**O comando vai `Arduino → BTS → Peltier`.** Nunca `Arduino → relé → BTS`.
+**O comando vai `Arduino → MOSFET → carga`.** Nunca `Arduino → relé → MOSFET`.
 
-| | **KM1 (relé)** | **BTS7960** |
+> 🔄 **O que o retrofit mudou neste diagrama:** a ponte-H BTS7960 virou **módulo
+> MOSFET**, e a carga saiu de 24 V para **12 V, atrás do T3**. O ponto de corte do
+> KM1 mudou de lugar: ele agora interrompe **a entrada do T3**. Se o T3 for ligado
+> no barramento permanente, a emergência deixa de derrubar o Peltier — botão socado
+> e pastilha operando.
+
+| | **KM1 (relé)** | **MOS1 / MOS2 (módulo MOSFET)** |
 |---|---|---|
 | Função | Chave de **segurança** | Chave de **controle** |
 | Quem comanda | **As botoeiras**, em hardware | O Arduino, em software |
@@ -388,13 +459,30 @@ O acionamento precisa satisfazer quatro exigências **ao mesmo tempo**:
 ╚════════════════════════════════════════════════════════════════════════════╝
                     │ KM1 · contatos de potência independentes (HH64P / LY4NJ 14 pinos · 10 A)
                     ▼
-   P1 (24 V) ──► KM1 (Polo 1: 9→5)   ──► BD-POT ──► BTS #1 (Peltier)
-   P2 (12 V) ──► KM1 (Polo 2: 10→6)  ──► BD-PTC ──► BTS #2 (PTC)
+   P1 (24 V) ──► KM1 (Polo 1: 9→5)   ──► BD-POT ──► T3 (24→12 V / 10 A)
+                                                      │
+                                           BD-12V ─[F4 10A]─┬─► MOS1 ─► PELTIER
+                                                            └─► MOS2 ─[F3 3A]─► PTC
+   P2        ──► KM1 (Polo 2: 10→6)  ──► reserva / 2.º corte do mesmo ramal
    Selo      ──► KM1 (Polo 3: 11→7)  ──► A1 (auto-retenção)
    Reserva   ──► KM1 (Polo 4: 12→8)  ──► livre / sinal auxiliar
 ```
 
 ⭐ **Leia a malha de cima para baixo e o projeto inteiro cabe em três frases.** Os dois blocos NF estão em série: qualquer um aberto derruba a bobina. O selo está em paralelo com o verde: solto o botão, o relé se segura sozinho. O KA1 está em série no retorno: o firmware pode derrubar, nunca segurar.
+
+> 🔄 **Simplificação trazida pelo retrofit.** Antes o KM1 precisava de **dois polos
+> de potência**, um para o ramal de 24 V das pastilhas e outro para o ramal do PTC.
+> Agora as duas cargas térmicas estão no **mesmo ramal de 12 V**, atrás do mesmo T3
+> — então **um polo basta** para derrubar as duas. O Polo 2 fica como reserva, e usá-lo
+> como segundo corte em série no mesmo ramal é melhoria de confiabilidade (cobre
+> contato soldado), não requisito.
+>
+> ⚠️ **O risco novo é o oposto do antigo:** como o corte agora é único e fica
+> **antes** de um conversor chaveado, o T3 tem capacitor de entrada e de saída. Ao
+> abrir o KM1, a energia armazenada ainda alimenta a carga por alguns instantes.
+> Não é risco de choque (12 V, SELV), mas **a pastilha não para instantaneamente**:
+> medir esse tempo de decaimento no comissionamento e registrá-lo, em vez de
+> afirmar "corte imediato" como nas versões anteriores deste documento.
 
 ### O que acontece em cada situação
 

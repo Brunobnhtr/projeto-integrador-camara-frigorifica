@@ -1,5 +1,16 @@
 # CAMADA 3 · Doc 33 — Componentes Discretos e Módulos de Interface
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 > **Este documento responde a uma pergunta específica:** *"se os módulos já vêm com proteção, por que ainda preciso pendurar resistor e capacitor neles?"*
 >
 > ⚠️ **E ele mudou de nome em 19/08/2026.** Chamava-se "Placa de Interface e Componentes
@@ -45,8 +56,8 @@ Este é o quadro para gravar. Cada componente discreto do projeto se encaixa em 
 
 | # | Papel | Componente aqui | O que ele realmente faz |
 |---|---|---|---|
-| 1 | **Definir estado seguro** | 10 kΩ pull-down no `R_EN` | Responde à pergunta *"o que vale quando ninguém está comandando?"*. Sem ele, a resposta é "depende" — e "depende" não é resposta aceitável em segurança |
-| 2 | **Condicionar sinal** | 100 nF nos pinos `IS` | Limpa o ruído que **o cabo** captou. Não protege nada — melhora uma medição |
+| 1 | **Definir estado seguro** | 10 kΩ pull-down no **gatilho** do módulo MOSFET (era no `R_EN`) | Responde à pergunta *"o que vale quando ninguém está comandando?"*. Sem ele, a resposta é "depende" — e "depende" não é resposta aceitável em segurança. **No retrofit virou a única camada de desligamento independente do duty** |
+| 2 | ~~**Condicionar sinal**~~ | ~~100 nF nos pinos `IS`~~ ❌ **retirado** | O módulo MOSFET não tem pino `IS`. A medição passou para o **INA219 por I2C**, que não usa entrada analógica |
 | 3 | **Fazer parte do protocolo** | 4,7 kΩ do 1-Wire | O barramento 1-Wire é dreno aberto por definição: **o resistor É o barramento**. Sem ele não existe comunicação, nem com fio perfeito |
 | 4 | **Adaptar escala de medição** | Divisor 22 kΩ / 4,7 kΩ | Transforma 24 V em 4,2 V para o Arduino conseguir ler. É um **instrumento de medida**, não uma proteção |
 | 5 | **Definir ponto de operação** | 220 Ω dos LEDs da maquete | Um LED é um diodo: não tem resistência que limite a própria corrente. Quem escolhe o brilho escolhe o resistor |
@@ -84,7 +95,7 @@ Os componentes são necessários. Soldá-los no meio do cabo com fita isolante, 
 | Onde | Quais | Motivo |
 |---|---|---|
 | **Placa de Interface (PI-1)** em caixa DIN, ao lado do Arduino | 6 componentes + 1 CI | Todos precisam estar eletricamente junto ao Arduino |
-| **Soldado no próprio BTS7960** | 2 resistores de 10 kΩ | Precisam estar no terminal do driver, e a razão é de segurança (§33.4) |
+| **Soldado no próprio módulo MOSFET** | 2 resistores de 10 kΩ | Precisam estar no terminal de gatilho do módulo, e a razão é de segurança (§33.4) |
 | **Na base de cada poste de iluminação da maquete** | 4 resistores de 220 Ω | Ficam junto do LED que limitam, longe do painel (§33.2) |
 
 ---
@@ -95,7 +106,29 @@ Os componentes são necessários. Soldá-los no meio do cabo com fita isolante, 
 
 ---
 
-### C1 e C2 — Capacitor cerâmico 100 nF · filtro dos pinos IS
+### C1 e C2 — Capacitor cerâmico 100 nF · filtro dos pinos IS — ❌ **RETIRADOS NO RETROFIT**
+
+> 🔴 **Estes dois capacitores saíram da placa PI-1 em 07/11/2026.** O módulo MOSFET
+> que substituiu o BTS7960 **não tem pino `IS`**, então não há sinal analógico de
+> corrente para filtrar. A medição de corrente passou para um **INA219 em série no
+> ramal de 12 V, lido por I2C** — um barramento digital, que não se filtra com
+> capacitor para o A/D.
+>
+> **Não montar C1 e C2.** Os pinos A0 e A1 do Mega ficaram livres.
+>
+> ⭐ **O problema que eles resolviam desapareceu junto, e isso é um ganho real:** o
+> texto abaixo explica que o sinal do `IS` saía limpo do driver e chegava sujo ao
+> Arduino depois de ~30 cm de cabo num painel com drivers chaveando. O INA219
+> converte **no ponto de medição** e manda o número por I2C: não existe mais sinal
+> analógico de baixo nível atravessando o painel.
+>
+> ⚠️ **O que entrou no lugar, como cuidado:** o I2C é que agora atravessa o painel,
+> e ele também sofre com ruído — só que de outro jeito (falha de comunicação em vez
+> de leitura errada). Por isso o firmware trata **INA219 mudo como trip**, em
+> `verificarDriverColado()`. Ver [Doc 40 §40.8](../camada_4_programacao/40_firmware_arduino.md).
+> Manter o cabo I2C curto, trançado com o 0 V e longe do cabo do Peltier.
+
+📜 **Texto original, mantido como registro do raciocínio:**
 
 | | |
 |---|---|
@@ -110,6 +143,7 @@ Os componentes são necessários. Soldá-los no meio do cabo com fita isolante, 
 **Por que o fabricante não colocou:** ele não sabe se o seu cabo tem 5 cm ou 3 m, nem o que passa do lado. O filtro depende do **seu** cabo.
 
 ```
+   📜 CIRCUITO RETIRADO — não montar (ver aviso acima)
    BTS #1 R_IS ──────────┬─────────────► Arduino A0
                          │
                        ══╪══  C1 · 100 nF
@@ -284,13 +318,32 @@ I = (5 V − 3,1 V) / 220 Ω = 8,6 mA   ✅ brilho adequado para cenografia
 
 ---
 
-### R8 e R9 — Resistor 10 kΩ · pull-down dos pinos R_EN
+### R8 e R9 — Resistor 10 kΩ · pull-down — ✅ **CONTINUAM, agora no pino de GATILHO**
+
+> 🔄 **Retrofit de 07/11/2026:** o módulo MOSFET não tem `R_EN`. Mas tem um **pino de
+> gatilho**, e o raciocínio abaixo se aplica a ele **sem uma única alteração de
+> lógica**: um pino de controle flutuante é indeterminado, e indeterminado não é
+> estado seguro. Onde o texto diz `R_EN`, leia **gatilho**; onde diz BTS #1 e BTS #2,
+> leia **MOS1 e MOS2**.
+>
+> ⚠️ **Mas agora este resistor é MAIS importante do que era, não menos.** Antes havia
+> duas camadas de software independentes para desligar: zerar o duty **e** baixar o
+> `R_EN`. O módulo MOSFET tem só o duty. O pull-down passou a ser a **única** garantia
+> de "Arduino resetado ou cabo solto = carga desligada".
+>
+> 🔧 **Verificação que passou a ser obrigatória, não recomendada:** medir com
+> ohmímetro, entre o pino de gatilho e o 0 V do módulo, **antes de ligar a carga**.
+> Alguns módulos de gatilho vêm com pull-down interno (bom), outros com **pull-up**
+> (inaceitável: o reset do Arduino **ligaria** a carga). Se houver pull-up, o módulo
+> não serve como está.
+
+📜 **Texto original, válido palavra por palavra trocando `R_EN` por gatilho:**
 
 | | |
 |---|---|
 | **Categoria** | 1 — definir estado seguro |
-| **Quantidade** | 2 (1 por BTS7960) |
-| **Onde fica** | ⚠️ **NÃO vai na placa** — vai soldado no próprio BTS7960 (§33.4) |
+| **Quantidade** | 2 (1 por módulo MOSFET) |
+| **Onde fica** | ⚠️ **NÃO vai na placa** — vai soldado no próprio módulo MOSFET, no pino de gatilho (§33.4) |
 
 **É o componente mais importante deste documento.** Vale entender bem, porque é o que responde à sua pergunta original com mais precisão.
 
@@ -312,15 +365,15 @@ I = (5 V − 3,1 V) / 220 Ω = 8,6 mA   ✅ brilho adequado para cenografia
 > 📌 **E se o chip tiver um pull-down interno fraco?** Mesmo que tenha, **não se baseia uma função de segurança em um pull-down interno fraco e não especificado no anúncio do módulo.** O resistor externo de 10 kΩ é determinístico, custa centavos e — o mais importante — **é mensurável com multímetro no comissionamento**. Segurança que não se consegue medir não é segurança, é esperança.
 
 ```
-   Arduino D4 ──────────────┬──────────► BTS #1  R_EN
+   Arduino D5 ──────────────┬──────────► MOS1  GATILHO   (era D4 -> R_EN)
                             │
                           ┌─┴─┐
                           │R8 │  10 kΩ
                           └─┬─┘
                             │
-                            └──────────► GND do BTS #1
+                            └──────────► 0 V do MOS1
 
-   ⚠️ O resistor fica NO BTS, não na placa nem no meio do cabo.
+   ⚠️ O resistor fica NO MÓDULO MOSFET, não na placa nem no meio do cabo.
       Assim, um rompimento em QUALQUER ponto do cabo ainda deixa
       o R_EN preso em 0 V — o driver desliga.
       Se o resistor ficasse na placa e o trecho placa→BTS rompesse,

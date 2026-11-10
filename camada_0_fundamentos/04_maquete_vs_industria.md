@@ -1,5 +1,16 @@
 # 04. Escalabilidade: Maquete vs. Indústria
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 > "Como provar que um projeto didático de bancada realmente se aplica a um chão de fábrica?"
 
 Para fins didáticos e de custos, nossa **Maquete** utiliza componentes compactos (como Arduino Mega, ESP32 e sensores ACS712). Porém, a arquitetura foi desenhada desde o início para ser idêntica à de uma **Planta Industrial**, mudando apenas os hardwares (instrumentos) utilizados.
@@ -60,7 +71,7 @@ O desafio principal na indústria é monitorar 50 disjuntores de cargas sem polu
 | **Controle de Carga (PID)** | Drivers de motor DC **BTS7960** modulando PWM. | **Controladores de Potência Tiristorizados (SCR)** com entrada 4-20mA ou **Inversores de Frequência**. |
 | **Relés Auxiliares (Sinal)** | Módulos de relé 5V genéricos (optoacoplados). | **Relés de Interface Slim 24V** (ex: Finder Série 39, Phoenix Contact PLC-RSC). |
 | **Relé Principal (Força)** | Módulo de relé 5V (usado no KM1). | **Contator Industrial 24V DC** (ex: Siemens Sirius) ou Relé de Estado Sólido (SSR) de alta potência. |
-| **Sensores de Temperatura**| Sonda DS18B20 (1-Wire) e AM2315C (I2C). | Sondas **PT100/PT1000** ligadas a Transmissores de Temperatura (saída 4-20mA ou Modbus). |
+| **Sensores de Temperatura**| **4× sonda DS18B20 (1-Wire)**, num só barramento. *(O AM2315C I²C foi dispensado em 10/11/2026: o projeto não mede umidade.)* | Sondas **PT100/PT1000** ligadas a Transmissores de Temperatura (saída 4-20mA ou Modbus). |
 
 ---
 

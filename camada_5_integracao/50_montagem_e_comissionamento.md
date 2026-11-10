@@ -1,8 +1,20 @@
 # CAMADA 5 · Doc 50 — Montagem Final, Comissionamento e Apresentação
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 > ⛔ **NÃO EXECUTAR ESTE ROTEIRO PARA O PTC OU PARA A NOVA POTÊNCIA.** Este documento
-> contém passos e valores legados (PTC 24 V/80 W, LM2596 e 5,10 V). A proposta
-> atual de PTC 12 V/50 W, T2 5 V/5 A e T3 12 V/20 A ainda não tem modelos, corte
+> contém passos e valores legados (PTC 24 V/80 W, LM2596 e 5,10 V). A especificação
+> vigente desde 07/11/2026 é **PTC 12 V/15 W, T2 5 V/5 A e T3 12 V/10 A**, com a
+> pastilha Peltier no mesmo ramal de 12 V. Falta ainda definir corte
 > DC, fusíveis ou condutores aprovados. Não energize o PTC nem atrase a isolação
 > elétrica em uma emergência para manter ventilação ou aguardar resfriamento.
 
@@ -99,7 +111,7 @@ Um relatório que diz *"os 24 V foram medidos em 24,1 V no poste P3, com queda d
 15. Ensaio de desempenho e curva de PID (§50.5)                 ◄── aqui
 ```
 
-> ⚠️ **Não pule a etapa 9.** Gravar e validar o firmware com o Arduino na bancada (alimentado por USB, com LEDs no lugar dos BTS) evita descobrir um erro de lógica **depois** que tudo está fechado dentro do painel.
+> ⚠️ **Não pule a etapa 9.** Gravar e validar o firmware com o Arduino na bancada (alimentado por USB, com LEDs no lugar dos módulos MOSFET) evita descobrir um erro de lógica **depois** que tudo está fechado dentro do painel.
 
 ---
 
@@ -107,13 +119,14 @@ Um relatório que diz *"os 24 V foram medidos em 24,1 V no poste P3, com queda d
 
 | Componente | Posição | Alimentação | Cuidado |
 |---|---|---|---|
-| **2× Peltier EM SÉRIE + 2 dissipadores + 2 coolers de CPU** | Recortes da tampa superior, com folga entre elas | `24V-FRIO` (BTS #1); os 2 coolers direto na 12V-AUX; **RPM #1 no D3, RPM #2 em PCINT** | Pasta térmica nos **dois** lados de cada pastilha; lado frio para dentro. ⚠️ **Medir a resistência do conjunto: deve ser 2× a de uma pastilha** |
-| **PTC — proposta 12 V/50 W, bloqueada** | Posição e fixação pendentes | **Sem ligação física aprovada** | Não comprar, montar ou energizar; definir corte DC, proteção, condutores, dimensões e validação térmica antes |
+| **1× Peltier TEC1-12706 + dissipador + ventoinha** | Recorte da tampa técnica (CAM-05), ainda só gravado | `BD-12V` pelo **MOS1**; a ventoinha direto no BD-12V; **RPM no D3** | Pasta térmica nos **dois** lados da pastilha; lado frio para dentro. ⚠️ **Ligar fora da câmara primeiro, conferir qual face esfria e marcar a polaridade** — invertida, ela refrigera para fora e cozinha o lado errado. ⚠️ O dissipador quente atravessa **20 mm de isopor além dos 5 mm de acrílico** |
+| **PTC 12 V / 15 W** | Suspenso no teto pela CAM-12/CAM-23, soprando para baixo | `BD-12V` → **F3 (3 A)** → **MOS2** | ⚠️ **Conferir a variação comprada: tem de ser 12 V, 10 a 20 W.** Medir a resistência a frio. O pior caso calculado com o controle em falha é 66 °C, abaixo do limite do acrílico — mas isso **só vale para 15 W**: com 30 W seriam 100 °C |
 | Fan extra 60 mm (sopra ↓) | Ao lado do PTC | `12V-FANS` (BD-AUX, comutada por firmware) | Conferir a seta de fluxo |
 | Fan 40 mm (sopra ↓) | Sob as Peltier | `12V-FANS` (BD-AUX) | Conferir a seta |
 | Fan extra 40 mm (sopra ↑) | Ao lado das Peltier | `12V-FANS` (BD-AUX) | Conferir a seta |
 | **DS18B20** | **Centro geométrico** do espaço útil, suspenso | D2 + pull-up 4,7 kΩ | Não encostar em nenhuma parede — mediria a parede, não o ar |
-| **AM2315C** | Ao lado do DS18B20 | I²C em 5 V | — |
+| ~~**AM2315C**~~ | ❌ **dispensado em 10/11/2026** | — | Só DS18B20 no projeto |
+| **4× DS18B20** | S1 ar misturado (X40,Y130,Z70) · S2 retorno · S3 sob o PTC · S4 dissipador quente | 1-Wire em D2, **um** pull-up de 4,7 kΩ | ⚠️ Anotar o endereço de 64 bits de cada sonda e marcá-la com fita **antes** de montar. S1 é a entrada do PID |
 | Bandeja de alumínio + dreno com sifão | Fundo | — | Inclinação de 3° para o furo |
 
 ### ⚠️ Montagem da Peltier — o erro que queima a pastilha
@@ -205,7 +218,11 @@ Um relatório que diz *"os 24 V foram medidos em 24,1 V no poste P3, com queda d
 - [ ] Emergência corta em carga → 0 V medidos no bloco BD-POT
 - [ ] Ao destravar o cogumelo, **nada acontece** — o selo continua aberto e o BD-POT em 0 V
 - [ ] Ao apertar o **LIGAR verde** depois disso, os **24 V** voltam mas **o processo não reinicia sozinho**
-- [ ] ⭐ **Antes do LIGAR: BD-POT em 0 V.** Depois: 24,0 V. Confirma que o KM1 é a barreira e que os BTS não recebem tensão ao ligar o painel
+- [ ] ⭐ **Antes do LIGAR: BD-POT em 0 V.** Depois: 24,0 V. Confirma que o KM1 é a barreira e que **o T3 não recebe tensão** ao ligar o painel
+- [ ] ⭐ **Antes do LIGAR: BD-12V em 0 V** (saída do T3). É o ponto que realmente importa agora, porque é dele que a pastilha e o PTC se alimentam
+- [ ] ⭐ **Ao socar a emergência com o ensaio rodando: cronometrar quanto tempo o BD-12V leva para cair abaixo de 1 V.** Os capacitores do T3 mantêm a carga por alguns instantes; anotar o valor medido em vez de assumir corte instantâneo
+- [ ] Pull-down de 10 kΩ medido com ohmímetro entre o gatilho e o 0 V de **cada** módulo MOSFET — recusar módulo com pull-up
+- [ ] INA219 responde no I2C e a leitura bate com o multímetro em série; shunt conferido para não saturar nos 5,74 A de arranque
 - [ ] ⭐ **Com a emergência acionada, o sinaleiro vermelho de FALHA continua aceso** — se apagar, os sinaleiros foram ligados no BD-POT em vez do BD-24V permanente
 - [ ] Rearme com novo START (painel ou IHM)
 - [ ] **Watchdog testado** e **pull-down dos `R_EN` medido** com o Arduino desligado
@@ -217,9 +234,12 @@ Um relatório que diz *"os 24 V foram medidos em 24,1 V no poste P3, com queda d
 
 ### Ensaio D — Atuadores em baixa potência
 
-- [ ] Duty de ~20 % no BTS #1: a fan do dissipador gira, RPM lida entre 1200 e 2500
+- [ ] **Endereço 1-Wire de cada uma das 4 sondas DS18B20 anotado e gravado no firmware**, com a sonda marcada com fita. Conferir aquecendo cada sonda com a mão e vendo qual valor sobe
+- [ ] **Sonda S1 (ar misturado) confirmada como a entrada do PID** — se o PID ler o dissipador quente, o ensaio roda sem erro e com resultado errado
+- [ ] Um único pull-up de 4,7 kΩ no barramento 1-Wire (não um por sonda)
+- [ ] Duty de ~20 % no MOS1: a fan do dissipador gira, RPM lida entre 1200 e 2500
 - [ ] Lado frio das **duas** Peltier esfriando ao toque em ~30 s — se só uma esfriar, a ligação em série está com mau contato
-- [ ] Duty de ~20 % no BTS #2: o PTC aquece
+- [ ] Duty de ~20 % no MOS2: o PTC aquece
 - [ ] **Intertravamento:** forçar modo frio → o PTC fica em 0 V (medir); e vice-versa
 - [ ] Intervalo de 30 s entre trocas de modo confirmado com cronômetro
 

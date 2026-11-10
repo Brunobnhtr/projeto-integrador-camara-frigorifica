@@ -1,5 +1,16 @@
 # Projeto Integrador — Planta Industrial Didática com Câmara Frigorífica
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](ADENDO_RETROFIT_2026-11-07.md).**
+
 Curso Técnico em Eletrotécnica · maquete funcional de uma **planta industrial completa**: da entrada de energia na subestação, passando pela rede de distribuição em postes, até o painel de comando que controla uma câmara térmica com PID, IHM e supervisão remota.
 
 📖 **Comece por aqui: [`00_indice_projeto.md`](00_indice_projeto.md)** — índice completo, na ordem de construção.
@@ -32,7 +43,7 @@ energização até validar modelos, proteções, corte DC e condutores.
 
 ```
 127 V AC ─[Q0]─► PS1: 24 Vcc / 10 A / 240 W
-                    ├── BD-POT (24 V, comutado por KM1) ── BTS1 ── 2× Peltier
+                    ├── BD-POT (24 V, comutado por KM1) ── T3 ── BD-12V ── MOS1 ── 1× Peltier
                     ├── T2 proposto: 24→5,0 V / 5 A ── BD-5V (modelo pendente)
                     └── T3 proposto: 24→12 V / 20 A ── serviços 12 V (modelo pendente)
                                                        └── ramal PTC 12 V/50 W

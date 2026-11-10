@@ -1,12 +1,53 @@
 # Projeto Integrador — Planta Industrial Didática com Câmara Frigorífica
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](ADENDO_RETROFIT_2026-11-07.md).**
+
+## 📄 Leia primeiro: adendo de retrofit (07/11/2026)
+
+**[ADENDO_RETROFIT_2026-11-07.md](ADENDO_RETROFIT_2026-11-07.md) prevalece sobre
+todos os documentos abaixo onde houver conflito.** O custo da lista chegou a
+R$ 1.227,77 na parte de um integrante; o projeto passou a mirar o **mínimo
+necessário para executar o ensaio** e a lista caiu para **R$ 398,94** (−68 %).
+
+Três trocas mudam a engenharia, não só o preço:
+
+| | Documentos abaixo dizem | Vale agora |
+|---|---|---|
+| Fonte de frio | 2× TEC1-12706 em série em **24 V** | **1 pastilha em 12 V**, e saiu do `BD-POT` para o ramal de 12 V |
+| Acionamento | 2× ponte-H BTS7960 (BTS1/BTS2) | **2× módulo MOSFET com PWM** (MOS1/MOS2) — não há reversão de polaridade no projeto |
+| Câmara | 300 × 200 × 250, 15,0 L, isolante 1 mm por dentro | **260 × 180 × 190, 8,89 L, isolante 20 mm por FORA** (CAD V13) |
+| Aquecedor | PTC 50 W (alguns docs: 80 W / 24 V) | **PTC 12 V / 15 W** — 30 W levariam o ar a 100 °C |
+| IHM | ES3C28P ESP32-S3 2,8" toque | **OLED 0,96" I2C**; a interface rica é o painel web |
+
+O CAD da câmara nova está em
+[`painel_interativo/cad_corte/V13_RETROFIT_1_PELTIER/`](painel_interativo/cad_corte/V13_RETROFIT_1_PELTIER/RELATORIO_V13.md)
+— 0 erros em 2.171 verificações geométricas, 43 de 43 na integração, e **ainda
+não liberado para corte**.
+
+---
+
 ## Índice Geral · Estrutura em Camadas de Construção
 
 > Uma maquete funcional que representa uma **planta industrial completa**: entrada de energia em 127 V AC na subestação, distribuição em **24 Vcc** sobre postes, transformadores reduzindo para 12 V / 5 V / 3,3 V, painel de comando industrial e uma câmara térmica com controle PID, IHM e IoT.
 
 > ⚠️ **Status desta revisão:** a corrente simulada do PTC e a leitura BTS2 IS/A1 são estados separados. Se IS não sinaliza, o curto pode continuar sem alarme; se o contato de potência KM1 solda, o trip de firmware não retira BD-POT. A medição independente do BTS e um corte DC independente do KM1 permanecem requisitos de engenharia, sem componentes/topologia aprovados. Os trechos do Documento 40 foram alinhados para PWM por timer e duty aplicado, mas ainda não formam um `.ino` consolidado e compilado. O permissivo de ventilação é hipótese, não sinal instalado; o modelo não calcula temperatura superficial nem dispara ST-1/ST-2. O PTC segue não liberado para energização até validar proteções físicas, termostatos, ventilação e temperaturas do acrílico.
 >
-> ⛔ **Proposta elétrica bloqueada:** T2 24→5,0 V/5 A, T3 24→12 V/20 A e PTC 12 V/50 W ainda não têm modelos/fichas aprovados. Confirmar a tensão máxima/transientes de T2; definir corte DC independente, F3 e condutores do PTC; validar proteção térmica. KM1 não corta o novo ramal de 12 V. Não comprar nem energizar o PTC.
+> ✅ **RESOLVIDO NO RETROFIT DE 07/11/2026** (o aviso abaixo era da versão anterior):
+> T2 24→5,0 V/5 A, **T3 24→12 V/10 A** e **PTC 12 V/15 W** estão especificados, com
+> modelo escolhido e preço na lista. **O KM1 passou a cortar o ramal de 12 V**, porque
+> corta a entrada do T3 — e é dele que a pastilha Peltier e o PTC se alimentam agora.
+> Fusíveis definidos: F1 7,5 A · F2 1 A · F3 3 A · F4 10 A · F5..F12 1 A, calculados em
+> `dimensionamento_eletrico_retrofit.py`. Falta medir a peça real do PTC (tem de ser
+> 12 V / 15 W, não 30 W) antes de energizar.
 >
 > 📊 A planilha [BOM_Projeto_Integrador.xlsx](BOM_Projeto_Integrador.xlsx) já existia com alterações locais e não foi regenerada nesta revisão. O parser da BOM foi conferido: itens explicitamente bloqueados de T2/T3/PTC ficam fora da lista de compra. A planilha não libera ST-1/ST-2 nem substitui as validações físicas da aba **Divergencias**.
 
@@ -33,7 +74,7 @@
 127 V AC ─────[Q0]─────► PS1 24 Vcc / 10 A / 240 W
                               ├── BD-POT (24 V, comutado por KM1) ── BTS1 ── Peltier
                               ├── T2 proposto: 24→5,0 V / 5 A ── BD-5V (modelo pendente)
-                              └── T3 proposto: 24→12 V / 20 A ── serviços 12 V
+                              └── T3: 24→12 V / 10 A ── Peltier + PTC + serviços 12 V
                                                                   └── PTC 12 V/50 W proposto
                                                                       corte DC/F3/fiação pendentes
                                                                               ◄── PAINEL + CÂMARA
@@ -293,7 +334,7 @@ podia significar duas peças diferentes. Ficou assim:
 | Pior caso de **falha** | O modelo pode manter o PTC energizado por falha do BTS2 mesmo após STOP/KM1. A corrente simulada não valida a proteção física; o corte DC, F3 e caminho térmico ainda não foram aprovados |
 | Corrente AC de entrada | 2,50 A — **entrada máxima da fonte**, não o consumo calculado |
 | Queda de tensão na linha dos postes | **0,21 V (0,86 %)** |
-| Conversores | **T2 24→5,0 V/5 A e T3 24→12 V/20 A propostos**, sem modelos aprovados |
+| Conversores | **T2 24→5,0 V/5 A e T3 24→12 V/10 A**, com modelo escolhido no retrofit. O T3 carrega a pastilha Peltier (5,74 A no arranque) |
 | Tensões derivadas | **24,0 V (potência da Peltier)** · 12 V e 5,0 V propostos, pendentes de validação · 3,3 V (ESP32) |
 | Fusíveis dos ramais | **F1 = 10 A legado da Peltier**; F2/F3 e proteção de saída/corte DC do PTC precisam de dimensionamento |
 | Níveis de proteção | **5** (do disjuntor ao intertravamento por software) |

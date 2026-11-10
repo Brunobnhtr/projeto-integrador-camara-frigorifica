@@ -1,13 +1,31 @@
 # CAMADA 3 · Doc 30 — Força e Distribuição
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 > Toda a fiação de energia: do plugue de 127 V até os blocos de distribuição de **24 V, 12 V, 5 V e 0 V** dentro do painel. Feito **por trechos**, energizando e medindo cada um antes de seguir.
 >
-> 🔄 **Atualizado para a arquitetura "Potência em 24 V".** O poste P1 não tem mais conversor — os 24 V passam direto até os BTS7960. Saíram os fusíveis F4/F5 e os três crowbars Zener. Ver [Doc 02](../camada_0_fundamentos/02_arquitetura_de_energia.md).
+> 🔄 **SUPERADO PELO RETROFIT DE 07/11/2026.** A arquitetura "Potência em 24 V"
+> valia enquanto a carga térmica era 24 V (duas pastilhas em série e PTC de 24 V).
+> Com **uma** pastilha, a carga térmica é de **12 V** e fica **atrás do T3**: o
+> poste P1 volta a terminar em conversor e o F4 volta a existir, agora como fusível
+> do ramal de 12 V (10 A). As pontes-H BTS7960 saíram do projeto, substituídas por
+> **módulos MOSFET** (MOS1 e MOS2). Ver [Doc 02](../camada_0_fundamentos/02_arquitetura_de_energia.md)
+> e o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).
 
 > ⛔ **A nova alimentação do PTC ainda não está liberada para montagem.** Este documento
 > contém trechos de cabeamento e cálculos da arquitetura anterior (PTC 24 V/80 W,
-> LM2596 e F3 2 A); eles não são instruções vigentes. A proposta atual é T2
-> 24→5,0 V/5 A, T3 24→12 V/20 A e PTC 12 V/50 W em ramal separado do BD-AUX.
+> LM2596 e F3 2 A); eles não são instruções vigentes. **A especificação vigente é
+> T2 24→5,0 V/5 A, T3 24→12 V/10 A e PTC 12 V/15 W**, com a pastilha Peltier no
+> mesmo ramal de 12 V.
 > Nenhum modelo ou ficha técnica foi aprovado. Não aplicar as bitolas, fusíveis,
 > proteções ou ajuste de tensão legados. Confirmar a entrada máxima/transientes do
 > T2 e dimensionar o corte DC, F3, condutores e conectores antes de emitir uma
@@ -24,58 +42,112 @@
 > Substitui todos os números de potência das seções abaixo. **Não some correntes
 > de tensões diferentes**: o orçamento é por barramento.
 
-### Peltier — o número que mudou com a câmara de 40 L
+### Peltier — o número que mudou outra vez, agora com UMA pastilha
 
-O modelo acoplado dá, por módulo TEC1-12706 a 12 V:
-**62 W elétricos, 5,2 A**, com Tc = 3,6 °C e Th = 43 °C.
+> 🔄 **Reescrito no retrofit de 07/11/2026.** Este bloco já tinha sido corrigido
+> uma vez (quando as pastilhas saíram do ramal de 12 V para a série em 24 V). O
+> retrofit inverteu a conclusão: com **uma** pastilha, a carga térmica **volta para
+> o ramal de 12 V** — não porque o orçamento estava errado, mas porque uma
+> TEC1-12706 é um componente de 12 V. Duas em série somavam 24 V; uma, não.
+>
+> Todos os números abaixo saem de `dimensionamento_eletrico_retrofit.py`, que
+> resolve a corrente da pastilha no modelo térmico (`termica_v13.py`) em vez de
+> estimá-la.
 
-| | Valor |
+A pastilha única, a 12 V, na câmara V13 (260 × 180 × 190 mm, isolante de 20 mm):
+
+| Condição | Corrente | Potência elétrica | Tc | Th |
+|---|---|---|---|---|
+| **Arranque** (câmara ainda a 25 °C) | **5,74 A** | 68,9 W | — | — |
+| Regime (equilíbrio a −10,8 °C) | 4,84 A | 58,1 W | −12,7 °C | 32,7 °C |
+| Regime a 30 °C de ambiente | 4,82 A | 57,8 W | −8,7 °C | 37,7 °C |
+
+> ⚠️ **Dimensione pelo ARRANQUE, não pelo regime.** Com a câmara na temperatura
+> ambiente o lado frio não tem carga, o ΔT da pastilha é zero e a corrente é a
+> máxima do ciclo: **5,74 A**. Quem dimensionar fusível e cabo pelos 4,84 A de
+> regime vai ter o fusível abrindo justamente no momento em que o ensaio começa.
+
+Calor a rejeitar no lado quente: **76 W a 33 °C** — contra 184 W a 43 °C do
+conjunto duplo. É essa queda que permite usar **dissipador e ventoinha de cooler
+de PC reaproveitado** em vez de radiador duplo de catálogo.
+
+### Orçamento por barramento — retrofit
+
+**Ramal de 12 V, modo FRIO (pior caso):**
+
+| Carga | Contínua | Pico |
+|---|---|---|
+| Pastilha Peltier TEC1-12706 (MOS1) | 4,84 A | **5,74 A** |
+| Ventoinha do dissipador quente | 0,20 A | 0,30 A |
+| 2× ventoinha dos dutos 40 mm | 0,30 A | 0,45 A |
+| 8 posições de ensaio (LED + 1 kΩ) | 0,08 A | 0,08 A |
+| **Total do ramal de 12 V** | **5,42 A** | **6,57 A** |
+
+**Ramal de 12 V, modo QUENTE:** o PTC de 12 V / 15 W (**1,25 A**) substitui a
+pastilha — o controle é bivalente, refrigera **ou** aquece, nunca os dois. O total
+cai para 1,83 A. **O dimensionamento segue o modo frio**, que é o maior.
+
+**Ramal de 5 V:** 0,83 A contínuos, 1,22 A de pico (Mega, ESP32, OLED 0,96",
+módulo de 8 relés, MAX485 + RTC + conversor de nível).
+
+**Barramento de 24 V, na saída da fonte:**
+
+| Carga | Corrente |
 |---|---|
-| Por módulo | **62 W · 5,2 A · 12 V** |
-| Dois módulos | **124 W** |
-| Ligação | **série em 24 V** — a corrente da série é 5,2 A e cada módulo vê 12 V |
-| Calor rejeitado no lado quente | **184 W a 43 °C** |
+| T3 (24→12 V) refletido, no pico do ramal de 12 V | 3,73 A |
+| T2 (24→5 V) refletido, no pico do ramal de 5 V | 0,29 A |
+| N4AIC24 (alimentação permanente) | 0,05 A |
+| Bobina do KM1 | 0,03 A |
+| 4 sinaleiros LED 22 mm 24 V | 0,08 A |
+| **Total** | **4,18 A** |
 
-> ⚠️ **Série em 24 V e paralelo em 12 V dão o mesmo resultado elétrico** — desde
-> que cada módulo veja 12 V. A escolha pela série é de fiação (metade da corrente,
-> cabo mais fino), não de desempenho. Meça a resistência do conjunto antes de
-> energizar: em série ela é **o dobro** de uma pastilha isolada.
-
-### Orçamento por barramento
-
-| Barramento | Carga | Potência | Corrente |
-|---|---|---|---|
-| **24 V** | 2× Peltier em série | **124 W** | **5,2 A** |
-| **12 V proposto** | PTC **50 W** | **50 W** | **4,17 A** |
-| **12 V** | 2× ventoinha do duto (40 mm) | 2 W | 0,17 A |
-| **12 V** | 2× ventoinha do dissipador externo | 3 W | 0,25 A |
-| **12 V** | 8 posições de ensaio em LED (2 placas × 4) | **~1 W** | **0,08 A** |
-| **12 V** | Controle (Mega, ESP32, IHM, relés) | ~8 W | — |
-| | **Total em 12 V** | **~14 W** | **~1,2 A** |
+A fonte de 24 V / 10 A atende com **58 % de folga**. Rendimento de conversor
+adotado: 0,88 (hipótese de catálogo, a confirmar).
 
 **Consequências diretas:**
 
-1. O ramal das Peltier é **24 V / 6 A** (5,2 A + margem), com cabo de **1,5 mm²**
-   — não 2,5 mm². Metade da corrente do arranjo em paralelo, mesmo resultado.
-2. O ramal de 12 V **não alimenta mais as Peltier**. Ele fica em ~14 W / 1,2 A;
-   fonte de **12 V / 3 A** é suficiente — com folga de 2,5×. Esta é a correção do
-   número antigo de "15 A", que somava cargas de barramentos diferentes.
-3. O calor rejeitado pelo dissipador quente é **184 W a 43 °C** — 3,1× a carga de
-   parede. É esse número que dimensiona o dissipador, as ventoinhas externas e o
-   espaço atrás do painel.
-4. O **PTC 12 V/50 W** é uma proposta, não uma decisão de compra: a corrente nominal
-   estimada é **4,17 A**. A temperatura real, ventilação e compatibilidade térmica
-   precisam ser verificadas em ensaio antes de liberar o aquecedor.
-5. T3 precisaria fornecer aproximadamente **5,49 A / 65,9 W** (PTC + serviços de
-   12 V, pior caso simultâneo). A ficha do conversor, rendimento, F3 e cabos ainda
-   não foram confirmados. O cálculo da fonte permanece estimativo e não valida a
-   capacidade real dos componentes.
+1. **O T3 é de 10 A**, não de 3 A nem de 20 A. A primeira versão do retrofit o
+   baixou para um LM2596 de 3 A por ter suposto que o ramal de 12 V só teria
+   ventoinhas e LEDs — erro corrigido. **Não servem** LM2596 de 3 A nem XL4016 de
+   8 A nominais (o XL4016 entrega ~5 A contínuos sem dissipador grande, e a carga
+   aqui é 6,3 A).
+2. **F4, o fusível do ramal de 12 V, sobe de 5 A para 10 A** — o ramal passou a
+   carregar a pastilha.
+3. **F3, o fusível do PTC, cai de 5 A para 3 A.** O PTC de 15 W puxa 1,25 A
+   contínuos; quem fixa o valor em 3 A (e não em 2 A) é a corrente de partida do
+   PTC frio, estimada em 1,6× — hipótese a confirmar com o componente real.
+4. **F1, o geral de 24 V, cai de 10 A para 7,5 A**, porque o barramento de 24 V
+   ficou com 4,18 A depois que a potência térmica foi para trás do T3.
+5. **O trecho crítico de cabo é BD-12V → MOS1 → pastilha**: 5,74 A em ~1,8 m
+   pedem **1,5 mm²** pelo critério de queda de tensão (0,310 V = 2,58 %). Em 12 V
+   cada 0,36 V já é 3 % — é a queda que manda, não a ampacidade.
+6. **O KM1 passa a cortar a entrada do T3**, não mais a entrada das pontes-H.
+   Ver o aviso em [Doc 02 §2.2](../camada_0_fundamentos/02_arquitetura_de_energia.md).
+7. **O que o KM1 chaveia mudou de novo:** antes eram 12 V / 6,3 A, depois 24 V /
+   6,0 A, e agora é **24 V / ~4,2 A** (a entrada do T3 mais os serviços comutados).
+   A exigência de contato declarado para DC continua valendo integralmente.
 
-> ⚠️ **O que continua inconsistente neste documento.** As seções abaixo foram
-> escritas quando as Peltier ficavam no ramal de 12 V e ainda dizem "fonte de 12 V
-> de 15 A" e "cabo de 2,5 mm²". Leia esses dois números como **24 V / 6 A e
-> 1,5 mm²**. A arquitetura de 24 V descrita no resto do documento está correta; o
-> que estava errado era o barramento atribuído às Peltier no orçamento.
+### Condutores — bitola por ampacidade E queda de tensão
+
+Critério: queda máxima de **3 % por ramal**, cobre a 70 °C
+(ρ = 0,0225 Ω·mm²/m), ida e volta.
+
+| Trecho | V | I | L | Bitola | Queda |
+|---|---|---|---|---|---|
+| PS1 → F1 → BD-24V | 24 V | 4,18 A | 0,8 m | 0,50 mm² | 1,25 % |
+| BD-24V → T3 | 24 V | 3,73 A | 0,5 m | 0,50 mm² | 0,70 % |
+| BD-24V → T2 | 24 V | 0,29 A | 0,5 m | 0,50 mm² | 0,05 % |
+| T3 → F4 → BD-12V | 12 V | 6,57 A | 0,5 m | 0,50 mm² | 2,46 % |
+| **BD-12V → MOS1 → pastilha** | 12 V | **5,74 A** | 1,8 m | **1,50 mm²** | **2,58 %** |
+| BD-12V → MOS2 → PTC | 12 V | 2,00 A | 1,8 m | 0,50 mm² | 2,70 % |
+| BD-12V → ventoinhas da câmara | 12 V | 0,75 A | 1,8 m | 0,50 mm² | 1,01 % |
+| BD-12V → uma posição de ensaio | 12 V | 0,01 A | 2,2 m | 0,50 mm² | 0,08 % |
+| T2 → BD-5V → lógica | 5 V | 1,22 A | 0,6 m | 0,50 mm² | 1,32 % |
+
+> 📌 **Mínimo de projeto, acima do que o cálculo exige:** 0,50 mm² em sinal e
+> **0,75 mm² em potência**, mesmo nos trechos em que o cálculo permitiria menos.
+> Bancada didática é desmontada e remontada muitas vezes; a bitola mínima aqui é
+> critério mecânico, não elétrico.
 
 > ⚠️ **A contradição das lâmpadas, resolvida — e depois resolvida de novo.** A
 > versão anterior deste documento dizia "+24 V" para as lâmpadas e, no mesmo
@@ -192,7 +264,7 @@ Quando precisarem se cruzar, cruze a **90°**. Cabos paralelos "conversam" por i
    ║              └──┬───────────────────┬──┘                              ║
    ║             +24 V                  0 V                                ║
    ║        ┌────────┼────────┐          │                                 ║
-   ║     [F1 10A]  [F2 2A]  [F3 2A]      │                                 ║
+   ║     [F1 7,5A] [F2 1A]  [F5 1A]      │                                 ║
    ╚════════╪════════╪════════╪══════════╪═════════════════════════════════╝
             │ RM1     │ RM2     │ RM3       │ 0 V
    ═════════╪════════╪════════╪══════════╪══════ LINHA COMPACTA PROTEGIDA
@@ -223,10 +295,10 @@ Quando precisarem se cruzar, cruze a **90°**. Cabos paralelos "conversam" por i
  │comutado │  │ 6 saídas│  │ 4 saídas│ │ 8 saídas │
  │ 4 saídas│  │         │  │         │ │          │
  └────┬────┘  └────┬────┘  └────┬────┘ └────┬─────┘
-  BTS #1 →      Arduino      2 coolers       │
+  T3 →          Arduino      (ver nota)      │
   2× PELTIER    tela        externos        │
-  BTS #2 →      SD/RTC       4 fans internas │
-  PTC 24 V      lógica BTS   cooler BTS      │
+  (12 V)        OLED/RTC     2 fans internas │
+  MOS1/MOS2     lógica MOS   cooler do diss. │
                 placa PI-1                   │
                 LEDs da rua                  │
                                              ▼
@@ -411,7 +483,9 @@ Num painel de verdade **não existem 24 cores de fio**. A cor diz **que circuito
 | **PG9-3** | **PG11** | 470 mm | 11 fios de sinal e medição — **2 deles são RETORNO**, entrando no painel | 7,2 mm |
 | **PG7-3** | PG7 | 300 mm | 2 fios de 5 V para os LEDs da maquete | 2,9 mm |
 
-> ⚠️ **O PG9-3 SUBIU PARA PG11.** Com as **8 posições** da placa de LED o feixe deste furo vai a **9,5 mm** (8 retornos de 0,5 mm² + 4 do AM2315C + 3 do DS18B20 + 2 dos tacômetros = 17 condutores), e um PG9 aperta só até 8 mm. O mesmo vale para o **PC-2** na parede da câmara: é o mesmo feixe, do outro lado do cabo.
+> ⚠️ **O PG9-3 SUBIU PARA PG11.** Com as **8 posições** da placa de LED o feixe deste furo vai a **~8,3 mm** (8 retornos de 0,5 mm² + 3 do barramento 1-Wire + 2 dos tacômetros = **13 condutores**), e um PG9 aperta só até 8 mm.
+>
+> 🔄 **Recontado em 10/11/2026:** eram 17 condutores e 9,5 mm quando o AM2315C levava 4 fios próprios de I²C. Com **só DS18B20**, as três sondas de dentro da câmara compartilham um barramento 1-Wire — 3 fios para as três. O PG11 continua certo e agora com folga; o PG9 ficaria no limite, então **não trocar** por ele. O mesmo vale para o **PC-2** na parede da câmara: é o mesmo feixe, do outro lado do cabo.
 >
 > 📐 Os números da tabela são os do **desenho**, que modela **2 das 8 posições**. Para a montagem completa: **PG13-2 = 14 condutores / 10,6 mm** (cabe no PG13,5, com 1,4 mm de folga) e **PG9-3 = 17 condutores / 9,5 mm**.
 

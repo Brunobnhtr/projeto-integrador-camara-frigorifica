@@ -232,8 +232,12 @@ Uma linha por segundo, terminada em `\n`:
 |---|---|---|
 | `ts` | string | Timestamp ISO 8601 vindo do RTC |
 | `temp` | float | Temperatura de controle (DS18B20, centro da câmara) |
-| `umid` | float | Umidade relativa (AM2315C) |
-| `temp_am` | float | Temperatura de referência (AM2315C) |
+| ~~`umid`~~ | ~~float~~ | ❌ **REMOVIDO em 10/11/2026.** O AM2315C saiu do projeto e **não há medição de umidade**. Retirar o campo do payload e do painel — publicar `0` ou `null` seria pior: dá a impressão de que existe leitura |
+| `t_ar` | float | Temperatura do ar misturado (DS18B20 **S1**) — é a entrada do PID |
+| `t_ret` | float | Temperatura do retorno (DS18B20 S2) |
+| `t_ptc` | float | Temperatura sob o PTC (DS18B20 S3) |
+| `t_dis` | float | Temperatura do dissipador quente (DS18B20 S4) |
+| `i_12v` | float | Corrente do ramal de 12 V (INA219) |
 | `sp` | float | Setpoint atual |
 | `modo` | string | `COOL` · `HEAT` · `IDLE` · `DEFROST` |
 | `duty` | int | 0–100 % aplicado ao atuador |

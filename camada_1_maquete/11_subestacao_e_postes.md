@@ -1,12 +1,23 @@
 # CAMADA 1 · Doc 11 — Subestação, Postes e Transformadores
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 > **A parte mais original do projeto.** Aqui você constrói a representação física do sistema elétrico de potência: uma subestação que recebe 127 V CA e entrega 24 V CC, uma linha de distribuição sobre três postes, e **um transformador em cada poste** reduzindo a tensão perto de cada carga.
 >
 > ✅ **Pré-requisito:** [Doc 10](10_base_e_chao_de_fabrica.md) concluído (base furada e pintada).
 > 🖼️ **Desenhos:** [Detalhe do poste](../desenhos/03_poste_detalhe.svg) · [Planta baixa](../desenhos/01_maquete_planta.svg)
 
 > ⛔ **Revisão elétrica:** as instruções de conversores e aquecimento deste documento
-> são históricas. A proposta atual é T2 24→5,0 V/5 A, T3 24→12 V/20 A e PTC
+> são históricas. A especificação vigente é T2 24→5,0 V/5 A, **T3 24→12 V/10 A** e PTC
 > 12 V/50 W, mas modelos, fichas, entrada máxima de T2 e dimensionamento ainda
 > estão pendentes. Não comprar nem montar LM2596 conforme os desenhos antigos,
 > não ligar BTS2 ao PTC e não energizar o ramal. Use o documento apenas para a
@@ -37,7 +48,7 @@ Repare: **nem todo mundo recebe um transformador de poste.** Uma casa recebe, po
 Na maquete acontece igual:
 
 - **P2 e P3** têm transformador, porque o Arduino precisa de 5 V e os ventiladores de 12 V
-- **P1 não tem**, porque as pastilhas Peltier trabalham em 24 V, a mesma tensão da linha. O PTC deixou de ser uma carga de 24 V: a proposta de 12 V/50 W depende de T3 e de um ramal/corte DC ainda não definidos.
+- ⚠️ **RETROFIT 07/11/2026 — isto se inverteu.** O P1 **passou a ter conversor**: com **uma** pastilha Peltier, a carga térmica é de **12 V** (duas em série somavam 24 V), e tanto o Peltier quanto o PTC de 12 V / 15 W ficam atrás do **T3 (24→12 V / 10 A)**. O argumento didático do "ramal sem transformação" não vale mais; o da seletividade por ramal continua. Ver [Doc 02 §2.1](../camada_0_fundamentos/02_arquitetura_de_energia.md).
 
 > 🎓 **Frase para a defesa:** *"O P1 representa o consumidor industrial atendido em tensão primária. Ele não recebe transformador porque sua carga já opera na tensão da rede — exatamente como acontece com um grande consumidor real."*
 
@@ -99,7 +110,7 @@ Como tudo volta por ele, **ele conduz a soma das três correntes**. Por isso é 
  Quadro do consumidor               ──►   PAINEL DE COMANDO
 ```
 
-> ⚡ **Demonstração futura, após aprovação:** P1 representa a derivação de 24 V para a Peltier. As saídas propostas são 5,0 V/5 A em T2 e 12 V/20 A em T3; tensão, capacidade, displays e janelas só podem ser anunciados depois de selecionar e validar os modelos reais.
+> ⚡ **Demonstração:** no retrofit, **o P1 deixou de ser derivação e passou a abrigar o T3** — a carga térmica é de 12 V agora. As saídas são 5,0 V/5 A em T2 e **12,0 V/10 A em T3**; displays e janelas só podem ser anunciados depois de validar os módulos reais na bancada.
 
 ---
 
@@ -263,7 +274,7 @@ Plugue 127 V ─► prensa-cabo ─┬─ PE (verde/amarelo) ──► barra de 
 
 Fonte +V ─► BORNE +24V ─┬─ [F1 6 A] ─► R1 ─┐
                         ├─ [F2 2 A] ─► R2 ─┼── sobem pelo poste P1
-                        └─ [F3 2 A] ─► R3 ─┤
+                        └─ [F5 1 A] ─► R3 ─┤
 Fonte −V ─► BORNE 0V ─────────────► 0 V ───┘
 ```
 
@@ -381,7 +392,7 @@ Em cada poste você tira **dois fios da linha**: o **positivo do seu ramal** e o
 |---|---|---|
 | **P1** | **R1 (vermelho)** + 0 V (azul) | **Derivação** → 24 V potência (sem conversor) |
 | **P2** | **R2 (marrom)** + 0 V (azul) | **T2** → 5,0 V/5 A propostos; modelo pendente |
-| **P3** | **R3 (cinza)** + 0 V (azul) | **T3** → 12 V/20 A propostos; modelo pendente |
+| **P3** | **R3 (cinza)** + 0 V (azul) | *(o T3 passou para o P1 no retrofit — ver tabela abaixo)* |
 
 ### Como fazer a derivação (simulando o conector perfurante)
 
@@ -422,9 +433,9 @@ Em cada poste você tira **dois fios da linha**: o **positivo do seu ramal** e o
 
 | Poste | Equipamento | Módulo | Entrada | **Saída** | Carga |
 |---|---|---|---:|---:|---|
-| **P1** | ⭐ **DERIVAÇÃO** — sem conversor | Bornes de emenda + medidor V/A | 24 V | **24 V passante** | 2× Peltier em série; sem alimentação do PTC |
+| **P1** | **COM CONVERSOR (T3)** — mudou no retrofit | Bornes + medidor V/A + T3 24→12 V / 10 A | 24 V | **12 V** | 1× Peltier (MOS1) **e** PTC 12 V / 15 W (MOS2), no mesmo ramal |
 | **P2** | **T2** — conversor proposto | Modelo ainda não selecionado | 24 V | **5,0 V / 5 A propostos** | Arduino e lógica, após validar alimentação da placa |
-| **P3** | **T3** — conversor proposto | Modelo ainda não selecionado | 24 V | **12 V / 20 A propostos** | Serviços 12 V e eventual ramal PTC com corte independente, ainda pendente |
+| **P3** | **R3 — serviços permanentes** | Bornes de emenda | 24 V | **24 V passante** | N4AIC24, bobina do KM1 e sinaleiros — o ramal que **não** cai com a emergência |
 
 > ⛔ T2/T3 não estão liberados para compra ou montagem. Confirmar modelos, tensão
 > máxima real e transientes de entrada do T2, capacidade contínua/térmica do T3,
@@ -577,7 +588,7 @@ O braço curvo se faz com **arame de 1,5 mm** dobrado em curva suave, 25 mm de a
 - [ ] **P1 = caixa de DERIVAÇÃO** (Ø 50, bornes de emenda + medidor V/A, **sem conversor**)
 - [ ] Dimensionar envelopes, suportes e dissipação para os modelos reais de T2/T3 antes de montar nos postes
 - [ ] **Não comprar, instalar ou energizar T2/T3** até aprovação dos modelos e fichas; a proposta atual é 5,0 V/5 A e 12 V/20 A
-- [ ] **Não ligar nem energizar o PTC 12 V/50 W** até definir e validar o ramal com corte DC independente, proteção e condutores
+- [ ] **PTC: conferir que o comprado é de 12 V / 15 W** (não 30 W nem 50 W) e medir a resistência a frio antes de energizar. O ramal, a proteção (F3 de 3 A) e os condutores estão definidos em [Doc 30](../camada_3_eletrica/30_forca_e_distribuicao.md); o corte é o do KM1 na entrada do T3
 - [ ] Derivações soldadas e isoladas com termorretrátil, **sem cortar a linha**
 - [ ] Saídas descendo por **dentro** do tubo, com fio encapado
 - [ ] Definir janelas somente se o modelo real de T2/T3 tiver display e após conferir dimensões

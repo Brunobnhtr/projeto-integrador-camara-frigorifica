@@ -622,13 +622,13 @@ function initModel() {
   camAnchors.VF = new THREE.Vector3(0, 197.5, -60);
   camAnchors.DS18 = new THREE.Vector3(42, 222, -130);
 
-  // SENSOR DIGITAL AM2315C NO CENTRO DO AR
+  // SENSOR DS18B20 S1 NO AR MISTURADO (o AM2315C saiu do projeto em 10/11/2026)
   const sensGroup = new THREE.Group(); sensGroup.position.set(0, 140, 0);
   groups.chamber.add(sensGroup);
   cyl(sensGroup, 8, 30, 0, 0, 0, newMat('#0d6efd', .2, .3), 16);
   cyl(sensGroup, 7, 10, 0, -18, 0, mats.ceramic, 16);
-  decal(sensGroup, 'AM2315C (PID)', 0, 20, 0, 45, 12);
-  register(sensGroup, 'SENS', 'Sensor Digital AM2315C', 'Temperatura e umidade central para controle PID', '5 V / I²C');
+  decal(sensGroup, 'DS18B20 S1 (PID)', 0, 20, 0, 45, 12);
+  register(sensGroup, 'SENS', 'Sonda DS18B20 S1', 'Temperatura do ar misturado — entrada do controle PID. Sem medicao de umidade no projeto.', '5 V / 1-Wire');
   camAnchors.SENS = new THREE.Vector3(0, 140, 0);
 
   // SUPORTE CAM-26: EXATAMENTE 2 BARRAS CHATAS DE ALUMÍNIO 210 × 20 mm

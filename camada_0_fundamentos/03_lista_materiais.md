@@ -1,13 +1,30 @@
 # CAMADA 0 · Doc 03 — Lista de Materiais (BOM)
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 > ⚠️ **Revisão da sétima auditoria:** trechos do carrinho e tabelas de versões
 > anteriores abaixo são históricos, não especificações de compra. A planilha
 > regenerada reconcilia o painel com o modelo atual (700 × 700 × 250 mm,
 > N4AIC24/Modbus, oito DUTs e sinaleiros de 5 V). ST-1 e ST-2 seguem bloqueados
 > para compra; o PTC não está liberado para energização.
 
-> ⛔ **Proposta provisória de potência — não comprar nem montar T2, T3 ou o PTC ainda.**
-> A especificação pretendida é T2 24→5,0 V/5 A, T3 24→12 V/20 A e PTC 12 V/50 W.
+> 🔄 **ESTA LISTA FOI SUPERADA PELO RETROFIT DE 07/11/2026.** A lista de compras
+> vigente, com preços e links reais, é
+> [`compras_projeto/LISTA_COMPRAS.md`](../compras_projeto/LISTA_COMPRAS.md) — ela saiu
+> de R$ 1.227,77 para **R$ 398,94** com 8 substituições e 4 itens dispensados.
+>
+> **Especificação de potência vigente:** T2 24→5,0 V/5 A, **T3 24→12 V/10 A**,
+> **PTC 12 V/15 W** e **1 pastilha Peltier TEC1-12706 em 12 V**, os dois últimos
+> atrás do T3, acionados por **módulos MOSFET** (não mais por pontes-H BTS7960).
 > O modelo exato e as fichas, a tensão máxima/transientes de entrada de T2, o corte
 > CC independente do PTC, F3 e bitolas ainda estão pendentes. As linhas correspondentes
 > ficam fora da planilha de compra até a liberação técnica.
@@ -25,7 +42,7 @@
 > | ~~2× porta-fusível (F4/F5)~~ + ~~fusíveis de saída~~ | A revisão retirou F4/F5; F1/F2/F3 e o novo ramal ainda exigem coordenação e dimensionamento |
 > | ~~2× voltímetro 3 fios~~ (T2 e T3) | Decisão baseada nos LM2596 da revisão intermediária; não presumir display nos conversores atualmente propostos |
 > | ~~Tubo PVC Ø 63 mm + tampas~~ + ~~cooler 30 mm do T1~~ | **Janelas de acrílico** nos tubos dos postes |
-> | ~~1× Peltier~~ · ~~1× PTC 12 V antigo~~ · ~~1× cooler 80 mm~~ | **2× Peltier (série)** · **proposta PTC 12 V / 50 W, compra bloqueada** · **2× cooler 80 mm** |
+> | ~~1× Peltier~~ · ~~1× PTC 12 V antigo~~ · ~~1× cooler 80 mm~~ | ~~2× Peltier (série)~~ · ~~PTC 12 V / 50 W~~ · ~~2× cooler 80 mm~~ → **RETROFIT: volta a 1× Peltier (12 V), PTC de 12 V / 15 W e 1 dissipador com ventoinha** (pode ser de cooler de PC reaproveitado) |
 >
 > **Orçamento ainda não fechado.** T2/T3 e o ramal do PTC não têm modelos nem proteções aprovados; não considerar economias ou equivalência de custo até obter as fichas e dimensionar o conjunto.
 
@@ -57,7 +74,13 @@ Não procure "todos os resistores" — eles estão espalhados de propósito, cad
 | **Especificação** | Os detalhes que **não podem** estar errados. É aqui que mora o motivo de o item ser aquele e não outro |
 | **Link** | Deixado em branco de propósito, para você colar o anúncio escolhido |
 
-> ⚠️ **Leia a coluna Especificação antes de comprar, sempre.** Muitos itens deste projeto têm um "sósia" mais barato que **não serve**. Exemplos: relé de 10 A que só vale 5 A em corrente contínua; PTC de 24 V/80 W no lugar da proposta provisória de 12 V/50 W (ainda bloqueada); fusível de 6 A onde precisa de 10 A. Todos parecem certos no anúncio.
+> ⚠️ **Leia a coluna Especificação antes de comprar, sempre.** Muitos itens deste projeto têm um "sósia" mais barato que **não serve**. Exemplos: relé de 10 A que só vale 5 A em corrente contínua; fusível de 6 A onde precisa de 10 A; conversor "8 A de pico" onde precisa de 10 A contínuos. Todos parecem certos no anúncio.
+>
+> ⭐ **O retrofit acrescentou um caso em que o sósia mais barato é PERIGOSO, não só
+> inadequado: o PTC.** Tem de ser o de **12 V / 15 W**. Um de 30 W custa quase o mesmo
+> e parece "mais seguro por ter folga" — mas na câmara nova, com o controle em falha,
+> 30 W levam o ar a **100 °C** e 15 W param em 66 °C. Aqui, potência a mais é risco,
+> não margem. E conferir a **variação de tensão**: o mesmo anúncio vende 110 V e 220 V.
 
 ### Os 6 erros de compra mais fáceis de cometer
 
@@ -65,8 +88,8 @@ Se você já tinha uma lista antiga em mãos, **confira estes seis antes de fech
 
 | ⚠️ | Item | O erro |
 |---|---|---|
-| 1 | **Peltier** | Comprar 1. São **3** (2 em uso + 1 reserva), do mesmo lote |
-| 2 | **PTC** | Proposta atual: **12 V / 50 W**; confirmar modelo e proteções. **Não comprar enquanto bloqueado** |
+| 1 | **Peltier** | Comprar 1. São **2** (1 em uso + 1 reserva), do mesmo lote — *o retrofit passou de 2 em uso para 1* |
+| 2 | **PTC** | **12 V / 15 W.** Conferir a variação de tensão no anúncio (vem 110/220 V junto) e **não comprar de 30 W ou mais** |
 | 3 | **Cooler externo 80 mm** | Comprar 1. São **2**, e os dois com **3 fios** |
 | 4 | **Fusível F1** | Comprar 6 A. Tem que ser **10 A** |
 | 5 | **Fio rígido** | Comprar fino. **Vermelho 1,00 mm²** e **azul 1,50 mm²** |
@@ -100,13 +123,15 @@ Se você já tinha uma lista antiga em mãos, **confira estes seis antes de fech
 | ~~Módulo sensor de tensão DC 0-25 V (5 pçs)~~ | 16,07 | ~~SV-1 — vigia analógica do 24 V~~. **Obsoleto; não comprar.** A tensão de BD-POT é medida pelo V1 do N4AIC24 via Modbus RTU/RS-485. | |
 | Sensor WCS2702 ajustável | 25,41 | ⭐ **SC-1** — detector de dispositivo morto | Que tenha **furo de passagem** para o fio (é por ele que entram as 10 voltas) |
 | Conversor de nível lógico 4 canais I²C | 10,44 | **CONV** — 5 V ↔ 3,3 V entre Mega e ESP32 | Bidirecional, com os dois lados alimentados |
-| BTS7960 ponte-H 43 A (2 pçs) | 20,96 | **BTS1 e BTS2** | Barra de pinos com `R_EN`, `L_EN`, `R_IS`, `GND` |
+| ~~BTS7960 ponte-H 43 A (2 pçs)~~ | ~~20,96~~ | ❌ **DISPENSADO no retrofit** | Substituído por **2× módulo chave MOSFET 15 A / 400 W com PWM** (R$ 5,59 cada). No projeto nenhuma carga inverte polaridade, então a ponte-H era o componente errado. ⚠️ O módulo MOSFET não tem `R_EN` nem `R_IS` — ver [Doc 40 §40.3-R](../camada_4_programacao/40_firmware_arduino.md) |
+| **Módulo chave MOSFET 15 A / 400 W com PWM (2 pçs)** | 11,18 | **MOS1 (Peltier) e MOS2 (PTC)** | Gatilho 3,3–5 V, dissipador no MOSFET. ⚠️ Soldar pull-down de 10 kΩ no gatilho; recusar módulo com pull-up |
+| **Módulo sensor de corrente INA219 I2C** | 6,99 | Medição do ramal de 12 V | Repõe o diagnóstico perdido com o `IS` do BTS7960. ⚠️ Trocar o shunt de 0,1 Ω por 0,05 Ω: o padrão satura em 3,2 A e o arranque da pastilha é 5,74 A |
 | LM2596 com display (2 pçs) | 21,16 | Proposta antiga para **T2/T3**, substituída pelas especificações provisórias atuais; não comprar | Modelo e ficha técnica pendentes |
 | Módulo relé 1 canal 5 V (2 pçs) | 6,79 | **KA1** (veto), **KA2** e **KA3** (ventoinhas) — ⚠️ **compre 2 pares**: são 3 em uso | ⭐ **"5VDC" no corpo do relé** e jumper em **H** |
-| AM2315C I²C | 68,59 | Sensor de temperatura e umidade da câmara | Endereço 0x38, não conflita com o RTC (0x68) |
+| ~~AM2315C I²C~~ | ~~68,59~~ | ❌ **DISPENSADO em 10/11/2026** — só DS18B20 no projeto | **O projeto deixou de medir umidade.** Os R$ 68,59 saem da conta, mas corrigir o texto do relatório, que prometia umidade |
 | ESP32-WROOM-32U DevKitC | 31,72 | **ESP32** — MQTT e dashboard | Versão **U** = conector de antena externa ✔ |
 | Antena 2,4 GHz RP-SMA + cabo U.FL→SMA + flange | 42,00 | A antena do ESP32, do lado de **fora** da caixa | ⚠️ **RP-SMA e SMA não encaixam entre si** — confira que antena e flange são o mesmo padrão |
-| Aquecedor PTC 24 V com ventilador | 78,08 | Proposta antiga de PTC, substituída pela proposta provisória de **12 V/50 W**; não comprar | Modelo, corte DC e proteções pendentes |
+| ~~Aquecedor PTC 24 V com ventilador~~ | ~~78,08~~ | ❌ **não comprar.** Vigente: **PTC isolado 12 V / 15 W** (R$ 17,99) | O corte é o do KM1 na entrada do T3; proteção do ramal é o F3 de 3 A |
 | DS18B20 à prova d'água, cabo 1 m | 6,90 | Sonda do dissipador (1-Wire) | ⚠️ **VEJA O ALERTA ABAIXO** |
 
 ### ⚠️ Os seis pontos de atenção do carrinho
@@ -142,7 +167,7 @@ projeto é a placa simuladora do DUT, que cabe num pedaço de 30 × 40 mm.
 ⚠️ **Confira ao receber, antes de comprar bloco de distribuição separado:** quantas saídas tem
 cada um, se cada saída tem fusível próprio, e a corrente máxima. O projeto precisa de **6
 barramentos** (BD-24V, BD-POT, BD-5V, BD-AUX e os dois blocos de 0 V) e de **4 fusíveis**
-(F1 10 A, F2 2 A, F3 2 A e o F-P de 100 mA). Se os dois módulos cobrirem isso, saem itens da
+(F1 7,5 A, F2 1 A, F3 3 A, F4 10 A e o F-P de 100 mA — valores do retrofit). Se os dois módulos cobrirem isso, saem itens da
 lista; se não, eles complementam.
 
 **4 · ⭐ O adaptador DIN do Mega (R$ 113,71) VIROU REQUISITO — era listado como opcional.**
@@ -191,13 +216,13 @@ Nada disso aparece no carrinho, e tudo é necessário para montar:
 | **Blocos de distribuição DIN** | ver ponto 3 | BD-24V, BD-POT, BD-5V, BD-AUX, BD-0V e BD-0V-B |
 | **Botoeira cogumelo com trava** | 1 | **S0** — a emergência |
 | **Botoeiras 22 mm** (verde e preta) | 2 | S1 LIGAR · S2 STOP |
-| **Relé 24 V 14 pinos HH64P / LY4NJ + base PTF14A** | 1 | KM1 *(Peltier 24 V + PTC 12 V + Selo)* |
+| **Relé 24 V 14 pinos HH64P / LY4NJ + base PTF14A** | 1 | KM1 *(entrada do T3 + Selo)* — no retrofit **um polo de potência basta**, porque as duas cargas térmicas ficam no mesmo ramal de 12 V atrás do T3 |
 | **RTC DS3231** | 1 | Data e hora do log |
 | **Capacitor cerâmico 100 nF** | 4 | C1 e C2 + reservas |
 | **Resistores** ¼ W | ~10 | 2× 10 kΩ (BTS) · 3× 10 kΩ (pull-down dos KA1/KA2/KA3) · 4× 220 Ω (postes) · 1,2 kΩ (DUT) + reservas |
 | **Diodo 1N4007** | 4 | D1 (bobina do KM1), D2 (ventoinhas do radiador) e D3 (ventoinhas internas) + reserva |
 | **LED 3 mm branco** | 4 | Iluminação dos postes |
-| **Fusíveis** | A revisar | F1 e F-P conforme circuito; F2/F3 e o ramal novo do PTC sem liberação |
+| **Fusíveis** | Definidos | **F1 7,5 A** (geral 24 V) · **F2 1 A** (T2) · **F3 3 A** (PTC) · **F4 10 A** (ramal de 12 V) · **F5..F12 1 A** (posições de ensaio). Calculados em `dimensionamento_eletrico_retrofit.py` |
 | **Trilho DIN, canaleta, caixa do painel, cabo e anilhas** | — | A infraestrutura do painel ([Doc 20](../camada_2_painel/20_painel_projeto_e_layout.md)) |
 
 ---
@@ -206,7 +231,7 @@ Nada disso aparece no carrinho, e tudo é necessário para montar:
 
 | Lote | Quando comprar | Itens | Custo estimado |
 |---|---|---|---|
-| **Lote A** | Após liberar componentes de potência | Itens sem pendência técnica; **não comprar T2, T3 nem PTC** até aprovar modelos e proteção | Recalcular |
+| **Lote A** | Liberado no retrofit | T2, T3 (10 A) e PTC (12 V / 15 W) têm modelo e proteção definidos. Comprar tudo em **um único pedido** no AliExpress: pedidos separados multiplicam frete | R$ 398,94 (lista vigente) |
 | **Lote B** | Junto com o A | Estrutura da maquete e acrílico (gráfica leva 5–10 dias) | ~R$ 450 |
 | **Lote C** | Ao iniciar a Camada 2 | Painel, trilho DIN, bornes, botoeiras | ~R$ 350 |
 | **Lote D** | Ao iniciar a Camada 3 | Cabos, terminais, canaleta, fusíveis | ~R$ 200 |
@@ -236,9 +261,9 @@ Se um componente chegar morto, errado ou nunca chegar, **você não recebe outro
 
 | Componente | Reserva | Por quê |
 |---|---|---|
-| Peltier | **+1** (já na lista: 3) | É o que mais queima, e queima por erro de montagem |
+| Peltier | **+1** (já na lista: 2) | É o que mais queima, e queima por erro de montagem — sem ventoinha no lado quente, em minutos |
 | LM2596 | **+1 kit** | São os únicos conversores do projeto |
-| BTS7960 | **+1** | Sem ele não há acionamento |
+| Módulo MOSFET | **+1** | Sem ele não há acionamento. A R$ 5,59, a reserva é barata |
 | ~~ULN2803~~ | ~~+1~~ | 🗑️ saiu do projeto com os sinaleiros de 5 V |
 | DS18B20 | **+1** | É o sensor que fecha a malha de controle |
 | ESP32 | **+1** | É o protagonista do edital |
@@ -267,8 +292,8 @@ O edital exige *"garantir conformidade com normas de segurança elétrica"*. Com
 
 | Comprar **IMPORTADO** (vale muito a pena) | Economia típica |
 |---|---|
-| Peltier, PTC de 24 V, LM2596, BTS7960, sensores e módulos | 3× a 5× mais barato |
-| ESP32, Arduino, tela ES3C28P, sensores, módulo RTC | 2× a 4× |
+| Peltier, PTC, LM2596, módulos MOSFET, INA219, sensores e módulos | 3× a 5× mais barato |
+| ESP32, Arduino, display OLED (a tela ES3C28P saiu no retrofit), sensores, módulo RTC | 2× a 4× |
 | Coolers, dissipadores, botoeiras 22 mm, sinaleiros | 2× a 3× |
 
 > ✅ **A planilha já faz essa separação sozinha:** o link do AliExpress só aparece nos itens que faz sentido importar. **Item sem link de AliExpress é recomendação de compra nacional, não falha do gerador.**
@@ -276,7 +301,7 @@ O edital exige *"garantir conformidade com normas de segurança elétrica"*. Com
 ### 5. 📦 Estratégia de pedido
 
 1. **Divida em 2 pedidos** com vendedores diferentes. Se um travar na alfândega ou sumir, você não fica sem nada.
-2. **Priorize o que tem prazo longo E é insubstituível**: PTC de 24 V, Peltier, LM2596.
+2. **Priorize o que tem prazo longo E é insubstituível**: PTC de 12 V / 15 W, pastilha Peltier, T3 de 10 A, N4AIC24.
 3. **Prefira vendedores com muitas vendas e avaliação alta**, mesmo custando um pouco mais.
 4. **Tire foto de tudo ao abrir** — é a sua única prova se algo vier errado.
 5. **Teste cada componente assim que chegar**, ainda dentro do prazo de reclamação. Não deixe para descobrir na montagem que o módulo veio morto.
@@ -309,7 +334,7 @@ O edital exige *"garantir conformidade com normas de segurança elétrica"*. Com
 | Item | Qtd | Especificação | Ajuste | Link |
 |---|---:|---|---|---|
 | **T2 — conversor 24 V → 5 V / 5 A (25 W)** | 1 | **PROPOSTA · NÃO COMPRAR.** Saída fixa 5,0 V. Exigir ficha do modelo exato e confirmar Vin máximo acima da tensão máxima real da fonte e transientes; verificar dissipação, proteção e entrada segura da placa Arduino | `conversor buck 24v 5v 5a ficha tecnica` | |
-| **T3 — conversor 24 V → 12 V / 20 A (240 W)** | 1 | **PROPOSTA · NÃO COMPRAR.** Ficha do modelo exato deve comprovar operação contínua, faixa de entrada, térmica, proteção e capacidade em 5,49 A ou mais | `conversor buck 24v 12v 20a ficha tecnica` | |
+| **T3 — conversor 24 V → 12 V / 10 A** | 1 | **ESPECIFICADO no retrofit.** O ramal pede 5,42 A contínuos e 6,57 A de pico, porque passou a carregar a pastilha Peltier. "10 A" tem de ser contínuo | `conversor dc dc 24v para 12v 10a` | |
 | Kit LM2596 reserva | — | ~~Removido da arquitetura proposta~~ | — | |
 | **Acrílico transparente 1 mm** | 1 lâmina | Janelas dos postes somente se o conversor escolhido tiver display e a decisão de exibição for mantida; modelo ainda pendente | — | |
 | **Voltímetro + amperímetro digital 3 fios** | 1 | **Único medidor comprado à parte** — vai na caixa de derivação do **P1**, mostrando os 24,0 V do barramento e **a corrente das Peltier ao vivo**. Faixa: 0-100 V / 10 A | — | |
@@ -923,7 +948,7 @@ O edital exige *"garantir conformidade com normas de segurança elétrica"*. Com
 > - **Jumper H/L existe para não haver dois significados de `HIGH`** no firmware. Os três módulos de relé herdaram a mesma regra: todos em **H**.
 > - **O optoacoplador entrega imunidade a ruído, não isolação galvânica**, num projeto de 0 V único. O mesmo vale para os módulos de relé — e neles a isolação de verdade está no **contato**, que é seco.
 | 🔄 **DS18B20 à prova d'água** | 1 | **Mudou de lugar:** saiu de dentro da câmara e foi para o **dissipador do lado quente**. É ele que diz quando a pós-ventilação pode parar | |
-| 🔄 **AM2315C** | 1 | **Passou a ser o único sensor de dentro da câmara.** Mede temperatura **e umidade** no mesmo encapsulamento, e já estava no barramento I²C | |
+| ~~🔄 **AM2315C**~~ | ~~1~~ | 🔴 **REVERTIDO em 10/11/2026.** Quem mede dentro da câmara voltou a ser o **DS18B20** — são 4 sondas num barramento 1-Wire (S1 ar/PID, S2 retorno, S3 PTC, S4 dissipador). **A umidade deixou de ser medida** | |
 | **PI-2 — caixa DIN 4 módulos** | 1 | Abriga o multiplexador, os shunts e o INA219 para a detecção de corrente das 2 posições de ensaio | |
 | **Módulo CD74HC4067** | 1 | Multiplexador analógico de 16 canais (PI-2) | |
 | **Módulo INA219** | 1 | Medição de corrente/tensão (PI-2) | |
@@ -991,7 +1016,7 @@ O edital exige *"garantir conformidade com normas de segurança elétrica"*. Com
 |---|---:|---|---|
 | Sensor DS18B20 à prova d'água | 1 | 1-Wire, no dissipador quente; não mede o corpo do PTC nem substitui ST-1 | |
 | Resistor 4,7 kΩ 1/4 W | 1 | Reserva somente se o adaptador do DS18B20 não incluir pull-up | |
-| Sensor AM2315C | 1 | I²C, umidade + temperatura, carcaça selada | |
+| ~~Sensor AM2315C~~ | ~~1~~ | ❌ dispensado — ver acima | |
 | Resistor 220 Ω 1/4 W | 6 | 4 usos + 2 reservas — série dos LEDs brancos da iluminação da maquete (5 V); os sinaleiros do painel são módulos de 5 V | |
 
 ## L.4b — Posições de ensaio (dispositivos sob teste)
@@ -1065,7 +1090,7 @@ O edital exige *"garantir conformidade com normas de segurança elétrica"*. Com
 | **Proteção** | F1 10 A legado; F2/F3 e o ramal PTC precisam de novo dimensionamento · **KM1 não corta o PTC 12 V** · proteção CC independente pendente |
 | **Controle** | 1× Arduino Mega · 1× ESP32 · 1× DNLCB30 · 1× tela ES3C28P · 1× RTC · **1× N4AIC24 + 1× MAX485 (Modbus RS-485)** |
 | **Potência** | 2× BTS7960 · **2× Peltier em série** (+1 reserva de compra) · proposta PTC 12 V/50 W, **não comprar/energizar** até fechar corte e proteção · ventoinhas a revisar |
-| **Sensores** | 1× DS18B20 · 1× AM2315C |
+| **Sensores** | **4× DS18B20** (1-Wire), só isso |
 | **Maquete** | 3× poste Ø 8 mm · ~8 m de fio rígido ENCAPADO (4 cores, **R1 e 0 V mais grossos**) · 2× "transformador" + **1× caixa de derivação** · 3× janela de acrílico · 1× caixa de subestação |
 | **Comando** | 1× emergência (2 NF) · 1× LIGAR (NA) · 1× STOP (NF+NA) · 1× seccionadora · **4× sinaleiro 22 mm de 5 V** |
 
@@ -1076,7 +1101,7 @@ Se você já tinha uma lista antiga em mãos, confira **estes seis** antes de fe
 - [ ] **Peltier: 3 unidades** (2 em uso + 1 reserva), do mesmo lote
 - [ ] PTC proposto **12 V/50 W** (~4,17 A); modelo e ficha pendentes, não comprar
 - [ ] T2 **24→5,0 V/5 A**; confirmar faixa máxima de entrada e transientes
-- [ ] T3 **24→12 V/20 A**; confirmar capacidade contínua e térmica do modelo exato
+- [ ] T3 **24→12 V/10 A CONTÍNUOS**; confirmar capacidade contínua e térmica do modelo exato. ⚠️ O ramal carrega a pastilha Peltier: 5,74 A no arranque
 - [ ] Definir corte DC independente, F3 e bitolas do PTC/T3; **não dimensionar pelo limite anunciado de 20 A**
 - [ ] **Cooler externo 80 mm de 3 fios: 2 unidades**, não 1
 - [ ] **Fusível F1 de 10 A**, não de 6 A

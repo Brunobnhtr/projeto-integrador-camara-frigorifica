@@ -1,5 +1,16 @@
 # Projeto Integrador — Revisão 15 | Proposta de corte independente do PTC 12 V / 50 W
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 **Status: PROPOSTA NÃO APROVADA PARA MONTAGEM OU ENERGIZAÇÃO.** 01/11/2026. Nenhum relé/contator, fusível, condutor ou dispositivo térmico foi selecionado ou ensaiado. A simulação não mede temperatura do corpo do PTC/acrílico nem substitui um projeto de segurança funcional.
 
 ## 1. Decisão de arquitetura

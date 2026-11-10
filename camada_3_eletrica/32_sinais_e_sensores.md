@@ -1,5 +1,16 @@
 # CAMADA 3 · Doc 32 — Sinais, Sensores e Comunicação
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 > Toda a fiação de baixo nível: pinout do Arduino Mega, drivers BTS7960, sensores, comunicação serial/I²C/SPI/1-Wire e monitoramento de RPM.
 >
 > ✅ **Pré-requisito:** [Doc 30](30_forca_e_distribuicao.md) e [Doc 31](31_comando_e_protecoes.md).
@@ -42,7 +53,7 @@ Se o Doc 30 foi o "sistema circulatório" (a energia), este é o **sistema nervo
 | Sentido | Sensor | Para quê |
 |---|---|---|
 | Temperatura da câmara | **DS18B20** | É a variável que o PID controla |
-| Umidade | **AM2315C** | Prever condensação e gelo |
+| ~~Umidade~~ | ~~AM2315C~~ | ❌ **Não existe mais.** O sensor foi dispensado em 10/11/2026 e o projeto **não mede umidade** — nem condensação, nem ponto de orvalho |
 | Rotação dos coolers | **fio de tacômetro** | ⚠️ Proteção crítica — cooler parado = Peltier queimada |
 | Corrente dos atuadores | **pino IS dos BTS7960** | Detectar atuador desconectado ou queimado |
 | Hora certa | **RTC DS3231** | Carimbar o log com data e hora reais |
@@ -89,6 +100,35 @@ Duas armadilhas do Arduino Mega estão documentadas aqui, e as duas eram silenci
 | **ADC** | Conversor que transforma tensão em número para o programa ler |
 | **Blindagem** | Malha metálica em volta do fio, que protege de ruído |
 | **Loop de terra** | Erro clássico: aterrar a blindagem nas 2 pontas e criar circulação de corrente |
+
+---
+
+## 32.0-R Sensores: só DS18B20 (10/11/2026)
+
+> 🔄 **MUDANÇA DE 10/11/2026 — só DS18B20.** O **AM2315C foi dispensado** e o projeto
+> passa a usar **quatro DS18B20** num único barramento 1-Wire (D2): S1 ar misturado
+> (**agora é o sensor do PID**), S2 retorno, S3 limite do PTC e S4 dissipador quente.
+>
+> ⚠️ **O projeto perdeu a medição de umidade.** A câmara deixa de registrar umidade
+> relativa, ponto de orvalho e condensação — que apareciam como argumento do ensaio e
+> na própria descrição do projeto. Corrigir o texto do relatório em vez de deixar a
+> promessa escrita.
+>
+> ⚠️ **Anotar o endereço de 64 bits de cada sonda antes de montar.** Ligar uma de cada
+> vez, rodar o scanner 1-Wire e marcar a sonda com fita. Depois de montadas não há como
+> saber qual é qual — e o PID lendo o sensor do dissipador quente em vez do ar é uma
+> falha silenciosa que estraga o ensaio sem dar erro.
+>
+> ⚠️ **Um único pull-up de 4,7 kΩ para os quatro sensores** — é um barramento, não um
+> resistor por sonda.
+
+### Barramento I2C, depois da mudança
+
+| Endereço | Dispositivo | Estado |
+|---|---|---|
+| ~~0x38~~ | ~~AM2315C~~ | ❌ dispensado |
+| 0x68 | RTC DS3231 | mantido |
+| 0x40 | **INA219** (corrente do ramal de 12 V) | entrou no retrofit |
 
 ---
 
@@ -140,21 +180,25 @@ Duas armadilhas do Arduino Mega estão documentadas aqui, e as duas eram silenci
 > Os 5 V que aparecem no conector UART da placa são **alimentação**, não nível lógico. Ligar o `D16` do Mega direto no `RXD` degrada o pino — e o pior é que *parece funcionar* no começo, porque os diodos internos de proteção grampeiam a tensão.
 >
 > **Passe por um conversor de nível de 4 canais** — ligação pino a pino no [Doc 03](../camada_0_fundamentos/03_lista_materiais.md).
-| I²C | D20 (SDA) / D21 (SCL) | AM2315C (0x38) + DS3231 (0x68) | 100 kHz | Barramento compartilhado |
+| I²C | D20 (SDA) / D21 (SCL) | DS3231 (0x68) + INA219 (0x40) | 100 kHz | Barramento compartilhado. *O AM2315C (0x38) saiu; o INA219 entrou* |
 | ~~SPI~~ | ~~D50–D53~~ | 🔧 **LIVRES** — o cartão saiu do Mega e foi para o slot da tela. Ver a correção abaixo | — | — |
 
 ### Atuadores
 
 | Pino | Destino | Função |
 |---|---|---|
-| **D4** | BTS #1 `R_EN` | Enable do driver da Peltier |
+| ~~**D4**~~ | ~~BTS #1 `R_EN`~~ | ❌ **LIVRE no retrofit** — o módulo MOSFET não tem enable |
 | **D5** | BTS #1 `RPWM` | **PWM de 20 kHz** (frio) — Timer3 |
 | **D6** | BTS #2 `RPWM` | **PWM de 20 kHz** (quente) — Timer4 |
-| **D7** | BTS #2 `R_EN` | Enable do driver do PTC |
+| ~~**D7**~~ | ~~BTS #2 `R_EN`~~ | ❌ **LIVRE no retrofit** — idem |
 | **A0** | BTS #1 `R_IS` | Diagnóstico de corrente — **capacitor 100 nF para 0 V** |
 | **A1** | BTS #2 `R_IS` | Diagnóstico de corrente — **capacitor 100 nF para 0 V** |
 | GND | `LPWM` dos dois | Fixo em nível baixo (carga unidirecional) |
-| **D4 / D7** | `L_EN` dos dois, **junto com o `R_EN`** | ⚠️ **NÃO aterrar** — a corrente volta pela metade L. Ver §32.3 |
+| ~~**D4 / D7**~~ | ~~`L_EN` dos dois~~ | ❌ **não se aplica** — não há ponte H. Ver §32.3-R |
+| **D5** | **MOS1 gatilho** | PWM 20 kHz da pastilha Peltier (12 V · 5,74 A arranque) |
+| **D6** | **MOS2 gatilho** | PWM 20 kHz do PTC (12 V / 15 W · 1,25 A) |
+| **SDA 20 / SCL 21** | **INA219** (0x40) | Corrente do ramal de 12 V — substitui os pinos `IS`. Mesmo barramento do RTC (0x68) e do sensor de ar |
+| ~~**A0 / A1**~~ | ~~`IS` dos dois BTS~~ | ❌ **LIVRES no retrofit** |
 
 ### Sensores e armazenamento
 
@@ -162,18 +206,38 @@ Duas armadilhas do Arduino Mega estão documentadas aqui, e as duas eram silenci
 |---|---|---|
 | **D2** | DS18B20 (1-Wire) — **no dissipador do lado quente**, fora da câmara | Pull-up de **4,7 kΩ** entre DATA e +5 V |
 
+> ### 🔄 Quem mede a câmara é o DS18B20 (revisado em 10/11/2026)
+>
+> ⚠️ **A seção abaixo foi escrita quando o AM2315C era o sensor da câmara, e isso
+> se inverteu.** O AM2315C foi dispensado: **quem mede dentro da câmara é o
+> DS18B20**, e são quatro deles num único barramento 1-Wire (S1 ar/PID, S2 retorno,
+> S3 limite do PTC, S4 dissipador quente). Leia o texto original abaixo trocando
+> "AM2315C" por "DS18B20 S1" — **menos a parte da umidade, que deixou de existir.**
+>
+> 📜 Texto original:
+>
 > ### 🔄 Quem mede a câmara agora é o AM2315C
 >
 > O DS18B20 saiu de dentro da câmara. Quem mede lá dentro é o **AM2315C**, que já estava no barramento I²C e entrega **temperatura e umidade no mesmo sensor** — e a umidade importa: ensaio térmico com condensação não vale.
+>
+> 🔴 **REVERTIDO em 10/11/2026.** O DS18B20 voltou para dentro da câmara e o AM2315C saiu do projeto. **A umidade deixou de ser medida** — o argumento acima ("ensaio térmico com condensação não vale") continua tecnicamente certo, mas o projeto passou a não ter como verificar isso. Registrar essa limitação no relatório, em vez de repetir o argumento como se ele estivesse coberto.
 >
 > O DS18B20 foi para o **dissipador do lado quente**, onde ele tem uma função que nenhum outro sensor faz: dizer quando a pós-ventilação pode parar.
 >
 > | Sensor | Onde | Mede | Serve para |
 > |---|---|---|---|
-> | **AM2315C** | dentro da câmara | temperatura **e umidade** | o controle do ensaio |
+> | ~~**AM2315C**~~ → **DS18B20 S1** | dentro da câmara, ar misturado (X40, Y130, Z70) | temperatura ~~**e umidade**~~ | o controle do ensaio (PID) |
 > | **DS18B20** | colado no dissipador | temperatura | saber quando desligar a ventoinha |
 >
-> ⚠️ **Isso deixa o controle com UM sensor só, e isso é um risco.** Se o AM2315C travar lendo um valor plausível mas errado, o sistema aquece ou resfria sem perceber. O firmware tem que desconfiar dele:
+> ⚠️ **Isso deixa o controle com UM sensor só, e isso é um risco.** Se o sensor travar lendo um valor plausível mas errado, o sistema aquece ou resfria sem perceber. O firmware tem que desconfiar dele:
+>
+> ⭐ **O risco DIMINUIU em 10/11/2026, por acidente.** Com quatro DS18B20 no mesmo
+> barramento, o firmware pode **comparar S1 com S2** (retorno) e desconfiar quando
+> os dois divergirem mais do que o esperado. Com o AM2315C sozinho não havia com o
+> que comparar. Mas apareceu um risco novo no lugar: **as quatro sondas são
+> idênticas por fora**, e o firmware as distingue só pelo endereço de 64 bits. Se o
+> PID ler a sonda do dissipador quente achando que é o ar, o ensaio roda sem erro
+> nenhum e com resultado errado. Anotar e marcar cada sonda antes de montar.
 >
 > - **Faixa:** leitura fora de −10 a +80 °C é defeito, não medição
 > - **Velocidade:** temperatura que muda mais de 5 °C em 1 s é impossível numa câmara — é ruído ou sensor solto
@@ -185,7 +249,7 @@ Duas armadilhas do Arduino Mega estão documentadas aqui, e as duas eram silenci
 > ⭐ **O segundo DS18B20 não custa pino.** O 1-Wire é um barramento: cada sensor tem um endereço de 64 bits gravado de fábrica, então vários convivem no mesmo par de fios. Colando um deles no dissipador do lado quente, o firmware passa a saber quando pode desligar a ventoinha — sem gastar entrada nenhuma do Arduino.
 | **D3** | **RPM do cooler externo #1 (INT1)** ⚠️ *corrigido* | `INPUT_PULLUP` + interrupção `FALLING` |
 | **A8** | **RPM do cooler externo #2 (PCINT16)** ⭐ *novo — 2ª Peltier* | `INPUT_PULLUP` + interrupção de mudança de pino. As interrupções externas do Mega acabaram: D2 é 1-Wire, D18/19 Serial1, D20/21 I²C |
-| D20 / D21 | AM2315C + DS3231 | I²C em 5 V — 2 dispositivos no mesmo par de fios. ⚠️ Eram 4: os dois INA219 saíram com a detecção digital |
+| D20 / D21 | DS3231 + INA219 | I²C em 5 V — 2 dispositivos no mesmo par de fios. *O AM2315C saiu em 10/11/2026; o INA219 (corrente do ramal de 12 V) entrou no retrofit* |
 | ~~D50–D53~~ | 🔧 **LIVRES** — o log passou para o microSD da ES3C28P | — |
 
 > ### 🔧 Correção — o cartão SD saiu do Arduino
@@ -327,15 +391,17 @@ ARDUINO MEGA 2560
 ├─ D2      ── DS18B20 (1-Wire) ────────────► câmara
 ├─ D3      ── RPM do cooler #1 (INT1) ⚠ ───► dissipador da Peltier #1
 ├─ A8      ── RPM do cooler #2 (PCINT16) ──► dissipador da Peltier #2
-├─ D4      ── BTS #1 R_EN
+├─ D4      ── LIVRE (era BTS #1 R_EN)
 ├─ D5      ── BTS #1 RPWM  (frio)
 ├─ D6      ── BTS #2 RPWM  (quente)
-├─ D7      ── BTS #2 R_EN
+├─ D7      ── LIVRE (era BTS #2 R_EN)
 ├─ D9..D12 ── IN4..IN7 placa 8 relés ──► Sinaleiros industriais 22 mm 24 Vcc (RUN/COOL/HEAT/FALHA)
 ├─ D16/D17 ── Serial2 ──[conversor de nível]──► tela ES3C28P
 ├─ D18/D19 ── Serial1 ────────────────────► DNLCB30 → ESP32
-├─ D20/D21 ── I²C ────────────────────────► AM2315C · DS3231
-│                                            (o I²C tem 2 dispositivos: RTC e AM2315C)
+├─ D20/D21 ── I²C ────────────────────────► DS3231 · INA219
+│                                            (o I²C tem 2 dispositivos: RTC e INA219)
+├─ D2 ────── 1-Wire ─────────────────────► 4x DS18B20 (S1 ar/PID, S2 retorno,
+│                                            S3 PTC, S4 dissipador) · 1 pull-up 4k7
 ├─ D22     ── START (NA)
 ├─ D23     ── STOP (NA)
 ├─ D24     ── EMERGÊNCIA (NF)
@@ -348,7 +414,62 @@ ARDUINO MEGA 2560
 
 ---
 
-## 32.3 Fiação dos BTS7960
+## 32.3-R Fiação dos módulos MOSFET (vigente desde 07/11/2026)
+
+> 🔄 **O retrofit substituiu as pontes-H BTS7960 por módulos chave MOSFET** e moveu
+> as duas cargas para o **ramal de 12 V**, atrás do T3. A seção §32.3 original, logo
+> abaixo, fica como **registro histórico**: ela contém uma análise longa e correta de
+> um problema que **deixou de existir** (o `L_EN`, o caminho de retorno pela metade L
+> da ponte, e o debate de usar um módulo para as duas cargas).
+
+### Ligações, por módulo
+
+| Terminal do módulo | Vai para | Seção |
+|---|---|---|
+| `VIN+` / `V+` | **BD-12V**, depois do F4 (10 A) | 1,5 mm² no MOS1, 0,5 mm² no MOS2 |
+| `VIN−` / `GND` de potência | **BD-0V** | igual ao positivo |
+| `OUT+` | carga: pastilha Peltier (MOS1) · PTC (MOS2) | 1,5 mm² / 0,5 mm² |
+| `OUT−` | retorno da carga, pelo módulo | igual |
+| `SIG` / gatilho | **Arduino D5** (MOS1) · **D6** (MOS2) | 0,25 mm² |
+| `GND` de sinal | 0 V comum com o Arduino | 0,25 mm² |
+
+**Três regras que não se negocia:**
+
+1. ~~**0 V comum entre o módulo e o Arduino.**~~ ✅ **REGRA REVOGADA em 10/11/2026.**
+   O módulo escolhido (família AOD4184/D4184) tem **optoacoplador**: o lado do sinal é
+   galvanicamente isolado do lado de potência. Não há — e **não deve haver** — 0 V
+   comum entre eles. Ligar os dois 0 V juntos anula a isolação e traz de volta o ruído
+   de chaveamento para o 0 V da lógica, que era exatamente o problema que o star ground
+   tentava resolver. **Deixar separados.**
+2. **Pull-down de 10 kΩ do gatilho para o 0 V, soldado no próprio módulo.** É a única
+   garantia de "Arduino resetado = carga desligada", depois que o `R_EN` desapareceu.
+   Medir com ohmímetro antes de ligar a carga — se o módulo tiver **pull-up**, não
+   serve. Ver [Doc 33 §R8/R9](33_placa_interface_componentes.md).
+3. **O fusível F3 (3 A) fica no ramal do PTC**, entre o BD-12V e o MOS2. O F4 (10 A)
+   protege o ramal inteiro na saída do T3.
+
+### O que ficou mais simples
+
+| | BTS7960 (antes) | **Módulo MOSFET (agora)** |
+|---|---|---|
+| Fios de comando por canal | 3 (`R_PWM`, `R_EN`, `L_EN`) + 1 de retorno (`IS`) | **1** (gatilho) |
+| Pinos do Mega ocupados | D4, D5, D7, A0, A1 | **D5, D6** |
+| Discussão de `L_EN` e diodo de corpo | 200 linhas desta seção | **não existe** |
+| Diagnóstico de corrente | pino `IS` por canal, de validade duvidosa | **INA219 no ramal**, em série, válido com comando em zero |
+
+### O que ficou pior, e está registrado
+
+- **Sem `R_EN`**, acabou a segunda camada de desligamento por software.
+- **Sem `IS` por canal**, a falha é detectada pelo INA219 mas **não é atribuída** a
+  um canal específico. Ver [Doc 40 §40.3-R](../camada_4_programacao/40_firmware_arduino.md).
+
+---
+
+## 📜 32.3 Fiação dos BTS7960 — HISTÓRICO (não montar)
+
+> ⛔ **Esta seção descreve peça que saiu do projeto.** Mantida porque a análise do
+> `L_EN` e do caminho de retorno é o registro de por que a ligação foi feita como
+> foi, e porque a banca pode perguntar o que havia antes.
 
 | Cabo | Seção | De → Para |
 |---|---|---|
@@ -665,13 +786,16 @@ aprovada; o ramal do PTC está excluído até haver projeto de corte DC e prote�
 | 1-Wire VCC | 0,25 mm² | Vermelho | Régua +5V → DS18B20 VCC |
 | 1-Wire DATA | 0,25 mm² | Amarelo | Arduino D2 → DS18B20 DATA **+ pull-up 4,7 kΩ → +5 V** |
 | 1-Wire GND | 0,25 mm² | Preto | Bloco BD-0V → DS18B20 GND |
-| I²C VCC | 0,25 mm² | Vermelho | Régua **+5V** → AM2315C VCC |
-| I²C SDA | 0,25 mm² | Azul | Arduino D20 → AM2315C SDA |
-| I²C SCL | 0,25 mm² | Verde | Arduino D21 → AM2315C SCL |
-| I²C GND | 0,25 mm² | Preto | Bloco BD-0V → AM2315C GND |
+| I²C VCC | 0,25 mm² | Vermelho | Régua **+5V** → INA219 VCC *(era o AM2315C)* |
+| I²C SDA | 0,25 mm² | Azul | Arduino D20 → INA219 SDA |
+| I²C SCL | 0,25 mm² | Verde | Arduino D21 → INA219 SCL |
+| I²C GND | 0,25 mm² | Preto | Bloco BD-0V → INA219 GND |
+| 1-Wire VCC | 0,25 mm² | Vermelho | Régua **+5V** → os 4 DS18B20 (barramento) |
+| 1-Wire DATA | 0,25 mm² | Amarelo | Arduino D2 → os 4 DS18B20. ⚠️ **UM** pull-up de 4,7 kΩ para +5 V, no barramento inteiro |
+| 1-Wire GND | 0,25 mm² | Preto | Bloco BD-0V → os 4 DS18B20 |
 | **Blindagem** | malha | — | Bloco BD-0V — **só no lado do painel** |
 
-> 🔧 **Nota de engenharia — I²C em 5 V, não 3,3 V:** o barramento I²C do Mega opera em 5 V. Tanto o AM2315C quanto o DS3231 são tolerantes a 5 V e já trazem resistores de pull-up embarcados. Alimentar em 5 V mantém os níveis lógicos coerentes com o mestre e evita o comportamento errático típico de misturar 3,3 V e 5 V no mesmo barramento.
+> 🔧 **Nota de engenharia — I²C em 5 V, não 3,3 V:** o barramento I²C do Mega opera em 5 V. Tanto o INA219 quanto o DS3231 são tolerantes a 5 V e já trazem resistores de pull-up embarcados. Alimentar em 5 V mantém os níveis lógicos coerentes com o mestre e evita o comportamento errático típico de misturar 3,3 V e 5 V no mesmo barramento.
 
 ### ⚠️ Passagem pela parede da câmara
 
@@ -775,8 +899,10 @@ No painel autônomo da maquete, os sensores de corrente ACS712-5A estão a menos
 - [ ] ⚠️ **`L_EN` ligado JUNTO com o `R_EN`** nos dois módulos — **não** ao 0 V. Teste: 5 min a 100 % de duty, os 2 chips do módulo em temperatura parecida
 - [ ] Capacitores de 100 nF em A0 e A1, **junto ao Arduino**
 - [ ] DS18B20 no D2 com pull-up de 4,7 kΩ para +5 V
-- [ ] AM2315C e DS3231 no I²C em **5 V**
-- [ ] ⭐ **Scanner I²C encontra 2 dispositivos**: o RTC (0x68) e o AM2315C (0x5C). Eram 4 — os dois INA219 saíram com a detecção digital. Antes o scanner achava **6 dispositivos** ([Doc 13](../camada_1_maquete/13_posicoes_de_ensaio.md))
+- [ ] DS3231 e INA219 no I²C em **5 V** *(o AM2315C saiu do projeto)*
+- [ ] Os 4 DS18B20 no 1-Wire (D2), com **um só** pull-up de 4,7 kΩ
+- [ ] Endereço de 64 bits de cada sonda anotado, gravado no firmware e marcado na sonda com fita
+- [ ] ⭐ **Scanner I²C encontra 2 dispositivos**: o RTC (0x68) e o **INA219 (0x40)**. O AM2315C (0x5C/0x38) **não deve aparecer** — se aparecer, alguém montou o sensor que saiu do projeto. Antes o scanner achava **6 dispositivos** ([Doc 13](../camada_1_maquete/13_posicoes_de_ensaio.md))
 - [ ] START D22 (NA), STOP D23 (NA), EMERG D24 (**NF**)
 - [ ] Divisor **22 kΩ / 4,7 kΩ** do BD-POT para o pino D25 (medir **~4,2 V** com potência presente)
 - [ ] **Pull-down de 10 kΩ em cada `R_EN`** dos BTS7960 — com o Arduino desligado, medir ~0 V

@@ -2834,8 +2834,8 @@ export const FIOS=[
       "camara": "SENS",
       "borne": "VCC"
     },
-    "diz": "Alimentação do AM2315C.",
-    "nome": "AM2315C · VCC",
+    "diz": "Alimentação do barramento 1-Wire dos DS18B20.",
+    "nome": "DS18B20 (1-Wire) · VCC",
     "prensa": "PG9-3",
     "rota": [
       "CH-1x4",
@@ -2859,7 +2859,7 @@ export const FIOS=[
       "via": "Z26"
     },
     "diz": "Retorno do sensor.",
-    "nome": "AM2315C · GND",
+    "nome": "DS18B20 (1-Wire) · GND",
     "prensa": "PG9-3",
     "rota": [
       "CV-dir",
@@ -2889,7 +2889,7 @@ export const FIOS=[
       "CH-3x2",
       "CV-dir"
     ],
-    "porque": "⭐ Segunda parada do MESMO barramento: Mega → RTC → AM2315C. Dois endereços, um par de fios.",
+    "porque": "⭐ Segunda parada do MESMO barramento: Mega → RTC → INA219. Dois endereços, um par de fios. (O AM2315C era a segunda parada até 10/11/2026, quando saiu do projeto.)",
     "cor": "#495057",
     "corNome": "cinza"
   },

@@ -1,5 +1,16 @@
 # Painel autônomo - guia de ligações
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 > 🔴 **DOCUMENTO PARCIALMENTE OBSOLETO — leia a tabela antes de usar qualquer número daqui.**
 >
 > Este guia foi escrito quando o painel media corrente com **dois ACS712** e tinha
@@ -13,7 +24,7 @@
 > | Fonte "preliminar" | **24 V / 10 A / 240 W** confirmada, folga **1,41×** | [Doc 02 §2.4](../camada_0_fundamentos/02_arquitetura_de_energia.md) |
 > | Tabela **D1…D28** (Etapa 3) | **133 condutores** atualmente listados | `painel_interativo/src/data/fiacao.js` + `npm run valida` |
 > | `D24b → BD-0V-B.Z20` e demais | **`Z20` está reserva**; o retorno do N4AIC24 é `GND → Z22` | [Doc 13](../camada_1_maquete/13_posicoes_de_ensaio.md) |
-> | LM2596, saída de 5,10 V e PTC 24 V pelo BTS2 | **Propostas substituídas**: T2 5,0 V/5 A, T3 12 V/20 A e PTC 12 V/50 W, todos ainda bloqueados | [Doc 30](30_forca_e_distribuicao.md) |
+> | LM2596, saída de 5,10 V e PTC 24 V pelo BTS2 | **Vigente (retrofit 07/11/2026)**: T2 5,0 V/5 A, **T3 12 V/10 A**, **PTC 12 V/15 W pelo MOS2**, e a **pastilha Peltier também no ramal de 12 V, pelo MOS1** | [Doc 30](30_forca_e_distribuicao.md) |
 >
 > ✅ **O que continua válido:** apenas princípios gerais de segurança e conferência.
 > As etapas abaixo contêm instruções antigas de montagem, fusíveis, conversores e
@@ -54,8 +65,8 @@ Se falhar: Não avançar se a conferência falhar: desenergizar, localizar a div
 
 ## A-03 | Montar os passivos em uso
 
-- C1/C2: 100 nF entre A0/A1 e GND2 do Mega (diagnóstico dos BTS). C3/C4: 100 nF entre A2/A3 e GND2 do Mega (filtro dos sensores ACS712).
-- R8/R9: pull-down dos BTS. R10/R11/R12: pull-down dos três relés.
+- ~~C1/C2: 100 nF entre A0/A1 e GND2 do Mega (diagnóstico dos BTS).~~ ❌ **retirados no retrofit** — o módulo MOSFET não tem pino `IS`; a medição é por INA219 no I2C. C3/C4: 100 nF entre A2/A3 e GND2 do Mega (filtro dos sensores ACS712).
+- R8/R9: pull-down **do gatilho dos módulos MOSFET** (era do `R_EN` dos BTS) — soldados no próprio módulo. R10/R11/R12: pull-down dos três relés.
 - D1: supressão da bobina do KM1, se não houver proteção interna apropriada. D2/D3: junto aos dois grupos de ventoinhas; conferir polaridade.
 
 Conferir: Valores, polaridades e conexões conferidos. Sem RS-485 ou resistores de terminação.
@@ -153,7 +164,7 @@ Se falhar: Não avançar se a conferência falhar: desenergizar, localizar a div
 
 ## E-02 | Conectar a câmara e executar ensaios supervisionados
 
-- Conferir Peltier em série, polaridade, montagem térmica e os dois sinais de RPM do radiador.
+- ⚠️ **RETROFIT: não há mais Peltier em série.** Conferir a **pastilha única**, a polaridade (inverter troca frio por quente e queima o dissipador errado), a montagem térmica e o sinal de RPM da ventoinha do dissipador.
 - Conferir a tensão de todas as fans incluídas nos kits, especialmente a do PTC. Não ligar uma fan 24 V ao grupo 12 V por suposição.
 - Conectar as cargas uma a uma; medir corrente e temperatura da fonte/conversores. Testar alarmes térmicos, pós-ventilação e perda de fan.
 - Registrar medições, fotos e alterações de montagem antes de liberar a apresentação.
@@ -205,22 +216,26 @@ Se falhar: Não avançar se a conferência falhar: desenergizar, localizar a div
 
 | Fio | Origem | Destino | mm² | Canaletas |
 |---|---|---|---|---|
-| D1 | BD-POT.O1 | BTS1.B+ | 1.5 | CH-1x4 → CV-esq → CH-2x1 |
-| D2 | BD-POT.O2 | BTS2.B+ | 1.5 | CH-1x4 → CV-esq → CH-2x1 |
+| D1 | BD-POT.O1 | **T3.VIN+** | 1.5 | CH-1x4 → CV-esq → CH-2x1 |
+| D1b | **T3.VOUT+** | **F4 (10 A) → BD-12V** | 1.5 | CH-2x1 |
+| D1c | **BD-12V.O1** | **MOS1.VIN+** (Peltier) | 1.5 | CH-2x1 |
+| D2 | **BD-12V.O2** | **F3 (3 A) → MOS2.VIN+** (PTC) | 0.5 | CH-2x1 |
 | D3 | BD-POT.O3 | SV-1.VCC | 0.5 | CH-1x4 → CV-esq → CH-topo |
 | D4 | BD-24V.O1 | ESP32.+ | 0.5 | CH-1x4 → CV-esq → CH-2x1 |
 | D7 | BD-5V.O1 | MEGA.+5V | 0.5 | CH-1x4 → CV-esq → CH-topo |
 | D8 | BD-5V.O3 | RTC.VCC | 0.5 | CH-1x4 → CV-esq → CH-3x2 |
-| D9 | BD-5V.O4 | BTS1.VCC | 0.5 | CH-1x4 → CV-esq → CH-3x2 |
-| D10 | BD-5V.O5 | BTS2.VCC | 0.5 | CH-1x4 → CV-esq → CH-3x2 |
+| ~~D9~~ | ~~BD-5V.O4~~ | ~~BTS1.VCC~~ | — | ❌ **não existe**: o módulo MOSFET não tem alimentação de lógica separada |
+| ~~D10~~ | ~~BD-5V.O5~~ | ~~BTS2.VCC~~ | — | ❌ idem |
 | D11 | BD-5V.O6 | AD-1.+ | 0.5 | CH-1x4 → CV-esq → CH-3x2 |
 | D12 | BD-5V.O8 | ACS712-1.VCC | 0.5 | CH-1x4 → CV-esq → CH-topo |
 | D12b | BD-5V.O11 | ACS712-2.VCC | 0.5 | CH-1x4 → CV-esq → CH-topo |
 | D14 | BD-AUX.O1 | KA.COM3 | 0.75 | CH-1x4 → CV-esq → CH-2x1 |
-| D15 | BTS1.B− | BD-0V.Z1 | 1.5 | CH-3x2 → CV-esq → CH-1x4 |
-| D16 | BTS2.B− | BD-0V.Z2 | 1.5 | CH-3x2 → CV-esq → CH-1x4 |
-| D17 | BTS1.GND | BD-0V.Z3 | 0.5 | CH-3x2 → CV-esq → CH-1x4 |
-| D18 | BTS2.GND | BD-0V.Z4 | 0.5 | CH-3x2 → CV-esq → CH-1x4 |
+| D15 | **MOS1.VIN−** | BD-0V.Z1 | 1.5 | CH-3x2 → CV-esq → CH-1x4 |
+| D16 | **MOS2.VIN−** | BD-0V.Z2 | 0.5 | CH-3x2 → CV-esq → CH-1x4 |
+| D17 | **MOS1.GND de sinal** | BD-0V.Z3 | 0.25 | CH-3x2 → CV-esq → CH-1x4 · ⚠️ 0 V comum com o Mega |
+| D18 | **MOS2.GND de sinal** | BD-0V.Z4 | 0.25 | CH-3x2 → CV-esq → CH-1x4 · ⚠️ idem |
+| D19 | **T3.VIN− e T3.VOUT−** | BD-0V.Z5 | 1.5 | CH-2x1 → CV-esq → CH-1x4 |
+| D20 | **INA219 (shunt em série no positivo do BD-12V)** | — | 1.5 | ⚠️ em série, não em paralelo |
 | D19 | MEGA.GND3 | BD-0V.Z5 | 0.5 | CH-3x2 → CV-esq → CH-1x4 |
 | D7b | BD-5V.O12 | KA.VCC | 0.5 | CH-1x4 → CV-esq → CH-2x1 |
 | D20b | KA.GND | BD-0V-B.Z21 | 0.5 | CH-2x1 → CV-esq → CH-3x2 |
@@ -256,8 +271,12 @@ Se falhar: Não avançar se a conferência falhar: desenergizar, localizar a div
 | S4c | MEGA.D30 | KA.IN2 | 0.25 | CH-topo → CV-dir → CH-2x1 |
 | S7 | AD-1.S | MEGA.D2 | 0.25 | CH-3x2 → CV-dir → CH-topo |
 | S8 | SV-1.S | MEGA.D25 | 0.25 | CH-3x2 → CV-dir → CH-topo |
-| S9 | BTS1.R_IS | MEGA.A0 | 0.25 | CH-3x2 |
-| S10 | BTS2.R_IS | MEGA.A1 | 0.25 | CH-3x2 |
+| ~~S9~~ | ~~BTS1.R_IS~~ | ~~MEGA.A0~~ | — | ❌ **retirado**: sem pino `IS` |
+| ~~S10~~ | ~~BTS2.R_IS~~ | ~~MEGA.A1~~ | — | ❌ idem |
+| S9b | **INA219.SDA** | MEGA.SDA (D20) | 0.25 | CH-3x2 · trançar com o 0 V, longe do cabo do Peltier |
+| S10b | **INA219.SCL** | MEGA.SCL (D21) | 0.25 | CH-3x2 · idem |
+| S11b | **MEGA.D5** | **MOS1.SIG** (gatilho) | 0.25 | CH-3x2 · pull-down 10 kΩ no módulo |
+| S12b | **MEGA.D6** | **MOS2.SIG** (gatilho) | 0.25 | CH-3x2 · pull-down 10 kΩ no módulo |
 | S11 | MEGA.D5 | BTS1.R_PWM | 0.25 | CH-topo → CV-dir → CH-3x2 |
 | S12 | MEGA.D4 | BTS1.R_EN | 0.25 | CH-topo → CV-dir → CH-3x2 |
 | S311 | BTS1.L_PWM | BTS1.GND | 0.25 |  |

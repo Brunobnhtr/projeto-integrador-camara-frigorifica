@@ -1,10 +1,61 @@
 # Doc 43 — O modelo térmico do simulador: onde ele é otimista, e quanto
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 > 📌 **Este documento é uma ANÁLISE, não uma correção.** Nada foi alterado no
 > [`sim/index.js`](../painel_interativo/src/sim/index.js) nem nas tabelas do
 > [Doc 40](40_firmware_arduino.md). Ele existe para que a decisão de corrigir — ou de não
 > corrigir — seja **tomada** em vez de acontecer por descuido, e para que a conta esteja
 > pronta se a banca perguntar.
+
+---
+
+## 43.0 O que o retrofit mudou nesta análise (07/11/2026)
+
+**A crítica central deste documento continua válida, e o retrofit a tornou mais
+relevante, não menos.** Mas três parâmetros de entrada mudaram, e a escala dos
+números abaixo tem de ser lida com eles em mente.
+
+| Parâmetro | Quando este doc foi escrito | **Agora (V13)** |
+|---|---|---|
+| Pastilhas | 2× TEC1-12706 em série, 24 V | **1× TEC1-12706, 12 V** |
+| Câmara | 300 × 200 × 250 mm, 15,0 L | **260 × 180 × 190 mm, 8,89 L** |
+| Isolante | 1 mm, face interna | **20 mm, face externa** |
+| UA real da câmara | 1,46 W/K | **0,441 W/K** |
+| Módulo de física | `cad_corte/termica.py` + `parametros_v11` | **`V13_RETROFIT_1_PELTIER/termica_v13.py` + `parametros_v13`** |
+| Equilíbrio frio calculado | −5,0 °C | **−10,8 °C** |
+
+⚠️ **Atenção a uma confusão possível:** o `UA = 4,0 W/K` usado em §43.3 é o valor do
+**simulador** (`sim/index.js`), não o UA físico da câmara. Ele já era quase 3× o UA
+real de 1,46 W/K; agora é **9× o UA real de 0,441 W/K**. Ou seja, **o simulador
+ficou muito mais pessimista do que a câmara é** — ele perde calor por paredes que
+não existem mais. As conclusões qualitativas de §43.2 e §43.4 não dependem disso,
+mas qualquer número absoluto tirado do simulador agora erra por quase uma ordem de
+grandeza.
+
+⭐ **O achado de §43.2 ficou MAIS importante.** A fuga da pastilha desligada
+(`FUGA_PELTIER_OFF`) é uma ponte térmica entre o dissipador quente e a câmara. Com
+20 mm de isolante, as paredes quase não trocam calor — então **a pastilha passou a
+ser, proporcionalmente, um caminho de fuga muito maior do que era**. Em uma câmara
+com UA de 0,441 W/K, a condução por uma pastilha desligada deixa de ser um detalhe
+de segunda ordem e vira um dos principais termos. Isso reforça a recomendação de
+§43.5 sobre não deixar a pastilha desligada por longos períodos com o dissipador
+quente.
+
+> 📌 **O que o retrofit NÃO precisou mudar aqui:** a análise de acionamento por
+> corrente contínua versus PWM de 1 Hz (§43.4) vale igual — ela é sobre a física da
+> pastilha, que é a mesma peça. E o alvo de 5 °C, que este documento tratava como
+> difícil, agora é atendido **em todos os casos testados**, inclusive a 35 °C de
+> ambiente com dissipador ruim (ver `analise_termica_tec.py`, cenário 8).
 
 ---
 

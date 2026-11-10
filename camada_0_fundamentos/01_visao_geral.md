@@ -1,12 +1,25 @@
 # CAMADA 0 · Doc 01 — Visão Geral do Projeto
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 > **Projeto Integrador 2026/01 · 6.01 03 — Implementação de Sistema de Controle Inteligente com ESP32 para Cabine Climatizada**
 > SENAI Antônio Adolpho Lobbe · Empresa: **Ensaios & Controle Tech** · Área: Automação
 
 > ⛔ **REVISÃO PROVISÓRIA DE POTÊNCIA:** este documento ainda contém referências
-> legadas a PTC 24 V/80 W e LM2596/5,10 V. Não use esses trechos como lista de
+> legadas a PTC 24 V/80 W e LM2596/5,10 V. **Desde 07/11/2026 nem a proposta
+> intermediária vale:** ver o aviso de retrofit no topo. Não use esses trechos como lista de
 > materiais, instrução de ligação ou autorização de energização. A proposta
-> vigente é PTC 12 V/50 W, T2 24→5 V/5 A e T3 24→12 V/20 A, todos pendentes de
+> vigente é **PTC 12 V/15 W, T2 24→5 V/5 A e T3 24→12 V/10 A**, com a pastilha Peltier
+> também no ramal de 12 V, pendentes de
 > modelo/ficha e validação; o PTC permanece sem corte DC aprovado.
 
 ---
@@ -75,8 +88,8 @@ Pense numa geladeira que também sabe ser forno, e que obedece a uma receita: *"
 
 Uma **mini câmara** capaz de **aquecer ou resfriar** um volume interno de forma controlada:
 
-- **2× Célula Peltier TEC1-12706 ligadas em SÉRIE (24 V / 6 A / 144 W)** — resfria. Alimentadas **direto do barramento de 24 V** pelo BTS #1, sem conversor intermediário
-- **Aquecedor PTC cerâmico de 24 V / 80 W** — aquece (autolimitado por natureza: a resistência sobe com a temperatura). Também **direto no barramento de 24 V**, pelo BTS #2
+- **1× Célula Peltier TEC1-12706 (12 V / 5,74 A no arranque / 69 W)** — resfria. Alimentada pelo **ramal de 12 V**, atrás do T3, pelo módulo **MOS1**. *(Antes: duas em série, direto no barramento de 24 V, pelo BTS #1.)*
+- **Aquecedor PTC cerâmico de 12 V / 15 W** (1,25 A) — aquece (autolimitado por natureza: a resistência sobe com a temperatura). Também no ramal de 12 V, pelo módulo **MOS2**. *(Antes: 24 V / 80 W.)*
 - **Controle PID com PWM de 20 kHz** — regula a potência entregue
 - **Intertravamento por software** — Peltier e PTC **nunca** ligam juntas
 - **Dreno de condensado** — obrigatório, item de segurança elétrica
@@ -87,8 +100,8 @@ Uma **mini câmara** capaz de **aquecer ou resfriar** um volume interno de forma
 
 | Modo | Atuador | Direção das fans internas | Caminho do ar |
 |---|---|---|---|
-| **Frio** | Peltier (BTS #1) | Sopram **↓** | Centro ↓ → plenum inferior → dutos laterais ↑ → retorno pelo topo |
-| **Quente** | PTC (BTS #2) | Sopram **↑** | Centro ↑ → dutos pelo topo → laterais ↓ → retorno pelo plenum |
+| **Frio** | Peltier (MOS1) | Sopram **↓** | Centro ↓ → plenum inferior → dutos laterais ↑ → retorno pelo topo |
+| **Quente** | PTC (MOS2) | Sopram **↑** | Centro ↑ → dutos pelo topo → laterais ↓ → retorno pelo plenum |
 
 No modo quente a convecção natural **ajuda** (ar quente sobe); no modo frio ela **atrapalha** (ar frio desce e estagna), por isso a ventilação forçada é essencial nos dois casos.
 
@@ -140,7 +153,7 @@ Se cada posição tem a sua corrente medida o tempo todo, o sistema sabe na hora
 
 > 🎯 **O que o sistema passa a informar:** *"Posição 3 parou de consumir aos 47 min do ensaio, com a câmara a −2 °C."* Isso é rastreabilidade, e é o que transforma um ensaio "passou/não passou" em um diagnóstico.
 
-> 📌 **Coerência com o resto do projeto:** isso não é uma ideia solta — o projeto **já faz exatamente isso com os atuadores**, pelos pinos `IS` dos BTS7960, que detectam Peltier ou PTC desconectados. As posições de ensaio estendem um princípio que já existe. Detalhes completos em [Doc 13](../camada_1_maquete/13_posicoes_de_ensaio.md).
+> 📌 **Coerência com o resto do projeto:** isso não é uma ideia solta — o projeto **já faz exatamente isso com os atuadores**, agora por um **INA219 em série no ramal de 12 V** (antes, pelos pinos `IS` dos BTS7960), que detecta Peltier ou PTC desconectados. As posições de ensaio estendem um princípio que já existe. Detalhes completos em [Doc 13](../camada_1_maquete/13_posicoes_de_ensaio.md).
 
 ---
 
@@ -216,8 +229,9 @@ A empresa **não pode parar os ensaios** enquanto o projeto acontece. Arrancar o
               24 V PASSANTE            24 V → 5,10 V           24 V → 12,0 V
               (sem conversor)          (comando)               (auxiliares)
                     │                       │                       │
-              BTS #1 → 2× Peltier    Arduino / tela          fans internas
-              BTS #2 → PTC 24 V      SD / RTC / lógica       coolers / LEDs
+              T3 → BD-12V →        Arduino / OLED          fans internas
+                MOS1 → 1× Peltier   RTC / lógica MOS        cooler do dissip.
+                MOS2 → PTC 12 V                             8 posições / LEDs
                                                              DNLCB30 → ESP32
 ```
 
@@ -232,11 +246,11 @@ A empresa **não pode parar os ensaios** enquanto o projeto acontece. Arrancar o
 | Conceito | Implementação |
 |---|---|
 | Malha de controle | **PID** sobre a temperatura do centro da câmara (DS18B20) |
-| Atuação | **PWM de 20 kHz** — acima da audição e dentro do limite do BTS7960; a 1 Hz é que a pastilha) |
+| Atuação | **PWM de 20 kHz** — acima da audição e dentro do limite do módulo MOSFET |
 | Seleção de modo | `setpoint < temperatura` → **Frio**; `setpoint > temperatura` → **Quente**; banda morta de ±0,3 °C |
-| Intertravamento | **Por software** — nunca os dois BTS ativos juntos |
+| Intertravamento | **Por software** — nunca os dois MOSFET ativos juntos. ⚠️ No retrofit isso passou a depender **só da ordem das escritas de duty**, porque o `R_EN` (segundo caminho) não existe mais |
 | Tempo de troca de modo | **30 s** de espera entre Frio ↔ Quente (evita choque térmico) |
-| Diagnóstico de carga | Pino **IS** de cada BTS7960 lido pelo ADC (detecta atuador desconectado/queimado) |
+| Diagnóstico de carga | **INA219 em série no ramal de 12 V**, lido por I2C (detecta atuador desconectado/queimado). Mede com o comando em zero, o que o `IS` do BTS7960 não garantia |
 | Segurança da Peltier | **Monitoramento de RPM das 2 fans externas** — sem dissipação a pastilha queima em < 1 min. Com 2 pastilhas, são **2 conjuntos dissipador+cooler e 2 sinais de RPM** a vigiar |
 | Emergência | Botoeira **em série com a bobina** do relé **KM1**, que corta os **24 V de potência** em hardware, independente do firmware — e o selo do KM1 não se refaz sozinho |
 | START / STOP | Software — funcionam pelo **botão do painel ou pela IHM**, indiferentemente |
@@ -250,8 +264,8 @@ A empresa **não pode parar os ensaios** enquanto o projeto acontece. Arrancar o
 |---|---|---|---|
 | 1 | **Ajustar os LM2596 antes de conectar carga** | 24 V no lugar de 5 V queima o Arduino na hora — e o display do módulo só serve se você olhar para ele **antes** de plugar o cabo | [Doc 02 §2.5](02_arquitetura_de_energia.md) |
 | 2 | **As 2 pastilhas Peltier em SÉRIE — nunca em paralelo** | Em paralelo cada pastilha recebe os 24 V inteiros (o dobro do nominal) e queima em segundos | [Doc 02 §2.4](02_arquitetura_de_energia.md) |
-| 3 | **Star ground (ponto único de aterramento)** | Ruído dos BTS corrompe leituras analógicas e serial | [Doc 32](../camada_3_eletrica/32_sinais_e_sensores.md) |
-| 3b | **Pull-down de 10 kΩ em cada `R_EN`** | Sem ele, o Arduino resetado deixa os drivers em estado indefinido. **Ficou ainda mais crítico no Plano B**: os 24 V de potência estão presentes na entrada dos BTS desde que a fonte liga — ver [Doc 02 §2.9](02_arquitetura_de_energia.md) | [Doc 31 §31.0](../camada_3_eletrica/31_comando_e_protecoes.md) |
+| 3 | **Star ground (ponto único de aterramento)** | Ruído dos módulos MOSFET corrompe leituras analógicas, I2C e serial | [Doc 32](../camada_3_eletrica/32_sinais_e_sensores.md) |
+| 3b | **Pull-down de 10 kΩ no gatilho de cada módulo MOSFET** | Sem ele, o Arduino resetado deixa os módulos em estado indefinido. **Ficou a única camada independente do duty** depois que o `R_EN` saiu com a ponte-H: medir com ohmímetro antes de ligar a carga, e recusar módulo que tenha pull-UP | [Doc 31 §31.0](../camada_3_eletrica/31_comando_e_protecoes.md) |
 | 4 | **Monitorar RPM das 2 fans externas das Peltier** | Pastilha queima em menos de 1 minuto | [Doc 40](../camada_4_programacao/40_firmware_arduino.md) |
 | 5 | **Dreno de condensado** | Água sobre a eletrônica em ~1 h de operação em frio | [Doc 12](../camada_1_maquete/12_camara_termica.md) |
 | 6 | **Barreira de vapor no isolamento** | Umidade condensa dentro do isolante e ele perde eficiência para sempre | [Doc 12](../camada_1_maquete/12_camara_termica.md) |
@@ -307,7 +321,7 @@ CAMADA 5 — INTEGRAÇÃO
 | **2** | [20 — Painel de Comando](../camada_2_painel/20_painel_projeto_e_layout.md) | Dimensionamento, layout interno cotado, furação, montagem |
 | **3** | [30 — Força e Distribuição](../camada_3_eletrica/30_forca_e_distribuicao.md) | Fiação AC, barramento 24 V, conversores, distribuição |
 | **3** | [31 — Comando e Proteções](../camada_3_eletrica/31_comando_e_protecoes.md) | Relé de interface, emergência em hardware, fusíveis, aterramento, seletividade |
-| **3** | [32 — Sinais e Sensores](../camada_3_eletrica/32_sinais_e_sensores.md) | Pinout, BTS7960, sensores, comunicação, star ground |
+| **3** | [32 — Sinais e Sensores](../camada_3_eletrica/32_sinais_e_sensores.md) | Pinout, módulos MOSFET, INA219, sensores, comunicação, star ground |
 | **4** | [40 — Firmware Arduino](../camada_4_programacao/40_firmware_arduino.md) | PID, PWM 1 Hz, intertravamento, segurança, log SD |
 | **4** | [41 — ESP32, IHM e IoT](../camada_4_programacao/41_esp32_ihm_iot.md) | MQTT, telas da IHM, dashboard |
 | **4** | [42 — Simulação e Testes](../camada_4_programacao/42_simulacao_e_testes.md) | Simulador Python, Wokwi, Falstad — testar sem hardware |

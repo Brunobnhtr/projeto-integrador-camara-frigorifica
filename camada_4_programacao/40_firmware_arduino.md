@@ -1,5 +1,16 @@
 # CAMADA 4 · Doc 40 — Firmware do Arduino Mega
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 > O software de controle em tempo real: máquina de estados, PID com PWM de 20 kHz, intertravamento, START/STOP pelo botão ou pela IHM, watchdog, proteções e registro em SD.
 >
 > ✅ **Pré-requisito:** Camada 3 concluída e ensaiada. **Grave e teste o firmware em bancada antes de instalar tudo na maquete.**
@@ -133,7 +144,8 @@ E existe uma regra que atravessa tudo:
 |---|---|
 | `OneWire` + `DallasTemperature` | DS18B20 |
 | `Wire` | Barramento I²C |
-| `Adafruit_AHTX0` (ou equivalente do AM2315C) | Umidade e temperatura |
+| ~~`Adafruit_AHTX0`~~ | ❌ **removida** — o AM2315C saiu do projeto em 10/11/2026 |
+| `Adafruit_INA219` | Corrente do ramal de 12 V (entrou no retrofit) |
 | `RTClib` | RTC DS3231 |
 | `SD` | Log em cartão |
 | `PID_v1` (Brett Beauregard) | Malha de controle |
@@ -142,11 +154,74 @@ E existe uma regra que atravessa tudo:
 
 ## 40.3 Definições e pinagem
 
-> ⛔ **A pinagem não libera o circuito de potência do BTS2.** A proposta mudou o PTC
-> para 12 V/50 W, mas o ramal protegido, o corte DC independente e sua relação com
-> STOP/emergência ainda não foram projetados nem selecionados. KM1 corta BD-POT
-> (Peltier/24 V), não o novo BD-PTC permanente. Não ligar BTS2 diretamente ao T3
-> nem considerar A1/IS ou o trip de firmware como corte físico validado.
+> 🔄 **PINAGEM REFEITA NO RETROFIT DE 07/11/2026.** As pontes-H BTS7960 saíram e
+> entraram **módulos MOSFET** (MOS1 = Peltier, MOS2 = PTC), e as duas cargas agora
+> ficam no **mesmo ramal de 12 V**, atrás do T3, que o KM1 corta. Isso **resolve** a
+> pendência antiga do "BD-PTC permanente": não existe mais ramal permanente de
+> aquecedor — o PTC cai com a emergência junto com o Peltier, pelo mesmo corte.
+>
+> ⚠️ **Mas o retrofit custou duas camadas de proteção.** Leia §40.3-R antes de
+> compilar: o módulo MOSFET **não tem `R_EN` nem `IS`**, então o firmware perdeu o
+> *disable* independente do PWM e perdeu a leitura de corrente do atuador.
+
+### 40.3-R O que o retrofit tirou do firmware (07/11/2026)
+
+Trocar a ponte-H BTS7960 (R$ 22,52) por um módulo MOSFET (R$ 5,59) foi correto do
+ponto de vista de topologia — não há reversão de polaridade no projeto. Mas o
+BTS7960 trazia dois recursos de graça que o módulo MOSFET **não tem**, e ignorar
+isso seria esconder o custo da economia.
+
+| Recurso | BTS7960 | Módulo MOSFET | Consequência no firmware |
+|---|---|---|---|
+| `R_EN` / `L_EN` (*enable* independente do PWM) | ✅ | ❌ | `desabilitarDrivers()` virou apenas "duty = 0" |
+| `IS` (diagnóstico de corrente do atuador) | ✅ | ❌ | A corrente do Peltier e do PTC deixou de ser lida |
+| Gatilho único com PWM | ✅ | ✅ | PID e timers de 20 kHz seguem iguais |
+
+**1. A camada do `R_EN` desapareceu.** Antes havia três barreiras independentes:
+duty zerado (software), `R_EN` em nível baixo (software, caminho separado) e o
+corte físico `KA1 → KM1` (hardware). Agora são **duas**: duty zerado e o corte
+físico. O pull-down do gatilho continua garantindo "Arduino resetado = carga
+desligada", que é o que torna o watchdog eficaz — essa parte não se perdeu.
+
+> ⚠️ **Verificação obrigatória na bancada:** medir o resistor entre o pino de
+> gatilho e 0 V no módulo comprado. Se o módulo tiver **pull-up** em vez de
+> pull-down, o reset do Arduino **liga** a carga, e aí o módulo é inaceitável como
+> está — precisa de um pull-down externo de 10 kΩ soldado nele.
+
+**2. O diagnóstico de corrente do atuador foi perdido.** O `IS` do BTS7960
+permitia ao firmware comparar a corrente lida com o duty aplicado e detectar
+MOSFET em curto ou carga aberta. Hoje isso **não é medido**. O N4AIC24 mede as 8
+posições de ensaio, não o Peltier.
+
+Três saídas, nenhuma implementada ainda:
+
+- **(a) Usar um dos 2 canais de tensão (0–30 V) do N4AIC24 no BD-12V.** Não mede
+  corrente, mas um Peltier em curto afunda a tensão do ramal e o T3 entra em
+  proteção — detecta o caso grave, por efeito indireto, com peça que já existe.
+- **(b) Shunt + INA219 (~R$ 8) no ramal de 12 V**, lido por I2C. Mede de verdade,
+  custa quase nada e usa o barramento I2C que já está no projeto.
+- **(c) Aceitar a perda e documentá-la**, confiando no fusível F4 (10 A) para o
+  caso de curto franco.
+
+> 📌 **Recomendação:** (b). São R$ 8 para recuperar uma função que o projeto usava
+> como argumento de proteção, num retrofit que economizou R$ 829. Cortar o
+> diagnóstico para economizar R$ 8 é o tipo de economia que o retrofit não quis
+> fazer.
+
+**3. O registro local em SD ficou sem meio físico.** O cartão estava na tela
+ES3C28P, que saiu. O log hoje vai para o **ESP32 + Firebase**, que já está no ar e
+é a interface de supervisão do projeto. Se o relatório exigir registro local
+independente de rede, falta um módulo SD SPI (~R$ 5) em D50–D53, que continuam
+livres.
+
+**4. O que ficou mais simples, de verdade:** não existe mais o "BD-PTC
+permanente" que o aviso antigo desta seção apontava como pendência. As duas
+cargas térmicas estão no mesmo ramal de 12 V atrás do T3, e o KM1 corta a entrada
+do T3 — então **o PTC cai com a emergência junto com o Peltier, pelo mesmo
+contato**. A pendência mais antiga deste documento foi resolvida pelo retrofit,
+não por projeto adicional.
+
+---
 
 ```cpp
 // ============================================================
@@ -161,21 +236,53 @@ E existe uma regra que atravessa tudo:
 #include <SD.h>
 #include <PID_v1.h>
 
-// ---------- ATUADORES (BTS7960) — RAMAIS DE POTÊNCIA DISTINTOS ----------
-#define BTS1_RPWM     5    // 2x PELTIER EM SERIE (FRIO)  24 V / 6,0 A - PWM 20 kHz (Timer3)
-#define BTS1_REN      4    // Peltier  enable
-#define BTS1_IS      A0    // Peltier  diagnóstico de corrente (cap 100 nF na PI-1)
-#define BTS2_RPWM     6    // PTC proposto 12 V / 50 W     ~4,17 A - PWM 20 kHz (Timer4)
-#define BTS2_REN      7    // PTC      enable
-#define BTS2_IS      A1    // PTC      diagnóstico de corrente (cap 100 nF na PI-1)
+// ---------- ATUADORES (MODULOS MOSFET) — MESMO RAMAL DE 12 V ----------
+// RETROFIT 07/11/2026: saiu a ponte-H BTS7960, entrou modulo chave MOSFET.
+// No projeto o Peltier so refrigera e o PTC so aquece: nenhum dos dois inverte
+// polaridade, entao ponte-H era o componente errado (4 bracos, 1 usado).
+// O modulo MOSFET tem UM pino de gatilho e aceita o mesmo PWM.
+#define MOS1_PWM      5    // 1x PELTIER TEC1-12706 (FRIO) 12 V / 5,74 A arranque
+                           //   - PWM 20 kHz (Timer3)
+#define MOS2_PWM      6    // PTC 12 V / 15 W = 1,25 A     - PWM 20 kHz (Timer4)
+// NAO EXISTEM MAIS: BTS1_REN / BTS2_REN (enable) e BTS1_IS / BTS2_IS (corrente).
+// D4, D7, A0 e A1 ficaram LIVRES. Ver §40.3-R.
+//
+// A perda do IS e compensada por um INA219 no ramal de 12 V, por I2C (0x40).
+// Ele mede a corrente do RAMAL, nao de cada canal -- e isso basta, porque o
+// modo diz qual canal deveria estar conduzindo.
+#define INA219_ADDR 0x40
+// Patamar de base do ramal: ventoinhas + 8 posicoes, sempre ligadas.
+// Calculado em dimensionamento_eletrico_retrofit.py: 0,20 + 0,30 + 0,08 A.
+const float I12_BASE_A      = 0.58f;   // (H) medir na bancada e corrigir aqui
+const float I12_TOLERANCIA_A = 0.50f;  // acima da base = conducao inesperada
+// Correntes esperadas com duty 100 %, do modelo termico:
+const float I_PELTIER_ARRANQUE_A = 5.74f;
+const float I_PTC_NOMINAL_A      = 1.25f;
 
 // ---------- SENSORES ----------
-#define PINO_DS18B20  2    // 1-Wire (pull-up 4,7k -> +5V, na placa PI-1)
+// RETROFIT 10/11/2026: o AM2315C saiu. Sao QUATRO DS18B20 no mesmo barramento
+// 1-Wire, e o S1 (ar misturado) passou a ser o SENSOR DO CONTROLE PID.
+// ⚠ Gravar aqui os enderecos lidos na bancada, um por sonda. Sem isso o
+//   firmware nao sabe qual sonda e qual, e o PID pode ler o dissipador quente.
+#define PINO_DS18B20  2    // 1-Wire (UM pull-up de 4,7k -> +5V, na placa PI-1)
+DeviceAddress END_S1_AR   = {0x28,0,0,0,0,0,0,0};  // <-- PREENCHER (PID)
+DeviceAddress END_S2_RET  = {0x28,0,0,0,0,0,0,0};  // <-- PREENCHER
+DeviceAddress END_S3_PTC  = {0x28,0,0,0,0,0,0,0};  // <-- PREENCHER
+DeviceAddress END_S4_DISS = {0x28,0,0,0,0,0,0,0};  // <-- PREENCHER
+// ⚠ Conversao de 12 bits leva 750 ms. O PID roda a 1 Hz, entao pedir a
+//   conversao e ler no ciclo SEGUINTE (nao bloquear esperando).
+const bool  SENSOR_PID_E_DS18B20 = true;   // era o AM2315C
+// ❌ AM2315C (0x38) dispensado: nao ha mais medicao de UMIDADE no projeto.
 #define PINO_RPM1     3    // cooler da Peltier #1. D3 = INT1. NAO usar D13 no Mega!
 #define PINO_RPM2    A8    // cooler da Peltier #2 -> PCINT16 (PCINT2 / porta K)
-// #define SD_CS     53    // O cartao SD saiu do Arduino: agora e da tela ES3C28P.
-//                            D50-D53 ficaram LIVRES.
-// I2C: SDA=20, SCL=21 -> AM2315C (0x38) + DS3231 (0x68)
+// ⚠ RETROFIT: o cartao SD estava na tela ES3C28P, que SAIU do projeto
+//   (substituida por OLED 0,96" I2C, que nao tem slot). O registro local em SD
+//   ficou SEM MEIO FISICO. Ver §40.3-R: hoje o log vai para o ESP32 + Firebase,
+//   que ja existe e esta no ar. Para ter SD local de novo, falta um modulo SPI
+//   (~R$ 5) usando D50-D53, que continuam livres.
+// #define SD_CS     53    // reservado caso o modulo SD volte
+// I2C: SDA=20, SCL=21 -> DS3231 (0x68) + INA219 (0x40)
+//      O AM2315C (0x38) saiu: nao ha mais sensor de umidade no projeto.
 
 // ---------- COMANDO ----------
 #define BTN_STOP     23    // bloco NA  -> LOW = pressionado
@@ -232,17 +339,18 @@ inline void radiador(bool ligar) { digitalWrite(VENT_RADIADOR, ligar ? LOW : HIG
 #define HAB_POTENCIA  27
 // D26 ficou LIVRE (era o rele K0)
 
-// ⚠ R_EN e L_EN de cada modulo vao JUNTOS no mesmo pino do Arduino.
-//   O IBT-2 e UMA ponte H: a corrente sai por M+ e VOLTA por M-, entao
-//   a metade L precisa estar habilitada para o retorno passar pelo
-//   MOSFET. Com L_EN aterrado, o retorno vai pelo diodo de corpo e
-//   dissipa ~5 W a mais por driver. Ver Doc 32 §32.3.
+// 📜 A nota antiga sobre R_EN/L_EN juntos no mesmo pino (ponte-H IBT-2 e o
+//    retorno pelo diodo de corpo) NAO SE APLICA MAIS: nao ha ponte-H.
 //
-// ⚠ Cada R_EN/L_EN precisa de um resistor de 10 kΩ para 0 V (pull-down
-//   externo), SOLDADO NO PRÓPRIO BTS7960 — não na placa PI-1.
+// ⚠ O QUE CONTINUA VALENDO, e e o que sustenta o watchdog: o pino de GATILHO
+//   de cada modulo MOSFET precisa de resistor de 10 kΩ para 0 V (pull-down
+//   externo), SOLDADO NO PROPRIO MODULO -- nao na placa PI-1.
 //   Assim, quando o Arduino reseta e os pinos viram entrada, OU quando o cabo
-//   se solta, os drivers ficam DESABILITADOS. É isso que torna o watchdog
-//   realmente eficaz. Ver Doc 33 §33.4.
+//   se solta, o gate vai a zero e o MOSFET corta. Ver Doc 33 §33.4.
+//   ⚠ CONFERIR NO MODULO COMPRADO: alguns modulos de gatilho ja traem
+//   pull-down interno, outros tem pull-UP (o que ligaria a carga no reset --
+//   inaceitavel). Medir com ohmimetro entre o pino de gatilho e 0 V ANTES de
+//   ligar a carga.
 
 // ---------- SINALIZAÇÃO ----------
 #define LED_RUN       9    // verde
@@ -250,15 +358,19 @@ inline void radiador(bool ligar) { digitalWrite(VENT_RADIADOR, ligar ? LOW : HIG
 #define LED_HEAT     11    // amarelo
 #define LED_FAULT    12    // vermelho
 
-// Desabilita os dois drivers imediatamente. É o corte de potência do software.
-// BTS1_REN comanda R_EN E L_EN do modulo 1 (ligados no mesmo pino).
-// Nivel baixo desabilita as DUAS metades da ponte -> nenhuma corrente.
+// Desliga os dois atuadores imediatamente. E o corte de potencia do software.
+// ⚠ RETROFIT: o modulo MOSFET NAO tem pino de enable. Zerar o duty e a UNICA
+//   acao de software disponivel aqui -- nao ha mais a segunda via do R_EN.
+//   Por isso esta funcao passou a ser so um alias de "duty = 0", e o corte
+//   retentivo de verdade e cortarPotencia() (KA1 -> KM1), nao esta.
 void zerarDuty(uint8_t canal);
 inline void desabilitarDrivers() {
-    digitalWrite(BTS1_REN, LOW);
-    digitalWrite(BTS2_REN, LOW);
-    zerarDuty(0);
-    zerarDuty(1);
+    zerarDuty(0);                  // MOS1 - Peltier
+    zerarDuty(1);                  // MOS2 - PTC
+    // Redundancia que SOBROU: escrever LOW no proprio pino de PWM, saindo do
+    // modo timer, garante gate em zero mesmo se o timer estiver corrompido.
+    pinMode(MOS1_PWM, OUTPUT); digitalWrite(MOS1_PWM, LOW);
+    pinMode(MOS2_PWM, OUTPUT); digitalWrite(MOS2_PWM, LOW);
 }
 
 // ⭐ Corte FISICO e RETENTIVO. Abre o KA1 -> a bobina do KM1 perde o
@@ -432,8 +544,8 @@ bits, cada um com o seu driver, e **nenhum deles é o Timer0**, que é do `milli
 const uint16_t PWM_TOP = 799;          // 800 passos, contando o zero
 
 void setupPWM20kHz() {
-    pinMode(BTS1_RPWM, OUTPUT);        // D5 · OC3A · Timer3
-    pinMode(BTS2_RPWM, OUTPUT);        // D6 · OC4A · Timer4
+    pinMode(MOS1_PWM, OUTPUT);         // D5 · OC3A · Timer3 · Peltier
+    pinMode(MOS2_PWM, OUTPUT);         // D6 · OC4A · Timer4 · PTC
 
     // Timer3 — canal A, nao-invertido, Fast PWM com TOP = ICR3
     TCCR3A = _BV(COM3A1) | _BV(WGM31);
@@ -550,10 +662,9 @@ void selecionarModo() {
 }
 
 void desligarTudo() {
-    digitalWrite(BTS1_REN, LOW);
-    digitalWrite(BTS2_REN, LOW);
-    zerarDuty(0);
-    zerarDuty(1);
+    // ⚠ RETROFIT: sem R_EN, zerar o duty e a unica acao de software. O corte
+    //   com retencao e cortarPotencia() (KA1 -> KM1), nao esta funcao.
+    desabilitarDrivers();          // duty 0 nos dois + gate forcado a LOW
     digitalWrite(LED_COOL, LOW);   digitalWrite(LED_HEAT, LOW);
 
     // O grupo interno inteiro, incluindo a ventoinha do PTC, para no STOP.
@@ -566,26 +677,24 @@ void aplicarPotencia() {
 
     switch (modo) {
 
+      // ⚠ RETROFIT: a exclusao mutua era feita por R_EN (dois caminhos) e agora
+      //   e feita SO pelo duty. A ORDEM passou a ser a unica garantia: zerar o
+      //   canal oposto ANTES de aplicar duty no canal ativo. Nunca inverter
+      //   estas duas linhas -- entre elas os dois MOSFET ficariam conduzindo.
       case RESFRIAMENTO:
-        digitalWrite(BTS2_REN, LOW);      // ⚠ PTC desabilitado PRIMEIRO
-        zerarDuty(1);
-        digitalWrite(BTS1_REN, HIGH);
+        zerarDuty(1);                     // ⚠ PTC a zero PRIMEIRO
         aplicarDuty(0, duty);
         digitalWrite(LED_COOL, HIGH);  digitalWrite(LED_HEAT, LOW);
         break;
 
       case AQUECIMENTO:
-        digitalWrite(BTS1_REN, LOW);      // ⚠ Peltier desabilitada PRIMEIRO
-        zerarDuty(0);
-        digitalWrite(BTS2_REN, HIGH);
+        zerarDuty(0);                     // ⚠ Peltier a zero PRIMEIRO
         aplicarDuty(1, duty);
         digitalWrite(LED_HEAT, HIGH);  digitalWrite(LED_COOL, LOW);
         break;
 
       case DEGELO:
-        digitalWrite(BTS1_REN, LOW);
         zerarDuty(0);
-        digitalWrite(BTS2_REN, HIGH);
         aplicarDuty(1, DEGELO_DUTY);
         digitalWrite(LED_HEAT, HIGH);  digitalWrite(LED_COOL, HIGH);  // ambos = degelo
         break;
@@ -771,47 +880,115 @@ void conferirCortePotencia() {
 
 ---
 
-## 40.8 Diagnóstico de corrente (pino IS)
+## 40.8 Diagnóstico de corrente (INA219 no ramal de 12 V)
 
-### Como converter a leitura do ADC em ampères
+### Como a medição passou do pino IS para o barramento I2C
 
-O pino `IS` do BTS7960 é uma **saída de corrente espelhada**: `I_IS = I_carga / 8500`. O módulo traz um resistor de medida de 1 kΩ para o terra, então:
+> 🔄 **REFEITO NO RETROFIT DE 07/11/2026.** O módulo MOSFET que substituiu o
+> BTS7960 não tem pino `IS`. A medição saiu do ADC do Mega e foi para um **INA219
+> em série no ramal de 12 V**.
+
+📜 **Como era (BTS7960):** o pino `IS` era uma saída de corrente espelhada,
+`I_IS = I_carga / 8500`, com resistor de medida de 1 kΩ no módulo:
 
 ```
 V_IS   = (I_carga / 8500) × 1000 Ω = I_carga × 0,1176 V/A
 ADC    = V_IS × (1023 / 5 V)       = I_carga × 24,1 contagens/A
-
   →  FATOR_CORRENTE = 1 / 24,1 = 0,0415 A por contagem
-
-Verificação: a 6 A → 145 contagens → resolução de ~0,04 A. Adequado.
+     a 6 A → 145 contagens → resolução de ~0,04 A
 ```
+
+**Como é agora (INA219):** o conversor é de 12 bits sobre o shunt do próprio
+módulo, e a biblioteca devolve miliampère direto — **não há `FATOR_CORRENTE` para
+calibrar**.
+
+| | BTS7960 `IS` + ADC do Mega | **INA219 no ramal** |
+|---|---|---|
+| Resolução | ~0,04 A | **~0,8 mA** (shunt de 0,1 Ω) |
+| Calibração manual | obrigatória | nenhuma |
+| Mede com comando em zero | duvidoso (espelho do driver) | **sim, está em série** |
+| Atribui a falha a um canal | sim, um `IS` por driver | **não, um sensor para os dois** |
+| Faixa | até ~12 A | **3,2 A com shunt de 0,1 Ω — insuficiente** |
+
+> ⚠️ **A faixa é a única regressão real, e tem de ser resolvida no hardware:**
+> 3,2 A não cobre os **5,74 A de arranque** da pastilha. Trocar o shunt do módulo
+> por 0,05 Ω (ou dois de 0,1 Ω em paralelo) leva a faixa a ~6,4 A. Sem essa troca,
+> a leitura **satura justamente no arranque** e o firmware vai ler menos corrente
+> do que existe — exatamente no instante mais crítico.
+
+> 🔄 **REFEITO NO RETROFIT.** O bloco original lia o pino `IS` do BTS7960 com o
+> ADC do Mega e um fator de 0,0415 A/contagem. O módulo MOSFET não tem `IS`, então
+> a medição passou para um **INA219 no ramal de 12 V, por I2C** — a saída (b)
+> recomendada em §40.3-R. Ganhos colaterais: resolução muito melhor
+> (12 bits sobre shunt de 0,1 Ω, ~0,8 mA) e **nenhuma calibração manual**, porque o
+> INA219 já entrega ampère.
 
 ```cpp
-const float FATOR_CORRENTE = 0.0415;   // A/contagem — CALIBRAR na prática
+#include <Adafruit_INA219.h>
 
-// Só usa a medição de carga quando há duty comandado no canal.
-// Não leia o pino OC com digitalRead(): o timer gera ali o PWM de hardware.
-float lerCorrente(uint8_t pinoIS, uint8_t canal) {
-    if (canal > 1 || dutyAtual[canal] == 0) return -1.0; // não medido nesta janela
-    long soma = 0;
-    for (int i = 0; i < 8; i++) soma += analogRead(pinoIS);   // média de 8 amostras
-    return (soma / 8.0) * FATOR_CORRENTE;
+Adafruit_INA219 ina219(INA219_ADDR);
+bool  ina219Respondeu = false;
+float i12Ultima_A     = 0.0f;
+
+void iniciarINA219() {
+    ina219Respondeu = ina219.begin();       // I2C: SDA=20, SCL=21 no Mega
+    if (ina219Respondeu) {
+        // 32 V / 2 A daria mais resolucao, mas o arranque e 5,74 A:
+        // a faixa TEM de ser a de 32 V / 1 A? Nao -- usar 16 V / 400 mA seria
+        // saturar. Calibracao de 32 V e shunt de 0,1 ohm cobre ate ~3,2 A, o
+        // que AINDA e pouco. Por isso o shunt do modulo e trocado por um de
+        // 0,05 ohm (ver Doc 33): assim a faixa vai a ~6,4 A.
+        ina219.setCalibration_32V_2A();
+    }
+}
+
+// Corrente do RAMAL de 12 V, em ampere. Le sempre, independente do duty:
+// e justamente a leitura com comando em zero que detecta MOSFET colado.
+// Devolve a ultima boa se o barramento I2C falhar, e marca a falha.
+float lerCorrenteRamal12V() {
+    if (!ina219Respondeu) return i12Ultima_A;
+    float ma = ina219.getCurrent_mA();
+    if (isnan(ma)) { ina219Respondeu = false; return i12Ultima_A; }
+    // Media simples de 4 leituras para cortar o ripple do PWM de 20 kHz.
+    for (int k = 0; k < 3; k++) ma += ina219.getCurrent_mA();
+    i12Ultima_A = (ma / 4.0f) / 1000.0f;
+    return i12Ultima_A;
 }
 ```
+
+> ⚠️ **O shunt padrão do módulo INA219 não serve direto.** O módulo vem com shunt
+> de 0,1 Ω, que satura por volta de 3,2 A — abaixo dos **5,74 A de arranque** da
+> pastilha. Trocar por 0,05 Ω (ou ligar dois de 0,1 Ω em paralelo) leva a faixa a
+> ~6,4 A e **dobra o valor lido**, o que tem de ser compensado no código ou na
+> calibração. Medir com o multímetro em série na primeira energização e conferir.
+
+> 📌 **O PWM de 20 kHz atravessa a medição.** O INA219 integra em ~0,5 ms, o que
+> cobre dez ciclos de PWM, então o que ele devolve é a **média** — que é o que
+> interessa para proteção. Para corrente de pico instantânea ele não serve, e o
+> projeto não precisa dela.
 
 ### Detecção de falha de carga
 
 | Sintoma | Causa provável | Ação |
 |---|---|---|
-| Duty > 50 % e corrente ≈ 0 A | Atuador desconectado ou queimado; **fusível F1 aberto** ou ligação em série das Peltier interrompida | Trip `CARGA_ABERTA` |
-| Corrente > 8 A | Curto no atuador ou no cabo | Trip `SOBRECORRENTE` |
-| Corrente 30 % abaixo do esperado | Peltier degradada, mau contato | Alerta (sem trip) |
+| Duty > 50 % e corrente do atuador ≈ 0 A | Atuador desconectado ou queimado; **fusível F4 aberto** (ramal de 12 V) ou **F3** (ramal do PTC) | Trip `CARGA_ABERTA` |
+| Corrente do atuador > 7 A | Curto no atuador ou no cabo | Trip `SOBRECORRENTE` |
+| Corrente 30 % abaixo do esperado | Pastilha degradada, mau contato térmico | Alerta (sem trip) |
+
+> 🔄 **Limites refeitos no retrofit.** O trip de sobrecorrente era 8 A, dimensionado
+> para as duas pastilhas em série (5,2 A nominais). Agora o arranque de **uma**
+> pastilha é 5,74 A e o fusível F4 é de 10 A: o trip fica em **7 A**, acima do
+> arranque legítimo e abaixo do fusível, para o firmware agir antes do fusível
+> abrir. Quem abre primeiro deve ser o software, porque o fusível exige
+> intervenção física para religar.
 
 ```cpp
+const float I_TRIP_A = 7.0f;   // entre o arranque (5,74 A) e o F4 (10 A)
+
 void verificarCarga(float i, double duty) {
     if (i < 0) return;                                  // não medido nesta janela
     if (duty > 50.0 && i < 0.5)  dispararTrip("CARGA_ABERTA");
-    if (i > 8.0)                 dispararTrip("SOBRECORRENTE");
+    if (i > I_TRIP_A)            dispararTrip("SOBRECORRENTE");
 }
 ```
 
@@ -819,30 +996,41 @@ void verificarCarga(float i, double duty) {
 
 > 🔥 **O `verificarCarga()` acima confere a corrente quando o firmware mandou LIGAR. Nunca
 > quando mandou DESLIGAR.** E o modo de falha típico de MOSFET de potência é justamente o
-> **curto** — o driver fica ligado sozinho, ignorando o `R_PWM` e o `R_EN`.
+> **curto** — o MOSFET fica conduzindo sozinho, ignorando o gatilho.
 >
-> `lerCorrente()` usa o duty registrado pelo controlador, não `digitalRead()` no pino OC.
-> A leitura de `IS` com duty zero é uma tentativa de diagnóstico do canal inativo, mas a
-> ficha do BTS7960 não garante que o espelho forneça corrente proporcional com a chave
-> high-side inativa. Resultado zero em `IS` **não prova ausência de corrente no ramal**.
+> ⭐ **O retrofit MELHOROU esta proteção, por acidente.** A versão anterior tinha um
+> furo declarado: a ficha do BTS7960 não garantia que o espelho `IS` fornecesse
+> corrente proporcional com a chave high-side inativa, então *"resultado zero em `IS`
+> não prova ausência de corrente no ramal"*. O INA219 está **em série no ramal**, não
+> é um espelho interno do driver: ele mede a corrente que realmente passa, com o
+> comando em zero ou não. A dúvida que o documento registrava deixou de existir.
+>
+> O preço é o já declarado em §40.3-R: um sensor para dois canais, então a falha é
+> detectada mas **não é atribuída** a um canal específico.
 
-```cpp
-// Le o IS IGNORANDO o estado do PWM. Le sempre, mesmo com o comando em zero.
-float lerCorrenteSempre(int pinoIS) {
-    long soma = 0;
-    for (int i = 0; i < 8; i++) soma += analogRead(pinoIS);
-    return (soma / 8.0) * FATOR_CORRENTE;
-}
 
 // Corrente detectada com o canal correspondente comandado abaixo de 5 %
 // indica condução inesperada ou falha da medição: ambos exigem trip.
 // Cada canal usa seu próprio duty; o duty alto da Peltier não pode mascarar
 // corrente no PTC durante resfriamento.
+// ⚠ RETROFIT: sem o IS de cada driver, a verificacao passa a ser feita pela
+//   corrente do RAMAL de 12 V (INA219) comparada com o patamar de base.
+//   Se os DOIS canais estao com duty abaixo de 5 % e o ramal puxa mais que a
+//   base + tolerancia, alguma coisa esta conduzindo sem comando -- e isso e
+//   exatamente o que "driver colado" significa.
+//   LIMITACAO HONESTA: com um unico sensor nao se sabe QUAL dos dois colou.
+//   O trip e disparado de qualquer forma, porque a acao e a mesma (cortar), e
+//   o modo em que a falha apareceu fica no log para o diagnostico.
 void verificarDriverColado(double dutyPelt, double dutyPtc) {
-    if (dutyPelt < 5.0 && lerCorrenteSempre(BTS1_IS) > 0.5)
-        dispararTrip("DRIVER_PELTIER_COLADO");
-    if (dutyPtc < 5.0 && lerCorrenteSempre(BTS2_IS) > 0.5)
-        dispararTrip("DRIVER_PTC_COLADO");
+    float iRamal = lerCorrenteRamal12V();          // INA219, em A
+    bool ambosDesligados = (dutyPelt < 5.0) && (dutyPtc < 5.0);
+
+    if (ambosDesligados && iRamal > I12_BASE_A + I12_TOLERANCIA_A) {
+        dispararTrip(modo == AQUECIMENTO ? "DRIVER_PTC_COLADO"
+                                         : "DRIVER_PELTIER_COLADO");
+    }
+    // Falha de medicao tambem e trip: INA219 mudo nao pode virar "tudo ok".
+    if (!ina219Respondeu) dispararTrip("FALHA_MEDICAO_I12");
 }
 ```
 
@@ -859,7 +1047,13 @@ void verificarDriverColado(double dutyPelt, double dutyPtc) {
 > potência falha em curto, e nessa falha o comando está em zero — então eu estava cego
 > justamente na hora que importava."*
 
-> 🔧 **Calibração do `FATOR_CORRENTE`:** ligue a Peltier em 100 % de duty, meça a corrente real com um alicate amperímetro (ou um multímetro em série) e compare com a leitura do ADC. Ajuste o fator até bater. Anote o valor calibrado no relatório.
+> 🔧 **Conferência do INA219 (substitui a calibração do `FATOR_CORRENTE`):** ligue a
+> pastilha em 100 % de duty, meça a corrente real com multímetro em série e compare
+> com `lerCorrenteRamal12V()`. O INA219 não precisa de fator, mas **precisa da
+> conferência do shunt**: se o valor lido for ~metade do medido, o shunt foi trocado
+> por 0,05 Ω e a calibração da biblioteca tem de ser ajustada. Anote os dois valores
+> no relatório, e também o **patamar de base** `I12_BASE_A` medido com os atuadores
+> desligados e só as ventoinhas e os LEDs ligados.
 
 ---
 
@@ -1374,10 +1568,11 @@ void gravarLog(float temp, float umid, float tempAm, const char* modoStr,
 void setup() {
     // ⚠ PRIMEIRA COISA: garantir os drivers desabilitados antes de qualquer outra
     //   inicialização. Com os pull-downs de 10 kΩ, os pinos já nascem em 0 V.
-    pinMode(BTS1_REN, OUTPUT);  digitalWrite(BTS1_REN, LOW);
-    pinMode(BTS2_REN, OUTPUT);  digitalWrite(BTS2_REN, LOW);
-    pinMode(BTS1_RPWM, OUTPUT); digitalWrite(BTS1_RPWM, LOW);
-    pinMode(BTS2_RPWM, OUTPUT); digitalWrite(BTS2_RPWM, LOW);
+    // ⚠ RETROFIT: nao ha mais R_EN. O estado seguro no boot e gate em LOW,
+    //   garantido aqui no software E pelo pull-down de 10k soldado no modulo.
+    pinMode(MOS1_PWM, OUTPUT);  digitalWrite(MOS1_PWM, LOW);
+    pinMode(MOS2_PWM, OUTPUT);  digitalWrite(MOS2_PWM, LOW);
+    iniciarINA219();            // falha aqui -> ina219Respondeu = false -> trip
 
     wdt_disable();             // desarma antes de configurar (evita loop de reset)
 
@@ -1442,15 +1637,20 @@ void loop() {
         }
         aplicarPotencia();
 
-        float iPelt = lerCorrente(BTS1_IS, 0);
-        float iPtc  = lerCorrente(BTS2_IS, 1);
-        if (modo == RESFRIAMENTO) verificarCarga(iPelt, fabs(saidaPID));
-        if (modo == AQUECIMENTO)  verificarCarga(iPtc,  fabs(saidaPID));
+        // ⚠ RETROFIT: uma unica leitura de ramal serve aos dois modos, porque
+        //   so um canal conduz de cada vez. Descontar o patamar de base para
+        //   obter a corrente do ATUADOR.
+        float iAtuador = lerCorrenteRamal12V() - I12_BASE_A;
+        if (iAtuador < 0) iAtuador = 0;
+        if (modo == RESFRIAMENTO) verificarCarga(iAtuador, fabs(saidaPID));
+        if (modo == AQUECIMENTO)  verificarCarga(iAtuador, fabs(saidaPID));
     } else {
         desligarTudo();
     }
     // Executar em todos os estados: o duty de cada canal é independente.
-    // Corrente no BTS2_IS não pode ser mascarada pelo duty da Peltier.
+    // ⚠ RETROFIT: a medição agora é do RAMAL. Por isso a verificação só acusa
+    // quando os DOIS canais estão comandados abaixo de 5 % — com um canal ativo
+    // a corrente dele mascararia a do outro, e um falso trip pararia o ensaio.
     verificarDriverColado(dutyAtual[0], dutyAtual[1]);
 
     // Tarefas de 1 Hz
@@ -1504,7 +1704,10 @@ void loop() {
 - [ ] PWM verificado com osciloscópio: **20 kHz ± 5 %** nos dois pinos, com duty variável. Sem osciloscópio: **não pode haver chiado audível**, e o LED do driver não pode piscar
 - [ ] **Intertravamento validado:** com o osciloscópio nos dois `RPWM`, nunca há sobreposição
 - [ ] Intervalo de 30 s na troca de modo verificado com cronômetro
-- [ ] `FATOR_CORRENTE` calibrado com medição real e anotado
+- [ ] INA219 responde no I2C (0x40) e `lerCorrenteRamal12V()` bate com o multímetro
+- [ ] Shunt do INA219 conferido: a leitura não satura nos 5,74 A de arranque
+- [ ] `I12_BASE_A` medido na bancada (ventoinhas + LEDs, atuadores desligados)
+- [ ] Pull-down de 10 kΩ no gatilho de cada módulo MOSFET conferido com ohmímetro
 - [ ] Trip de RPM testado: parar a fan → K1 cai fisicamente (medir 0 V no bloco BD-POT)
 - [ ] Trip de carga aberta testado: desconectar a Peltier com o sistema rodando
 - [ ] Emergência: acionar → não religa ao destravar → só volta com START

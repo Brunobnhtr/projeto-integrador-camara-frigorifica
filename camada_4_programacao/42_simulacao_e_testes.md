@@ -1,5 +1,16 @@
 # CAMADA 4 · Doc 42 — Simulação e Testes sem Hardware
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 > Como testar a lógica do projeto **antes de comprar ou montar qualquer coisa**. Serve para ajustar o PID, validar o modo ciclo, provar que a emergência não religa sozinha e estimar quanto tempo o ensaio vai durar.
 >
 > ⭐ **A ferramenta principal virou o simulador do aplicativo React** — ele roda a cadeia elétrica, o firmware e um modelo térmico juntos, e **confere o resultado contra a tabela de estados do [Doc 31](../camada_3_eletrica/31_comando_e_protecoes.md)**. Ver §42.0.
@@ -25,7 +36,7 @@ A ideia: você pode testar quase tudo **antes de ter o hardware na mão**. E é 
 
 | Ferramenta | Responde a que pergunta | Onde |
 |---|---|---|
-| ⭐ **Simulador do app** (`npm run simula`) | *"O STOP retém? A emergência trava? A ventoinha continua? O que acontece se o BTS colar em curto?"* | §42.0 |
+| ⭐ **Simulador do app** (`npm run simula`) | *"O STOP retém? A emergência trava? A ventoinha continua? O que acontece se o MOSFET colar em curto?"* | §42.0 |
 | **Wokwi** (Arduino no navegador) | *"O código C++ compila e roda? A interrupção de RPM conta certo?"* | §42.3 |
 | **Falstad** (circuito no navegador) | *"O desenho do selo está certo?"* — hoje redundante com o simulador | §42.4 |
 
@@ -60,7 +71,7 @@ Ele roda **três camadas juntas**, e a separação entre elas é o que torna a r
 | 9–11 | Emergência | Destravar o cogumelo **não religa nada** — e o verde, depois de destravado, religa num toque só |
 | 12 | Arduino morre | O KA1 abre, a potência cai **e não volta sozinha** |
 | 13 | Fan travada | Trip com corte **físico e retentivo** |
-| **14** | 🔥 **BTS7960 em curto** | A Peltier conduz ignorando o `R_EN` — **e o KA1 a mata assim mesmo** |
+| **14** | 🔥 **MOSFET em curto** (era BTS7960) | A pastilha conduz ignorando o gatilho — **e o KA1 a mata assim mesmo**. ⚠️ No retrofit este ensaio ficou MAIS importante: sem o `R_EN`, o KA1 é a única camada independente do duty |
 | 15–18 | Ventoinhas | As 4 linhas da regra única, o fail-safe do sensor solto, a sobrevivência à emergência |
 | 19 | Intertravamento | 400 passos com inversão de modo, **nunca os dois `R_EN` juntos** |
 | 20–21 | Chave geral e processo | Tudo morre junto; e a câmara chega a **6,9 °C** com setpoint de 5 |
@@ -90,14 +101,19 @@ O mesmo motor, agora com botões que funcionam:
 | **Processo** | temperatura da câmara e do dissipador, setpoint arrastável, duty, e o estado de cada ventoinha |
 | **Botoeiras** | os quatro botões, **em pulso** — aperta e solta, como na vida real |
 | **IHM e MQTT** | os quatro comandos, com o `MQTT · iniciar` recusando de propósito |
-| **Injeção de falhas** | sete caixas de seleção: Arduino morto, BTS em curto, ventoinha travada, DS18B20 solto, contatos soldados, chave geral |
+| **Injeção de falhas** | sete caixas de seleção: Arduino morto, **MOSFET em curto**, ventoinha travada, DS18B20 solto, contatos soldados, chave geral |
 | **Diário de bordo** | registra só o que **muda**, com carimbo de tempo |
 
 E um controle de velocidade de **1× / 10× / 60×** — um ensaio de 25 minutos passa em 25 segundos.
 
 > 🎓 **A demonstração de 30 segundos para a banca:** aperte o cogumelo e mostre a cadeia inteira ficando cinza. Destrave — **nada volta**. Aperte o verde — **continua nada**. Aperte o azul, depois o verde — a potência volta. É o ensaio nº 4 do §31.11 acontecendo na tela, e ninguém precisa acreditar em você.
 >
-> 📌 **Marque a caixa "🔥 BTS7960 em curto"** com o ensaio rodando e depois "ventoinha travada": o trip dispara, o BD-POT vai a 0 V e a câmara **para de esfriar** — que é o argumento inteiro do KA1 em uma imagem.
+> 📌 **Marque a caixa "🔥 MOSFET em curto"** com o ensaio rodando e depois "ventoinha travada": o trip dispara, o BD-POT vai a 0 V, o T3 perde a entrada e a câmara **para de esfriar** — que é o argumento inteiro do KA1 em uma imagem.
+>
+> ⚠️ **Detalhe do retrofit a observar neste ensaio:** o corte agora é **antes de um
+> conversor chaveado**. Os capacitores do T3 mantêm a carga alimentada por alguns
+> instantes depois do KA1 abrir. Cronometrar esse decaimento no ensaio real e anotar
+> — o simulador não modela a capacitância do T3.
 
 > ⭐ **A tela não decide nada.** Ela recebe um instantâneo de `src/sim/` e desenha — o render é uma função pura. É a mesma lógica que o `npm run simula` valida contra a tabela de estados, então **o que você vê na aba é exatamente o que os 107 testes provam**.
 
@@ -132,11 +148,17 @@ Você não vai começar do zero olhando para uma câmara que não esfria.
 2. Falstad               → o circuito de comando trava na emergência?
 3. Wokwi                 → o código compila e a lógica funciona?
 4. Bancada com LEDs      → Arduino real, LEDs no lugar dos drivers
-5. Bancada com drivers   → drivers reais, ainda sem Peltier
-6. Câmara montada        → só agora as Peltier e o PTC entram
+5. Bancada com drivers   → módulos MOSFET reais, ainda sem Peltier
+6. Câmara montada        → só agora a pastilha Peltier e o PTC entram
 ```
 
-> 🎯 **Repare que a Peltier só aparece no passo 6.** Ela é o componente mais caro e mais fácil de queimar. Tudo que puder ser descoberto antes dela entrar, descubra antes.
+> 🎯 **Repare que a Peltier só aparece no passo 6.** Ela é o componente mais fácil de queimar. Tudo que puder ser descoberto antes dela entrar, descubra antes.
+>
+> 🔄 **No retrofit ela deixou de ser o item mais caro** (R$ 16,25 contra R$ 171,31 do
+> kit duplo), mas continua a mais frágil: uma pastilha sem ventoinha no lado quente
+> queima em minutos, e sem a inversão de polaridade correta refrigera para o lado
+> errado. Acrescente um passo 5b: **ligar a pastilha fora da câmara, em bancada,
+> conferir qual face esfria e marcar a polaridade com caneta** antes de montar.
 
 ### Dicionário rápido
 
@@ -166,7 +188,7 @@ Nenhuma ferramenta simula tudo. Cada uma resolve uma parte:
 | Testar botões, máquina de estados e interrupção de RPM | Wokwi | grátis |
 | Simular o **circuito de comando** (KM1, selo, emergência) | **Falstad** — [falstad.com/circuit](https://www.falstad.com/circuit/) | grátis |
 | Simular relés, transistores e o lado **eletrônico analógico** | **SimulIDE** (desktop) | grátis |
-| Simulação completa com **BTS7960, motores e cargas reais** | **Proteus** (Labcenter) | pago |
+| Simulação completa com **MOSFET de potência, motores e cargas reais** | **Proteus** (Labcenter) | pago |
 
 > 📌 **Comece pelo simulador do aplicativo** (§42.0). Ele responde a pergunta mais cara do projeto — "meus ganhos de PID estão bons?" — em segundos, sem hardware nenhum, e ainda confere o resultado contra a tabela de estados do Doc 31.
 
@@ -287,7 +309,8 @@ instalar nada, com o firmware do [Doc 40](40_firmware_arduino.md).
 |---|---|
 | **BTS7960** | Substituído por LEDs. O comportamento do driver é trivial (liga/desliga o que entra) |
 | **Tela ES3C28P** | Substituída pelo Monitor Serial. Teste a IHM depois, com a placa na mão |
-| **AM2315C** | Não é crítico — é sensor de referência, não de controle |
+| **DS18B20 S1 (ar)** | 🔴 **É crítico: virou o sensor do PID** em 10/11/2026, no lugar do AM2315C. Se ele falhar ou for confundido com outra sonda, o controle age sobre um número errado sem acusar erro |
+| DS18B20 S2/S3/S4 | Referência e proteção — permitem desconfiar de S1 por comparação |
 | **Comportamento térmico** | O DS18B20 é ajustado à mão. Para a dinâmica térmica, use o simulador do aplicativo (§42.0) |
 | **ESP32 + MQTT junto com o Mega** | O Wokwi simula ESP32, mas não dois microcontroladores conversando. Teste separado |
 

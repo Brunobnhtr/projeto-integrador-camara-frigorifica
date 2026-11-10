@@ -1,16 +1,44 @@
 # Dimensionamento para compra - revisão 23/10/2026
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 > ⚠️ **DOCUMENTO HISTÓRICO — não usar como lista de compra.**
 > Esta página foi calculada sobre a **câmara V4** (290 × 110 × 260 mm) e uma base de
-> **1400 × 600**, nenhuma das duas existe mais. A geometria vigente é a da V7:
-> câmara de **300 × 200 × 250 internos (15,0 L)**, corpo de 310 × 205 × 260, base de
-> **1500 × 500**, painel de 600 × 800 × 250.
+> **1400 × 600**, nenhuma das duas existe mais. Depois a geometria passou pela V7
+> (300 × 200 × 250 internos, 15,0 L) e, no retrofit de 07/11/2026, pela **V13:
+> câmara de 260 × 180 × 190 internos (8,89 L)**, corpo de 270 × 190 × 200, isolante
+> de 20 mm por fora, base de 1500 × 500, painel de 600 × 800 × 250.
 >
-> As listas de compra válidas hoje são
-> [`cad_corte/LISTA_FERRAGENS_E_MATERIAIS_V7.md`](../cad_corte/LISTA_FERRAGENS_E_MATERIAIS_V7.md)
-> (materiais e ferragens) e o [Doc 30](30_forca_e_distribuicao.md) (potência).
-> As tabelas de cabo abaixo continuam úteis como **referência de seção por função**,
-> mas os comprimentos foram medidos em outra planta.
+> **Esta página está, portanto, duas gerações atrás da câmara atual.**
+>
+> 🔄 **O que usar no lugar, hoje:**
+>
+> | Para | Use |
+> |---|---|
+> | **Bitola e queda de tensão por trecho** | `dimensionamento_eletrico_retrofit.py` (raiz do projeto) e [Doc 30](30_forca_e_distribuicao.md) |
+> | Fusíveis F1 a F12 | `dimensionamento_eletrico_retrofit.py` §3 |
+> | Árvore de cargas por barramento | [Doc 02 §2.2-R](../camada_0_fundamentos/02_arquitetura_de_energia.md) |
+> | Materiais e ferragens da câmara | `painel_interativo/cad_corte/V13_RETROFIT_1_PELTIER/lista_corte_camara.csv` |
+> | Lista de compras do grupo | `compras_projeto/LISTA_COMPRAS.md` |
+>
+> ⚠️ **O que mudou e invalida especificamente as tabelas de cabo abaixo:** elas têm
+> uma linha `aux12` de 0,75 mm² dimensionada para um ramal de 12 V de ~1,2 A. Com o
+> retrofit, **o ramal de 12 V carrega a pastilha Peltier** — 5,42 A contínuos e
+> 5,74 A no arranque — e o trecho do atuador pede **1,5 mm²** pelo critério de queda
+> de tensão. Qualquer compra de cabo feita por esta página subdimensiona o trecho
+> mais carregado do projeto.
+>
+> As tabelas abaixo continuam úteis como **referência de seção por função** e como
+> registro do método (comprimentos + margens), não como quantitativo.
 
 Base de pinus proposta: 1400 × 600 × 18 mm, apoiada em bancada. Câmara de acrílico: 290 × 110 × 260 mm (sem kit externo). Painel: 700 × 700 × 250 mm (proposto).
 

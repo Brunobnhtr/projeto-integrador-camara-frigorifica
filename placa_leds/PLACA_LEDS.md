@@ -244,7 +244,9 @@ empacota perfeito. Condutor flexível: 1,5 mm² = 3,0 mm · 0,5 mm² = 2,2 mm ·
 | Prensa-cabo | O que passa | Feixe | Rosca |
 |---|---|---:|---|
 | **PC-1 / PG13-2** | 4×1,5 mm² (Peltier ±, PTC ±) + 2×0,5 mm² (internas ±) + **8 positivos de 0,5 mm²** = 14 condutores | **10,6 mm** | **PG13,5** (6–12 mm) ✓ sobra 1,4 mm |
-| **PC-2 / PG9-3** | **8 retornos de 0,5 mm²** + 4 do AM2315C + 3 do DS18B20 + 2 dos tacômetros = 17 condutores | **9,5 mm** | **PG11** (5–10 mm) ✓ |
+| **PC-2 / PG9-3** | **8 retornos de 0,5 mm²** + **3 do barramento 1-Wire** (VCC/DATA/GND, compartilhados pelas 3 sondas DS18B20 de dentro) + 2 dos tacômetros = **13 condutores** | **~8,3 mm** | **PG11** (5–10 mm) ✓ com folga |
+
+> 🔄 **Recalculado em 10/11/2026.** Eram 17 condutores porque o AM2315C levava 4 fios próprios (I²C) além dos 3 do DS18B20. Com **só DS18B20**, as três sondas de dentro da câmara **compartilham o mesmo barramento 1-Wire** — 3 fios para as três. O feixe caiu de 9,5 para ~8,3 mm. O PG11 continua certo e agora com folga; o PG9 (até 8 mm) ficaria no limite, então **não trocar** por ele.
 
 🔴 **O PG9 NÃO DÁ CONTA — e essa é a correção desta revisão.** O PG9 aperta até
 8 mm. Com os 8 retornos o feixe vai a 9,5 mm em 0,5 mm² e a 8,5 mm mesmo que os
@@ -398,7 +400,7 @@ PCB, virada para a porta — quem olha pela porta vê os 8 LEDs, não a chapa.
 5. **Conferir o envelope**: o berço ocupa **Z 20..110** (pé em Z 110, chapa
    pendurada até Z 20) em X 45..255 e Y 25..115; as placas ficam em **Z 27,5..
    102,5**. Isso deixa **75 mm livres até o escudo do PTC** (Z 185) e 85 mm até a
-   parede do fundo. O sensor AM2315C fica em X150, Y145, Z95 — **atrás** do
+   parede do fundo. O sensor do ar (DS18B20 S1) fica em X40, Y130, Z70 — **fora** do
    plano das placas (Y 114..115), e não no meio do fluxo delas.
 
 ## 8. Pendências que só a bancada resolve

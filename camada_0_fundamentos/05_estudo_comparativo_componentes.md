@@ -1,5 +1,16 @@
 # Estudo Comparativo e Catálogo de Componentes
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 Este documento é o **Dossiê de Hardware** do projeto. Ele arquiva a pesquisa detalhada de todos os componentes avaliados (tanto os escolhidos quanto os descartados) para embasar as decisões técnicas e comprovar à banca que a arquitetura adotada é a mais eficiente, segura e adequada para a transição entre a maquete didática e a indústria pesada.
 
 ---
@@ -100,11 +111,27 @@ Como o Arduino manda apenas sinais de controle (5V, poucos miliamperes), precisa
 
 Uma premissa arquitetural mudou a nossa análise: **não precisaremos inverter a polaridade da Peltier**. Ela será usada exclusivamente para resfriar, enquanto o aquecimento é feito pelo PTC (ou pela inércia térmica). Logo, a função do driver é ser apenas um interruptor rápido unidirecional, tornando pontes H bidirecionais (como o BTS7960) um excesso estrutural, embora ainda úteis pela disponibilidade.
 
+> ⭐ **RETROFIT DE 07/11/2026 — esta análise foi executada.** A conclusão acima ficou
+> escrita neste documento e o projeto seguiu com a ponte-H "pela disponibilidade". O
+> retrofit de custo tirou a BTS7960 e colocou **módulo chave MOSFET 15 A / 400 W com
+> PWM** no lugar: R$ 5,59 contra R$ 22,52, e sem os quatro braços que não se usavam.
+>
+> **O que esta análise não previu, e apareceu na troca:** a ponte-H trazia dois
+> recursos de graça que o módulo MOSFET não tem — o `R_EN` (habilitação independente
+> do PWM) e o `IS` (diagnóstico de corrente). O primeiro era uma camada de proteção;
+> o segundo foi reposto por um **INA219** (R$ 6,99) no ramal de 12 V, que acabou
+> ficando melhor que o `IS` original. Economia líquida real: ~R$ 10, mais uma camada
+> de desligamento a menos. Ver [Doc 40 §40.3-R](../camada_4_programacao/40_firmware_arduino.md).
+>
+> Lição para a defesa: **"excesso estrutural" não é o mesmo que "sem função"** — o
+> excesso da ponte-H eram os braços, mas os periféricos dela eram úteis.
+
 ### 3.1. Análise de Alternativas de Potência
 
 | Driver | Tipo | 24V | PWM | Reversão | Complexidade | Minha Avaliação |
 |---|---|---|---|---|---|---|
-| **BTS7960 / IBT-2** | Ponte H | ✅ | ✅ | ✅ | Baixa | ⭐⭐⭐⭐⭐ |
+| ~~**BTS7960 / IBT-2**~~ | Ponte H | ✅ | ✅ | ✅ | Baixa | ❌ **saiu no retrofit** |
+| **Módulo chave MOSFET 15 A / 400 W** ⭐ *escolhido* | MOSFET unidirecional | ✅ | ✅ | — | Baixa | ⭐⭐⭐⭐⭐ |
 | **Módulo IRLZ44N** | MOSFET Logic-Level | ✅ | ✅ | ❌ | Muito baixa | ⭐⭐⭐⭐⭐ |
 | **Módulo FQP30N06L**| MOSFET Logic-Level | ✅ | ✅ | ❌ | Muito baixa | ⭐⭐⭐⭐⭐ |
 | **Cytron MD30C** | Ponte H Profissional | ✅ | ✅ | ✅ | Baixa | ⭐⭐⭐⭐ |
@@ -119,7 +146,13 @@ Uma premissa arquitetural mudou a nossa análise: **não precisaremos inverter a
 
 ### 3.2. A Hierarquia de Escolha para o Projeto
 
-🥇 **1º — BTS7960 (A escolha do Protótipo Atual)**
+🥇 **1º — Módulo chave MOSFET 15 A / 400 W (escolha vigente desde 07/11/2026)**
+
+Interruptor unidirecional com entrada de gatilho de 3,3–5 V, que é exatamente o que
+o projeto precisa. Sem `R_EN` e sem `IS`: o estado seguro vem do pull-down de 10 kΩ
+no gatilho e o diagnóstico de corrente vem do INA219 no ramal.
+
+🥈 **2º — BTS7960 (escolha do protótipo até 07/11/2026)**
 Apesar de ser uma Ponte H (podendo inverter corrente), é a nossa escolha número um simplesmente porque **já possuímos o módulo e ele é extremamente robusto**. Ele suporta os 24V e a corrente com folga, aceita o PWM e já está validado. A desvantagem é que estamos usando uma ponte H para uma carga que só gira (ou esfria) para um lado.
 
 🥈 **2º — Módulo MOSFET IRLZ44N (A evolução limpa)**

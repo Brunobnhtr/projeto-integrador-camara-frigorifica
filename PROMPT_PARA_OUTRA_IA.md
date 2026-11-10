@@ -1,5 +1,16 @@
 # PROMPT DE VALIDAÇÃO EXTERNA — Projeto Integrador SENAI (câmara térmica didática)
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](ADENDO_RETROFIT_2026-11-07.md).**
+
 > **Como usar:** copie tudo abaixo da linha e cole como primeira mensagem para a
 > outra IA, junto com o acesso à pasta do projeto. Não é necessário resumir nada —
 > o texto é autossuficiente.
@@ -29,7 +40,8 @@ como descartável.
 Maquete de planta industrial em escala, para o Projeto Integrador do curso
 técnico do SENAI. Ela tem:
 
-- uma **câmara térmica** com Peltier (refrigera) e PTC (aquece), controlada por
+- uma **câmara térmica** com **1 pastilha** Peltier (refrigera) e PTC de 15 W
+  (aquece), ambos em 12 V, controlada por
   PID, com HMI e IoT;
 - um **painel elétrico** de 600 × 800 × 250 mm em MDF, com trilho DIN;
 - uma **subestação/postes** em escala que representa a rede de 127 V;
@@ -40,8 +52,9 @@ técnico do SENAI. Ela tem:
 ### Arquitetura elétrica em 12 linhas
 
 ```
-127 V AC ─► PS1 24 V / 240 W ─┬─► Peltier 2× em série (24 V, 5,2 A) via BTS7960
-                              ├─► PTC 24 V via BTS7960
+127 V AC ─► PS1 24 V / 240 W ─┬─► T3 (24→12 V / 10 A) ─┬─► 1× Peltier (12 V,
+                              │   [KM1 corta AQUI]      │   5,74 A arranque) via MOS1
+                              │                         └─► PTC 12 V / 15 W via MOS2
                               ├─► T2 LM2596 → 5,10 V (Mega, ESP32, relés, sinaleiros)
                               ├─► T3 LM2596 → 12,0 V (ventoinhas, posições de ensaio)
                               └─► N4AIC24 (24 V permanente) · Modbus RS-485
@@ -82,7 +95,9 @@ Quando dois arquivos discordarem, a ordem é:
    bater com o desenho do app.
 
 **Dimensões da câmara (decore):** corpo 310 × 210 × 260 · **cavidade interna
-300 × 200 × 250** (15,0 L) · isolamento EPS 1 mm · 2 dutos externos 40 × 40.
+260 × 180 × 190** (8,89 L) · isolante de 20 mm POR FORA do acrílico · 2 dutos
+externos 40 × 40. *(CAD V13, revisão de 07/11/2026. Antes: 300 × 200 × 250, 15,0 L,
+EPS de 1 mm por dentro.)*
 
 ⚠️ Qualquer documento que fale em câmara de **410 × 390** ou **410 × 250 × 390**
 está errado — esse tamanho não existe. Já foi corrigido em `PLACA_LEDS.md`, mas
@@ -155,7 +170,8 @@ com argumento — mas não a reverta por não entender.
       retornos no módulo, o desenho está errado. Ver Doc 13.
 - [ ] **Corrente por canal**: 12 V com 1 kΩ → 9–11 mA. Confira se o resistor é
       1/4 W e se a dissipação (`I²R` ≈ 0,1 W) está folgada.
-- [ ] **Bitola**: ramal das Peltier 24 V/6 A em 1,5 mm²; posições em 0,5 mm²;
+- [ ] **Bitola**: ramal da pastilha **12 V / 5,74 A em 1,5 mm²** (critério: queda de
+      tensão de 2,58 % em 1,8 m, não ampacidade); posições em 0,5 mm²;
       sinal em 0,25 mm².
 - [ ] **Orçamento de carga**: 24 V = **170,6 W / 7,11 A**; 12 V = 15,9 W / **1,325 A**;
       5 V = 3,5 W / **0,695 A**. Confira rodando `npm run valida:energia` — a conta
@@ -164,7 +180,7 @@ com argumento — mas não a reverta por não entender.
       de 0,70 A) e o T3 a **88 % da corrente segura do LM2596**. Os dois são
       limites **declarados**, não físicos — medir corrente e temperatura dos
       dissipadores antes de fechar o painel (Doc 02 §2.4 e §2.7).
-- [ ] **O caso que a fonte NÃO cobre**: BTS em curto + PTC comandado pede **9,30 A no
+- [ ] **O caso que a fonte NÃO cobre**: MOSFET em curto + PTC comandado pede **9,30 A no
       F1** (que não abre — está abaixo dos 10 A) e **10,41 A na fonte**. ⚠️ **Não
       afirme que a fonte protege**: o comportamento dela em sobrecarga não foi
       medido. Quem encerra o cenário é a **cadeia térmica ST-1/ST-2**, que remove o
@@ -181,7 +197,7 @@ com argumento — mas não a reverta por não entender.
 ### 4.2 Câmara (mecânica)
 
 - [ ] **Envelope**: o berço (Z 110..200, X 45..255) cabe sem bater na base do
-      PTC (Z 225..230), na calha (Z 148..156, Y 130..200) nem no Peltier
+      PTC (Z 165..170 na V13), na calha (Z 88, Y 105..175 na V13) nem no Peltier
       (Z 160..235, Y 155..200)? Refaça essa checagem do zero.
 - [ ] **Fluxo de ar**: as placas não podem tapar a descida central nem as bocas
       dos dutos. A janela do pé do berço resolve? O sensor S1 (X150, Y145, Z95)
