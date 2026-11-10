@@ -1,8 +1,88 @@
 # Histórico de revisões — CAD da câmara e do painel
 
 Registro do que mudou em cada versão dos desenhos de corte. A fonte única da
-geometria, a partir da V8, é `cad_corte/parametros_v8.py`; este arquivo registra
+geometria, a partir da V8, é o `parametros_v*.py` da revisão corrente
+(hoje `cad_corte/V13_RETROFIT_1_PELTIER/parametros_v13.py`); este arquivo registra
 **por que** ela mudou.
+
+---
+
+## V13 — 07/11/2026 · câmara redimensionada para **uma** pastilha Peltier
+
+**Base:** V12. **Motivo:** o retrofit de custo de 07/11/2026 cortou a lista de
+compras de R$ 1.227,77 para R$ 383,34, e duas trocas mudam a física da câmara —
+o kit Peltier duplo virou **uma** pastilha TEC1-12706 (CAM-01) e o aquecedor PTC
+caiu de 50 W para **15 W** (CAM-03). A câmara de 15,0 L com 1 mm de isolante foi
+dimensionada para o par de pastilhas; trocar a peça sem redesenhar a câmara
+deixaria o ensaio de refrigeração sem margem.
+
+### Geometria
+
+| Item | V12 | **V13** |
+|---|---|---|
+| Cavidade interna bruta | 300 × 200 × 250 | **260 × 180 × 190** |
+| Volume interno | 15,00 L | **8,89 L** bruto / 8,35 L livre |
+| Corpo externo | 310 × 210 × 260 | **270 × 190 × 200** |
+| Largura total com dutos | 390 | **350** |
+| Área interna (6 faces) | 0,3700 m² | **0,2608 m²** |
+| Isolante | 1 mm, face **interna** | **20 mm, face EXTERNA** |
+| Tampa técnica | 130 | **125** (traseira fixa 65) |
+| Acrílico cristal a cortar | 1,142 m² | **0,877 m²** (−23 %) |
+
+### Mudanças de projeto
+
+1. **O isolante passou para FORA do acrílico.** 20 mm por dentro consumiriam
+   40 mm de cada eixo da cavidade e quebrariam dutos, bocas e alojamentos de
+   ventoinha, todos desenhados para 1 mm. Por fora a resistência térmica em série
+   é a mesma (`e/k` não sabe de que lado está) e a cavidade fica intacta — e
+   isopor de embalagem de 20 mm custa zero. Única exceção: a **porta (ISO-05)**,
+   onde o isolante continua por dentro, no vão do batente, senão a porta não
+   fecha rente.
+2. **Uma pastilha na câmara nova é mais fria que duas na antiga.** Com UA caindo
+   de 1,46 para **0,441 W/K**, o equilíbrio frio calculado vai de −5,0 °C (duas
+   pastilhas, 15 L, 1 mm) para **−10,8 °C** (uma pastilha, 8,9 L, 20 mm). O ganho
+   não vem da pastilha: vem de cortar 30 % da área de troca e multiplicar o
+   isolante por 20.
+3. **O aquecedor é 15 W, não 30 W — aqui potência a mais é risco.** A primeira
+   escolha foi 30 W, por analogia com a folga de 2,3× que os 80 W davam na câmara
+   grande. O cálculo reprovou: com UA de 0,441 W/K, 30 W sem controle levam o ar
+   a **100 °C**, pior que os 80 W na câmara de 15 L (81 °C) e no limite de
+   amolecimento do acrílico. Com 15 W, manter +60 °C exige 12,5 W e o pior caso
+   para em 66 °C. A corrente cai de 4,17 A para 1,25 A, aliviando o módulo MOSFET
+   (POT-04) e o fusível F3.
+4. **Cadeia vertical recalculada.** Peltier rebaixado para Z 100..175, calha de
+   condensado de Z 148 para 88, dreno de 140 para 80 (entre a junta da traseira
+   fixa, em 65, e a base da calha, em 88), bandeja das posições de Z 110 para 55.
+5. **A comporta de renovação encolheu** de 80 × 40 (quadro 110 × 70) para
+   60 × 25 (quadro 90 × 45): o quadro de 70 mm não cabia na traseira fixa de
+   65 mm. A vazão de renovação caiu junto e **não foi recalculada** — ela só abre
+   fora do ensaio em regime.
+6. **As passagens de cabo desceram para Z 20 e 45.** Na V12 duas delas ficavam em
+   Z 96, que na câmara nova cai na **tampa técnica removível**: chicote não sai
+   por peça que se remove.
+7. **Cotas fixas no código viraram paramétricas.** Os furos dos tirantes no
+   CAM-13, os furos e rasgos da bandeja CAM-25 e os centros das posições estavam
+   escritos à mão para a câmara de 300 × 200. Agora derivam dos parâmetros, então
+   a próxima mudança de tamanho não volta a deixar furo fora de peça.
+
+### Bug corrigido no `cad_lib.py` (vale para V11 e V12 também)
+
+O laço de gravação não tinha ramo para o tipo `"circ"`: as tuplas
+`('circ', x, y, d)` eram aceitas pelos geradores e **descartadas em silêncio**.
+CAM-04, CAM-05, ISO-04, ISO-09 e PNL-05 saíam sem nenhuma marca de referência de
+passa-cabo, dreno ou soquete. O ramo foi adicionado.
+
+### Validação
+
+`valida_cad_v13.py`: **0 erros, 0 avisos** em 2.171 verificações, 15 de 15 testes
+negativos detectados. `validar_integracao_v13.py`: **43 OK, 0 falhas**.
+Detalhes e pendências em
+`cad_corte/V13_RETROFIT_1_PELTIER/RELATORIO_V13.md`. **NÃO LIBERADO PARA CORTE.**
+
+> **Nota sobre as revisões V9 a V12:** elas não foram registradas neste arquivo —
+> o histórico ia da V8 direto para cá. Os registros de cada uma estão nas pastas
+> `cad_corte/V12_SUPORTES_PTC_LAMPADAS_FANS_INTERNAS/RELATORIO_V12.md` e nos
+> arquivos `BACKUP_*` ao lado. A V13 parte da V12 como ela está no repositório.
 
 ---
 

@@ -152,7 +152,7 @@ class Peca:
         self.obs = obs
         self.furos = furos or []        # [(x, y, d, nota)]
         self.recortes = recortes or []  # [(x, y, w, h, nota)]
-        self.grav = grav or []          # [("txt"|"lin"|"rect"|"seta", ...)]
+        self.grav = grav or []          # [("txt"|"lin"|"rect"|"circ"|"seta", ...)]
         self.contorno = contorno        # polilinha fechada alternativa
 
     @property
@@ -186,6 +186,13 @@ class Peca:
             elif tipo == "rect":
                 _, x, y, rw, rh = g[:5]
                 rect(msp, ox + x, oy + y, rw, rh, "GRAVACAO")
+            elif tipo == "circ":
+                # Marca circular de referencia (passa-cabo, dreno, soquete): grava,
+                # nao corta. Faltava este ramo: as tuplas ('circ', x, y, d) eram
+                # aceitas pelos geradores e descartadas aqui em silencio, e por isso
+                # CAM-04, CAM-05, ISO-04, ISO-09 e PNL-05 saiam sem nenhuma marca.
+                _, x, y, dd = g[:4]
+                circ(msp, ox + x, oy + y, dd, "GRAVACAO")
             elif tipo == "seta":
                 _, x, y, comp = g[:4]
                 seta(msp, ox + x, oy + y, comp, "GRAVACAO")
