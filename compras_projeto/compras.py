@@ -81,13 +81,13 @@ SEED = [
          busca_ml="cooler 40mm 12v 40x40",
          busca_ali="40mm 12V fan 40x40x10"),
     dict(id="CAM-05", bloco="1 · Núcleo térmico da câmara", critico=True,
-         item="Sensor AM2315C (temperatura + umidade)",
+         item="DS18B20 a prova d'agua - 4 sondas (AM2315C dispensado em 10/11/2026)",
          qtd="1",
          espec="Sensor I²C de temperatura e umidade, cápsula sinterizada, para o "
                "interior da câmara. É o único sensor do controle PID.",
-         conferir="Tem que ser o AM2315C (o AM2315 antigo não serve). Conferir se vem com cabo.",
+         conferir="Sonda de aco inox a prova d'agua, cabo de 1 m. UM pull-up de 4,7k para as 4. Anotar o endereco de 64 bits de cada uma ANTES de montar.",
          link_ml="https://lista.mercadolivre.com.br/sensor-am2315c",
-         link_ali="https://www.aliexpress.com/w/wholesale-AM2315C-sensor.html",
+         link_ali="https://www.aliexpress.com/w/wholesale-DS18B20-waterproof-sensor.html",
          nota_link="busca salva no projeto — escolher anúncio dentro dela"),
 
     # ================= BLOCO 2 — vedação e montagem da câmara =================

@@ -155,7 +155,8 @@ BUSCA_ALIEXPRESS = {
     "arduino mega":              "Arduino Mega 2560 R3",
     "nextion":                   "Nextion NX4024T032 3.2 inch HMI",
     "ds18b20":                   "DS18B20 waterproof temperature sensor",
-    "am2315c":                   "AM2315C temperature humidity sensor",
+    # AM2315C dispensado em 10/11/2026: so DS18B20 no projeto.
+    "ds18b20":                   "DS18B20 waterproof temperature sensor probe",
     "rtc ds3231":                "DS3231 RTC module",
     "micro sd":                  "micro SD card module SPI arduino",
     "cartão micro sd":           "micro SD card 16GB class 10",
@@ -337,7 +338,7 @@ REACT_INVENTARIO = [
     ("Camara", "ST-2: termostato NF 70 C de rearme manual — modelo pendente", 1, "NAO COMPRAR NEM LIGAR DIRETO AO PTC: rating AC não comprova interrupção CC. Exigir ficha do modelo exato com rating 12 Vcc adequado, temperatura/tolerância e proteção ambiental.", "painel_interativo/src/data/camara.js"),
     ("Camara", "Ventoinhas internas 12 V", 5, "4 de circulação + ventoinha integrada do PTC; dois fios e sem tacômetro. A ventoinha do PTC pode parar durante emergência; a estratégia térmica permanece pendente.", "painel_interativo/src/data/camara.js"),
     ("Fora da camara", "Coolers do radiador 3 fios", 2, "12 V; somente estes dois sinais de RPM são monitorados", "painel_interativo/src/data/camara.js"),
-    ("Camara", "AM2315C", 1, "Temperatura e umidade dentro da câmara", "painel_interativo/src/data/camara.js"),
+    ("Camara", "DS18B20", 4, "Temperatura: S1 ar (PID), S2 retorno, S3 PTC, S4 dissipador", "painel_interativo/src/data/camara.js"),
     ("Fora da camara", "DS18B20", 1, "Temperatura do dissipador quente; não mede o corpo do PTC nem substitui ST-1", "painel_interativo/src/data/camara.js"),
     ("Camara", "Placas PL-1 e PL-2 / DUT", 2, "Oito posições totais, quatro por placa; retornos individuais medidos no N4AIC24", "painel_interativo/src/data/discretos.js"),
     ("Camara", "Porta-fusível das posições", 1, "Oito vias, um canal por DUT; confirmar especificação final do conjunto", "painel_interativo/src/data/camara.js"),

@@ -35,3 +35,6 @@ painel_interativo/tmp_edit/
 # O que interessa deles — as REGRAS de cada entrega — está lido e citado
 # em entrega_senai/, com a fonte indicada em cada arquivo.
 2026 - KIT PROJETO INTEGRADOR - ALUNO*/
+
+# Backups do documento do Firestore (gerados pelo atualizar_firebase.py)
+output/backups_firebase/

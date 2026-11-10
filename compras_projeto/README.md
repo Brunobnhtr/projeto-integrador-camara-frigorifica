@@ -1,5 +1,16 @@
 # Compras do projeto — câmara térmica + painel
 
+<!-- RETROFIT-2026-11-07 -->
+> ⚠️ **ARQUITETURA SUPERADA EM 07/11/2026.** Um retrofit de custo trocou 8 itens e
+> dispensou 4, cortando a lista de R$ 1.227,77 para R$ 398,94. Três mudanças afetam
+> a engenharia descrita abaixo: o Peltier passou de **2 pastilhas em 24 V** para
+> **1 pastilha em 12 V** (e mudou de barramento), as pontes-H BTS7960 viraram
+> **módulos MOSFET**, e a câmara foi redesenhada de **15,0 L** para **8,89 L** com
+> isolante de **20 mm por fora** (revisão V13 do CAD). O aquecedor PTC caiu para
+> **12 V / 15 W**.
+>
+> **Onde este documento conflitar, vale o [adendo de retrofit](../ADENDO_RETROFIT_2026-11-07.md).**
+
 Registro de tudo que precisa ser comprado: link, loja, valor, frete, foto do
 anúncio e o ponto a conferir em cada peça.
 
@@ -23,7 +34,7 @@ bornes internos de distribuição (BD-24V, BD-POT, BD-5V, BD-AUX, BD-0V).
 
 | Bloco | O que é | Itens |
 |---|---|---|
-| 1 | Núcleo térmico da câmara | Peltier, dissipador, PTC, ventoinha de duto, AM2315C |
+| 1 | Núcleo térmico da câmara | Peltier, dissipador, PTC, ventoinha de duto |
 | 2 | Vedação e montagem | cola, silicone, fita de alumínio, EPDM, dobradiça, fechos, sílica, bandeja, respiro, pasta térmica, PG9, EPS |
 | 3 | Elétrico da câmara | lâmpada W5W 24 V, soquete T10 |
 | 4 | Controle e interface | Mega, adaptador DIN, ESP32, DNLCB30, IHM ES3C28P, microSD, conversor de nível, RTC, CR2032 |

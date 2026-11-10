@@ -882,6 +882,7 @@
     <label>👤 Eu sou:
       <select id="eu-sou" class="input-box" style="width:auto; padding:4px 8px; font-size:13px;" onchange="definirEuSou(this.value)"></select>
     </label>
+    <button id="btn-recuperar" class="btn btn-sm" style="display:none; background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-weight:700;" onclick="recuperarLinksLocais()"></button>
     <button id="btn-enviar-grupo" class="btn btn-sm" style="display:none; background:#f59e0b; color:#111; border:none; padding:6px 12px; border-radius:6px; font-weight:700;" onclick="enviarListaParaGrupo()" title="Publica seus links, preços e fotos para todo o grupo">☁️ Enviar minha lista para o grupo</button>
   </div>
 
@@ -1023,24 +1024,36 @@ const ITENS = [
     "id": "CAM-01",
     "bloco": "1 · Núcleo térmico da câmara",
     "critico": true,
-    "item": "Kit Peltier duplo 2× TEC1-12706 (Conjunto Montado)",
+    "item": "Kit Peltier 1x TEC1-12706 com dissipador e ventoinha (RETROFIT)",
     "qtd": "1 kit",
-    "espec": "Conjunto duplo com 2 pastilhas TEC1-12706 ligadas em série, montadas com bloco térmico duplo, radiador aletado e 2 ventoinhas externas do lado quente.",
-    "conferir": "Conferir se é o conjunto duplo completo (2 coolers + radiador + 2 pastilhas 12706), não comprar pastilha solta nem conjunto simples de 1 pastilha.",
+    "espec": "RETROFIT DE CUSTO: uma pastilha TEC1-12706 em 12 V no lugar do par em serie. A camara foi redesenhada para isso na revisao V13 do CAD: cavidade de 260x180x190 mm (8,9 L brutos, era 300x200x250 / 15,0 L) e isolante de 20 mm colado POR FORA do acrilico (era 1 mm por dentro). Nessa camara o modelo termico calcula equilibrio de -10,5 C com UMA pastilha - a camara antiga chegava a -5,0 C com DUAS. O kit deve vir com pastilha + dissipador aletado + ventoinha.",
+    "conferir": "Tem que ser 12706 (nao 12710/12715). Conferir se o anuncio inclui dissipador E ventoinha: se vier so a pastilha, use um dissipador+ventoinha de cooler de PC usado (custo zero). A ventoinha do lado quente NAO pode faltar - sem ela a pastilha queima em minutos. MEDIR o conjunto antes de cortar a tampa tecnica: o recorte do kit na CAM-05/ISO-09 segue apenas GRAVADO no CAD, e agora o dissipador quente tem de atravessar 20 mm de isopor alem do acrilico.",
     "busca_ml": "kit peltier duplo tec1-12706 dissipador",
-    "busca_ali": "dual peltier cooler kit 2 TEC1-12706 double heatsink",
+    "busca_ali": "TEC1-12706 peltier cooler kit heatsink fan 12V",
     "opcoes": [
       {
-        "id": "opt_1793556954451_u0hg",
+        "id": "opt_retro_1794090863_1",
         "loja": "ALI",
-        "link": "https://pt.aliexpress.com/item/1005012812450659.html",
-        "preco": 171.31,
+        "link": "https://pt.aliexpress.com/item/1005005875973764.html",
+        "preco": 16.25,
         "freteGratis": true,
         "freteValor": "0.00",
         "escolhida": true,
-        "obs": "Kit de Resfriamento Termoeltrico 12V, Mdulo de Resfriamento Eletrnico DIY, Unidade de Resfriament",
-        "foto": "https://ae-pic-a1.aliexpress-media.com/kf/S9f4945946faf45c1b76aafbb8d2b42e0U.jpg",
-        "variacao": "12V DC Upg TEC12706"
+        "obs": "Kit DIY 12V termoeletrico peltier TEC1-12706 com radiador e ventilador (15 vendidos)",
+        "foto": "",
+        "variacao": ""
+      },
+      {
+        "id": "opt_retro_1794090863_2",
+        "loja": "ALI",
+        "link": "https://pt.aliexpress.com/item/1005002934915370.html",
+        "preco": 59.49,
+        "freteGratis": true,
+        "freteValor": "0.00",
+        "escolhida": false,
+        "obs": "ALTERNATIVA REFORCADA: kit peltier 12V montado, mais robusto (12 vendidos)",
+        "foto": "",
+        "variacao": ""
       }
     ],
     "escolha": 0,
@@ -1049,13 +1062,13 @@ const ITENS = [
   {
     "id": "CAM-02",
     "bloco": "1 · Núcleo térmico da câmara",
-    "critico": false,
-    "item": "Dissipador do lado quente (DISPENSADO — Já incluso no Kit CAM-01)",
-    "qtd": "1",
-    "espec": "Dispensado: o dissipador grande do lado quente e as ventoinhas já vêm integrados no conjunto do kit Peltier duplo (CAM-01).",
-    "conferir": "NÃO COMPRAR separadamente se o kit CAM-01 já trouxer o radiador com ventoinhas.",
-    "busca_ml": "dissipador alumínio 40x40 peltier grande aletado",
-    "busca_ali": "aluminum heatsink 40x40 high performance peltier",
+    "critico": true,
+    "item": "Ventoinha 12 V com 3 fios (tacômetro) para o dissipador do lado quente — substitui as do kit CAM-01",
+    "qtd": "Igual ao kit (normalmente 2)",
+    "espec": "Ventoinha com fio amarelo de RPM (tacômetro) para o firmware detectar ventoinha parada — sem ela o lado quente superaquece e a Peltier queima.",
+    "conferir": "Medir a ventoinha que vem no kit (90, 92 ou 80 mm e espessura) e a furação antes de comprar. Tem que ser 3 fios (vermelho, preto, amarelo) e 12 V.",
+    "busca_ml": "ventoinha 12v 3 fios 92mm rpm",
+    "busca_ali": "12V 3 pin fan tachometer 90mm 92mm ball bearing",
     "opcoes": [
       {
         "loja": "SENAI",
@@ -1071,33 +1084,45 @@ const ITENS = [
       }
     ],
     "escolha": 0,
-    "senai": true
+    "senai": false
   },
   {
     "id": "CAM-03",
     "bloco": "1 · Núcleo térmico da câmara",
     "critico": true,
-    "item": "Aquecedor Cerâmico PTC 12 V / 50 W com ventoinha integrada",
+    "item": "Aquecedor Ceramico PTC 12 V / 15 W isolado (RETROFIT - era 50 W)",
     "qtd": "1",
-    "espec": "Elemento PTC cerâmico com aletas de alumínio e carcaça plástica resistente a calor, com mini ventilador axial 12 Vcc já acoplado ao corpo.",
-    "conferir": "Tensão nominal 12 Vcc, potência ~50 W. Atenção: o modelo deve vir com a ventoinha acoplada de fábrica e fiação separada da resistência.",
+    "espec": "RETROFIT DE CUSTO: aquecedor MUITO menor. A camara nova (V13: 8,9 L com 20 mm de isolante) tem UA de 0,441 W/K contra 1,46 W/K da antiga, e por isso precisa de apenas 12,5 W para manter +60 C, contra 48 W antes. ATENCAO - aqui potencia a mais e risco, nao folga: 30 W nessa camara levariam o ar a 100 C sem controle, no limite de amolecimento do acrilico. Com 15 W o pior caso para em 66 C (71 C se o ambiente estiver a 30 C) e o PWM controla o resto. Corrente cai de 4,2 A para 1,25 A.",
+    "conferir": "Elemento PTC ceramico ISOLADO (com carcaca, nao resistencia nua), 12 Vcc, 10 a 20 W - o alvo e 15 W. ESCOLHER A VARIACAO: o anuncio traz 110 V e 220 V no mesmo produto, tem de ser a de 12 V ou queima na primeira energizacao. NAO comprar 50 W nem mais: ver a espec. Autolimitante por construcao, segue sem termostato ST-1/ST-2. Se vier sem ventoinha, a circulacao dos dutos (CAM-04) faz o trabalho.",
     "opcoes": [
       {
-        "id": "opt_seed_CAM-03_0",
+        "id": "opt_retro2_1794092224_1",
         "loja": "ALI",
-        "link": "https://pt.aliexpress.com/item/1005007808891618.html?spm=a2g0o.productlist.main.1.64da62d3dPKoRO&algo_pvid=39cea7ea-ce32-44c8-ac2f-cbf86ba54e81&pdp_ext_f=%7B%22order%22%3A%222473%22%2C%22spu_best_type%22%3A%22price%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005007808891618%7C_p_origin_prod%3A",
-        "preco": 34.23,
+        "link": "https://pt.aliexpress.com/item/1005005218381381.html",
+        "preco": 17.99,
         "freteGratis": true,
         "freteValor": "0.00",
         "escolhida": true,
-        "variacao": "(INSULATED) 12V 50W",
-        "obs": "Aquecedor automtico, termostato, ptc, com faixa ondulada, pequeno espao com aquecimento, 50w, 12v (ac/dc), f",
-        "foto": "https://ae-pic-a1.aliexpress-media.com/kf/S70969b3d6cc94e9d807b2a3e68aed281r.jpg?has_lang=1&ver=2_960x960q75.jpg_.avif"
+        "obs": "PTC aquecedor de ar ceramico isolado 12V - escolher variacao 12V 10-20W (24 vendidos)",
+        "foto": "",
+        "variacao": ""
+      },
+      {
+        "id": "opt_retro2_1794092224_2",
+        "loja": "ALI",
+        "link": "https://pt.aliexpress.com/item/1005007536241797.html",
+        "preco": 6.99,
+        "freteGratis": true,
+        "freteValor": "0.00",
+        "escolhida": false,
+        "obs": "ALTERNATIVA: placa de aquecimento PTC 12V temperatura constante, sem carcaca - conferir W (590 vendidos)",
+        "foto": "",
+        "variacao": ""
       }
     ],
     "escolha": 0,
     "busca_ml": "aquecedor cerâmico ptc 12v 50w ventoinha",
-    "busca_ali": "12V 50W insulated PTC air heater with fan constant temperature",
+    "busca_ali": "insulated PTC ceramic air heater 12V 15W",
     "senai": false
   },
   {
@@ -1106,7 +1131,7 @@ const ITENS = [
     "item": "Ventoinha axial quadrada 40×40×10 mm 12 V (boca dos dutos VD1/VD2)",
     "qtd": "2",
     "espec": "Ventoinha axial convencional de 40×40×10 mm, 12 Vcc (2 fios, sem tacômetro, alimentação direta +12V e GND), para encaixe plano na boca dos dois dutos.",
-    "conferir": "Modelo AXIAL quadrado 40 mm 12V com 2 fios (conector 2 pinos, 4 furos de fixação nos cantos). Não precisa de 3º fio (tacômetro).",
+    "conferir": "Modelo AXIAL quadrado 40 mm 12V com 2 fios (conector 2 pinos, 4 furos de fixação nos cantos). Não precisa de 3º fio (tacômetro). ⚠️ Escolher a variação de 3 FIOS (3PIN, com RPM) — a de 2 fios não informa a rotação.",
     "busca_ml": "cooler 40mm 12v 40x40",
     "busca_ali": "4010 12V DC axial cooling fan 40x40x10mm 2pin",
     "opcoes": [
@@ -1131,30 +1156,15 @@ const ITENS = [
     "id": "CAM-05",
     "bloco": "1 · Núcleo térmico da câmara",
     "critico": false,
-    "item": "Sensor AM2315C (temperatura + umidade)",
+    "item": "[DISPENSADO NO RETROFIT] Sensor AM2315C (temperatura + umidade)",
     "qtd": "1",
-    "espec": "Sensor I²C de temperatura e umidade, cápsula sinterizada, para o interior da câmara. É o único sensor do controle PID.",
-    "conferir": "Tem que ser o AM2315C (o AM2315 antigo não serve). Conferir se vem com cabo.",
-    "link_ml": "https://lista.mercadolivre.com.br/sensor-am2315c",
-    "link_ali": "https://www.aliexpress.com/w/wholesale-AM2315C-sensor.html",
+    "espec": "DISPENSADO EM 10/11/2026, por decisao do Bruno: o projeto passa a usar SOMENTE DS18B20.\n⚠️ CONSEQUENCIAS REAIS, nao so economia:\n1. O AM2315C era O SENSOR DO CONTROLE PID. Esse papel passa para um DS18B20 (POT-03).\n2. O projeto PERDE a medicao de UMIDADE. A camara deixa de poder registrar umidade relativa, ponto de orvalho e condensacao - que eram argumento do ensaio e aparecem na descricao do projeto como 'camara de temperatura e umidade'. Reescrever essa parte do relatorio em vez de deixar a promessa no texto.\n3. O barramento I2C fica so com o RTC DS3231 e o INA219.\n4. O DS18B20 e mais lento (750 ms em 12 bits) que o AM2315C, mas a constante de tempo da camara e de minutos: nao e limitacao pratica para o PID.",
+    "conferir": "NAO COMPRAR. Item retirado do projeto em 10/11/2026 - so DS18B20.",
     "nota_link": "busca salva no projeto — escolher anúncio dentro dela",
-    "opcoes": [
-      {
-        "loja": "SENAI",
-        "loja_nome": "SENAI (Almoxarifado / Laboratório / Compras)",
-        "link": "",
-        "preco": 0.0,
-        "frete": 0.0,
-        "vendedor": "SENAI",
-        "foto": null,
-        "data": "2026-11-01",
-        "obs": "Item que o SENAI vai fornecer ou comprar para o projeto (Custo R$ 0,00 para os alunos).",
-        "frete_gratis": true
-      }
-    ],
-    "escolha": 0,
-    "busca_ml": null,
-    "busca_ali": "AM2315C sensor I2C temperature humidity",
+    "opcoes": [],
+    "escolha": null,
+    "busca_ml": "(dispensado - nao comprar)",
+    "busca_ali": "(dispensado - nao comprar)",
     "senai": true
   },
   {
@@ -1349,12 +1359,12 @@ const ITENS = [
   {
     "id": "VED-08",
     "bloco": "2 · Vedação e montagem da câmara",
-    "item": "Bandeja de alumínio removível (condensado)",
+    "item": "Calha coletora de condensado sob o Peltier (parede traseira) com saída de dreno",
     "qtd": "1",
-    "espec": "Bandeja retirada pela porta. Sem dreno fixo — decisão da V9.",
-    "conferir": "Dimensionar pelo piso útil real: 200 × 100 mm.",
-    "busca_ml": "bandeja alumínio pequena",
-    "busca_ali": "small aluminum tray container",
+    "espec": "Substitui a bandeja de alumínio. Fica logo abaixo do dissipador frio, inclinada para a saída; a saída atravessa a parede traseira com espigão de 8 mm.",
+    "conferir": "Pode ser feita em acrílico no corte a laser (SENAI) ou chapa inox dobrada. Confirmar inclinação mínima de 2–3° até a saída.",
+    "busca_ml": "calha coletora condensado pequena",
+    "busca_ali": "stainless drip tray small",
     "opcoes": [
       {
         "loja": "SENAI",
@@ -1371,17 +1381,17 @@ const ITENS = [
     ],
     "escolha": 0,
     "critico": false,
-    "senai": true
+    "senai": false
   },
   {
     "id": "VED-09",
     "bloco": "2 · Vedação e montagem da câmara",
-    "item": "Tubo de silicone Ø 4 mm (respiro)",
-    "qtd": "0,5 m",
-    "espec": "Respiro da câmara pelo furo de 6 mm da parede traseira.",
-    "conferir": "Silicone, não PVC: precisa manter flexibilidade no frio.",
-    "busca_ml": "tubo silicone 4mm",
-    "busca_ali": "food grade silicone tube 4mm",
+    "item": "Mangueira de silicone Ø interno 8 mm (dreno + respiro no mesmo tubo)",
+    "qtd": "1 m",
+    "espec": "Ø 8 mm para a água escorrer sem formar 'tampão' — com 4 mm a tensão superficial trava a água e bloqueia o respiro.",
+    "conferir": "Silicone atóxico, Ø interno 8 mm, parede 1,5–2 mm.",
+    "busca_ml": "mangueira silicone 8mm",
+    "busca_ali": "silicone tube 8mm inner diameter food grade",
     "opcoes": [
       {
         "loja": "SENAI",
@@ -1398,7 +1408,35 @@ const ITENS = [
     ],
     "escolha": 0,
     "critico": false,
-    "senai": true
+    "senai": false
+  },
+  {
+    "id": "VED-14",
+    "bloco": "2 · Vedação e montagem da câmara",
+    "critico": false,
+    "item": "Recipiente fechado 1–2 L para o condensado (pote com tampa rosqueável)",
+    "qtd": "1",
+    "espec": "Recebe a água do dreno. A tampa tem 2 furos: entrada do dreno (acima do nível da água) e um respiro pequeno com sílica gel.",
+    "conferir": "Tampa com vedação. O tubo do dreno NÃO pode ficar mergulhado na água, senão deixa de funcionar como respiro.",
+    "busca_ml": "pote hermético 2 litros tampa rosca",
+    "busca_ali": "plastic jar screw lid 2L airtight",
+    "opcoes": [],
+    "escolha": 0,
+    "senai": false
+  },
+  {
+    "id": "VED-15",
+    "bloco": "2 · Vedação e montagem da câmara",
+    "critico": false,
+    "item": "Conector passa-parede com espigão 8 mm (saída do dreno na parede traseira)",
+    "qtd": "2 (câmara + tampa do pote)",
+    "espec": "Conector com porca e anel de vedação para atravessar o acrílico e a tampa do recipiente.",
+    "conferir": "Espigão para mangueira de 8 mm; rosca e porca compatíveis com a espessura do acrílico.",
+    "busca_ml": "conector passa parede espigão 8mm",
+    "busca_ali": "bulkhead hose barb 8mm nut",
+    "opcoes": [],
+    "escolha": 0,
+    "senai": false
   },
   {
     "id": "VED-10",
@@ -1455,33 +1493,6 @@ const ITENS = [
     "senai": true
   },
   {
-    "id": "VED-12",
-    "bloco": "2 · Vedação e montagem da câmara",
-    "item": "Passa-fio / bucha do respiro Ø 6 mm",
-    "qtd": "1",
-    "espec": "Acomoda o tubo de silicone no furo de 6 mm da parede traseira.",
-    "conferir": "Pode sair de uma bucha de nylon; medida final pela peça real.",
-    "busca_ml": "passa fio 6mm nylon",
-    "busca_ali": "rubber cable grommet 6mm",
-    "opcoes": [
-      {
-        "loja": "SENAI",
-        "loja_nome": "SENAI (Almoxarifado / Laboratório / Compras)",
-        "link": "",
-        "preco": 0.0,
-        "frete": 0.0,
-        "vendedor": "SENAI",
-        "foto": null,
-        "data": "2026-11-01",
-        "obs": "Item que o SENAI vai fornecer ou comprar para o projeto (Custo R$ 0,00 para os alunos).",
-        "frete_gratis": true
-      }
-    ],
-    "escolha": 0,
-    "critico": false,
-    "senai": true
-  },
-  {
     "id": "VED-13",
     "bloco": "2 · Vedação e montagem da câmara",
     "item": "Isolante EPS/XPS 1 mm",
@@ -1519,16 +1530,16 @@ const ITENS = [
     "busca_ali": "5mm diffused LED diode assortment kit",
     "opcoes": [
       {
-        "id": "opt_seed_ELE-01_0",
+        "id": "opt_retro_1794090863_8",
         "loja": "ALI",
-        "link": "https://pt.aliexpress.com/item/1005003337390606.html?spm=a2g0o.productlist.main.12.27d965a6nsfItD&aem_p4p_detail=202611011239178263510556515840003823590&algo_pvid=731a6720-9f29-4e64-b25f-a1b0fcb7eacd&pdp_ext_f=%7B%22order%22%3A%22176%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005003337390606%7C_p_origin_prod%3A&search_p4p_id=202611011239178263510556515840003823590_3",
-        "preco": 28.29,
+        "link": "https://pt.aliexpress.com/item/32731407139.html",
+        "preco": 6.99,
         "freteGratis": true,
         "freteValor": "0.00",
         "escolhida": true,
-        "variacao": "100 Peas Cor Verde-Y",
-        "obs": "10/20/100 pces led transparente redondo 3mm 5mm super brilhante gua claro verde vermelho branco amarelo azul ",
-        "foto": "https://ae-pic-a1.aliexpress-media.com/kf/Sc59b925e2cac40e3b4c439c23d90893fu.jpg"
+        "obs": "100 pcs kit LED 5mm redondo difuso 5 cores (193 vendidos)",
+        "foto": "",
+        "variacao": ""
       }
     ],
     "escolha": 0,
@@ -1573,16 +1584,16 @@ const ITENS = [
     "busca_ali": "KF301-2P 5.08mm PCB screw terminal block",
     "opcoes": [
       {
-        "id": "opt_seed_ELE-03_0",
+        "id": "opt_retro_1794090863_9",
         "loja": "ALI",
-        "link": "https://pt.aliexpress.com/item/1005013062796729.html?spm=a2g0o.detail.pcDetailTopMoreOtherSeller.11.679aMs3bMs3byj&gps-id=pcDetailTopMoreOtherSeller&scm=1007.40050.354490.0&scm_id=1007.40050.354490.0&scm-url=1007.40050.354490.0&pvid=1adb06e7-3857-455d-84b9-efc8c0a0fd4f&_t=gps-id%3ApcDetailTopMoreOtherSeller%2Cscm-url%3A1007.40050.354490.0%2Cpvid%3A1adb06e7-3857-455d-84b9-efc8c0a0fd4f%2Ctpp_buckets%3A668%232846%238113%231998&pdp_ext_f=%7B%22order%22%3A%22-1%22%2C%22eval%22%3A%221%22%2C%22sceneId%22%3A%2230050%22%2C%22fromPage%22%3A%22recommend%22%7D&utparam-url=scene%3ApcDetailTopMoreOtherSeller%7Cquery_from%3A%7Cx_object_id%3A1005013062796729%7C_p_origin_prod%3A",
-        "preco": 25.49,
+        "link": "https://pt.aliexpress.com/item/32828459901.html",
+        "preco": 4.23,
         "freteGratis": true,
         "freteValor": "0.00",
         "escolhida": true,
-        "variacao": "20PCS",
-        "obs": "10 Peas Bloco de Terminais KF301-2P de 2 Pinos, Conector de Parafuso com Passo de 5,08mm para PCB",
-        "foto": "https://ae-pic-a1.aliexpress-media.com/kf/S503c3b0f0ab345498c8c1703d243e566Z.jpg"
+        "obs": "10 pcs KF301-5.0-2P bloco de terminais parafuso passo 5,0mm (308 vendidos)",
+        "foto": "",
+        "variacao": ""
       }
     ],
     "escolha": 0,
@@ -1646,52 +1657,39 @@ const ITENS = [
   {
     "id": "ELE-06",
     "bloco": "3 · Cargas de ensaio (LED 12 V)",
-    "item": "Régua de borne plugável 8 vias 5,08 mm (macho + fêmea)",
+    "item": "[DISPENSADO NO RETROFIT] Régua de borne plugável 8 vias 5,08 mm (macho + fêmea)",
     "qtd": "2 conjuntos",
-    "espec": "Uma régua para os 8 POSITIVOS e outra para os 8 RETORNOS das posições. Ficam na chapa, do lado de dentro dos prensa-cabos: o chicote da câmara vira um plugue e a maquete desmonta em dois movimentos, sem desparafusar 16 bornes.",
-    "conferir": "8 vias, passo 5,08 mm, com trava. ⚠️ As duas réguas são SEPARADAS de propósito: uma é potência chaveada de 12 V e a outra é o 0 V do shunt — juntar as duas no mesmo borne é o caminho mais curto para medir a corrente no lugar errado. Com 8 posições o DB25 e o furo de 20 mm SAÍRAM do projeto: os 16 condutores passam no PG13-2 e no PG9-3 que já existem.",
+    "espec": "DISPENSADO NO RETROFIT: as duas reguas plugaveis eram conforto de montagem (desmontar a camara em dois movimentos). O chicote passa direto pelos prensa-cabos. ATENCAO: a regra que elas garantiam continua valendo na fiacao direta - os 8 positivos de 12 V e os 8 retornos do shunt ficam em bornes SEPARADOS, nunca no mesmo. Economia de R$ 39,27.",
+    "conferir": "NAO COMPRAR. Item retirado do projeto no retrofit de custo de 07/11/2026.",
     "busca_ml": "borne plugável 8 vias 5.08mm macho fêmea",
     "busca_ali": "8 pin pluggable terminal block 5.08mm male female",
-    "opcoes": [
-      {
-        "id": "opt_seed_ELE-06_0",
-        "loja": "ALI",
-        "link": "https://pt.aliexpress.com/item/4000781094941.html?spm=a2g0o.productlist.main.15.49841b0eRyUf5y&algo_pvid=66e6e19a-89cf-4f3b-a2d8-98c44fc9e424&pdp_ext_f=%7B%22order%22%3A%22789%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A4000781094941%7C_p_origin_prod%3A",
-        "preco": 39.27,
-        "freteGratis": true,
-        "freteValor": "0.00",
-        "escolhida": true,
-        "variacao": "Alfinetes: 8 horas",
-        "obs": "10 Peas Conector de Bloco de Terminais de Parafuso PCB KF 128, Passo de 2.54mm, 3.5mm, 3.81mm, 5mm, 5.08mm, 7",
-        "foto": "https://ae-pic-a1.aliexpress-media.com/kf/H7e090dc856ce47e09c208538fdf17a35q.jpg?has_lang=1&ver=1_960x960q75.jpg_.avif"
-      }
-    ],
-    "escolha": 0,
+    "opcoes": [],
+    "escolha": null,
     "critico": null,
-    "senai": false
+    "senai": true
   },
   {
     "id": "CTR-01",
     "bloco": "4 · Controle e interface",
     "critico": true,
-    "item": "Arduino Mega 2560 R3",
+    "item": "Arduino Mega 2560 R3 (CH340) - sem WiFi integrado (RETROFIT)",
     "qtd": "1",
-    "espec": "Controlador principal. Modelo selecionado com WiFi integrado (Mega 2560 + ESP8266 integrado), servindo como upgrade para expansões futuras.",
-    "conferir": "Conferir se é R3 com chip ATmega2560 e cabo USB incluso.",
+    "espec": "RETROFIT DE CUSTO: Mega 2560 R3 comum. O WiFi fica por conta do ESP32 (CTR-03), que ja esta na lista. A versao com ESP8266 embutido custava 5x mais para fazer o que o ESP32 ja faz.",
+    "conferir": "R3 com ATmega2560-16AU e CH340. Conferir se o cabo USB esta incluso; se nao, serve um cabo USB-B de impressora. Nao precisa ser a versao com WiFi.",
     "busca_ml": "arduino mega 2560 r3 original",
     "busca_ali": "Mega 2560 R3 ATmega2560 CH340 board",
     "opcoes": [
       {
-        "id": "opt_seed_CTR-01_0",
+        "id": "opt_retro_1794090863_3",
         "loja": "ALI",
-        "link": "https://pt.aliexpress.com/item/1005009455420266.html",
-        "preco": 66.19,
-        "freteGratis": false,
-        "freteValor": 31.15,
+        "link": "https://pt.aliexpress.com/item/1005006140649564.html",
+        "preco": 19.79,
+        "freteGratis": true,
+        "freteValor": "0.00",
         "escolhida": true,
-        "variacao": "2560 Wifi-cable",
-        "obs": "Placa Arduino Mega 2560 R3 com WiFi ESP8266 integrado + cabo USB (adquirido com WiFi para upgrade)",
-        "foto": "https://ae-pic-a1.aliexpress-media.com/kf/S78b0009216a7414a8ddb6b0fc3e924cdg.jpg"
+        "obs": "Mega2560 R3 ATmega2560-16AU CH340G placa de desenvolvimento (1.000+ vendidos)",
+        "foto": "",
+        "variacao": ""
       }
     ],
     "escolha": 0,
@@ -1700,29 +1698,16 @@ const ITENS = [
   {
     "id": "CTR-02",
     "bloco": "4 · Controle e interface",
-    "item": "Adaptador DIN do Mega com bornes parafuso",
+    "item": "[DISPENSADO NO RETROFIT] Adaptador DIN do Mega com bornes parafuso",
     "qtd": "1",
-    "espec": "Placa de 82 bornes compatível com o Mega, para montar no trilho DIN.",
-    "conferir": "Comprar o conjunto completo (shield + suporte). Não duplicar com o Mega.",
+    "espec": "DISPENSADO NO RETROFIT: era so suporte mecanico do Mega. O Mega vai fixado na chapa/MDF com espacadores M3 (parafusos do SENAI) e os sinais saem por terminais comuns. Economia de R$ 105,89 sem perder nenhuma funcao eletrica.",
+    "conferir": "NAO COMPRAR. Item retirado do projeto no retrofit de custo de 07/11/2026.",
     "busca_ml": "shield borne parafuso arduino mega 2560 din",
     "busca_ali": "Arduino Mega 2560 screw terminal block breakout DIN",
-    "opcoes": [
-      {
-        "id": "opt_seed_CTR-02_0",
-        "loja": "ALI",
-        "link": "https://pt.aliexpress.com/item/1005004825086935.html?spm=a2g0o.detail.0.0.43db8EWq8EWqvA&mp=1&gatewayAdapt=glo2bra",
-        "preco": 105.89,
-        "freteGratis": true,
-        "freteValor": "0.00",
-        "escolhida": true,
-        "variacao": "with Rail Box",
-        "obs": "Shield Borne Parafuso Mega 2560 Montado para Trilho DIN (selecionar com bornes)",
-        "foto": "https://ae-pic-a1.aliexpress-media.com/kf/S52128a324a4445faa6c000c802f7a31aH.jpg"
-      }
-    ],
-    "escolha": 0,
+    "opcoes": [],
+    "escolha": null,
     "critico": null,
-    "senai": false
+    "senai": true
   },
   {
     "id": "CTR-03",
@@ -1754,52 +1739,39 @@ const ITENS = [
   {
     "id": "CTR-04",
     "bloco": "4 · Controle e interface",
-    "item": "DNLCB30 — base DIN para ESP32",
+    "item": "[DISPENSADO NO RETROFIT] DNLCB30 — base DIN para ESP32",
     "qtd": "1",
-    "espec": "Base de bornes para o ESP32, alimentada em 24 V. O ESP32 é peça separada.",
-    "conferir": "Conferir se o anúncio inclui o ESP32 — se incluir, não comprar o CTR-03.",
+    "espec": "DISPENSADO NO RETROFIT: era so base de bornes DIN do ESP32. O ESP32 vai na mesma chapa do Mega com espacadores M3, alimentado em 5 V pelo T2 (ALI-02). Economia de R$ 80,14.",
+    "conferir": "NAO COMPRAR. Item retirado do projeto no retrofit de custo de 07/11/2026.",
     "busca_ml": "dnlcb30 base din esp32",
     "busca_ali": "ESP32 DIN rail mount adapter 30 pin",
-    "opcoes": [
-      {
-        "id": "opt_seed_CTR-04_0",
-        "loja": "ALI",
-        "link": "https://pt.aliexpress.com/item/1005009288613348.html?spm=a2g0o.detail.0.0.1003JWaOJWaOEn&mp=1&gatewayAdapt=glo2bra",
-        "preco": 80.14,
-        "freteGratis": true,
-        "freteValor": "0.00",
-        "escolhida": true,
-        "variacao": "with Rail Box",
-        "obs": "30pin 38pin esp32 placa de expanso montagem em trilho din para ESP-WROOM-32 wifi bt mdulo placa desenvolvime",
-        "foto": "https://ae-pic-a1.aliexpress-media.com/kf/S2314a6bca3e545ecb17bebaa5171ebe1T.jpg"
-      }
-    ],
-    "escolha": 0,
+    "opcoes": [],
+    "escolha": null,
     "critico": null,
-    "senai": false
+    "senai": true
   },
   {
     "id": "CTR-05",
     "bloco": "4 · Controle e interface",
     "critico": true,
-    "item": "IHM ES3C28P — ESP32-S3 2,8\" toque, microSD, microfone (LCDWIKI)",
+    "item": "Display OLED 0,96 pol. I2C SSD1306 (RETROFIT - substitui a IHM de 2,8 pol.)",
     "qtd": "1",
-    "espec": "Tela capacitiva com slot microSD integrado. Substitui Nextion e módulo SD separado.",
-    "conferir": "É o modelo ES3C28P da LCDWIKI. Conferir se vem com cabo e suporte.",
+    "espec": "RETROFIT DE CUSTO: display local so de status (temperatura, umidade, estado do ensaio). A interface rica continua existindo no painel web com Firebase, que o grupo ja tem no ar. A IHM colorida de toque mostrava a mesma informacao pela segunda vez, por 13x o preco.",
+    "conferir": "4 pinos (VCC/GND/SDA/SCL), I2C, controlador SSD1306, 128x64, 3,3-5 V. Nao pegar a versao SPI de 7 pinos. Endereco I2C normalmente 0x3C.",
     "busca_ml": "es3c28p esp32-s3 display 2.8 touch",
-    "busca_ali": "ESP32-S3 2.8 inch touch screen display 240x320 ILI9341",
+    "busca_ali": "0.96 inch OLED display I2C SSD1306 128x64",
     "opcoes": [
       {
-        "id": "opt_seed_CTR-05_0",
+        "id": "opt_retro_1794090863_4",
         "loja": "ALI",
-        "link": "https://pt.aliexpress.com/item/1005010338765126.html?spm=a2g0o.productlist.main.2.73815dc27rwwRy&algo_pvid=a288718b-5449-4c9f-8930-30900811051c&pdp_ext_f=%7B%22order%22%3A%22205%22%2C%22spu_best_type%22%3A%22price%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005010338765126%7C_p_origin_prod%3A",
-        "preco": 89.77,
+        "link": "https://pt.aliexpress.com/item/1005005466730295.html",
+        "preco": 6.99,
         "freteGratis": true,
         "freteValor": "0.00",
         "escolhida": true,
-        "variacao": "ES3C28P",
-        "obs": "Display IHM Touch 2.8 ESP32-S3 ES3C28P (selecionar tela completa IPS Touch)",
-        "foto": "https://ae-pic-a1.aliexpress-media.com/kf/S756db74a310b47f5b66c8591749e65ffg.jpg"
+        "obs": "Modulo OLED 0.96 pol. IIC/I2C SSD1306 128x64 branco (2.000+ vendidos)",
+        "foto": "",
+        "variacao": ""
       }
     ],
     "escolha": 0,
@@ -1971,24 +1943,36 @@ const ITENS = [
     "id": "POT-03",
     "bloco": "5 · Sensores e potência",
     "critico": true,
-    "item": "DS18B20 à prova d'água + adaptador com pull-up 4,7 kΩ",
-    "qtd": "1 kit",
-    "espec": "Uma sonda no dissipador quente, com adaptador AD-1 já com o pull-up.",
-    "conferir": "O SENAI já possui a sonda externa de temperatura DS18B20; a compra deste kit do AliExpress garante a base/placa adaptadora com bornes e resistor pull-up de 4,7 kΩ integrado.",
+    "item": "DS18B20 a prova d'agua + adaptador com pull-up 4,7 kOhm - 4 unidades (RETROFIT)",
+    "qtd": "4 sondas",
+    "espec": "RETROFIT 10/11/2026: o DS18B20 passou a ser O UNICO tipo de sensor de temperatura do projeto, no lugar do AM2315C (CAM-05, dispensado). Sao 4 sondas:\n  S1 - ar misturado dentro da camara (X40, Y130, Z70) -> E O SENSOR DO CONTROLE PID\n  S2 - retorno de ar, abaixo da boca superior do duto\n  S3 - limite do PTC, colado sob o aquecedor\n  S4 - dissipador quente do Peltier (fora da camara)\nTodos no MESMO barramento 1-Wire (um unico pino do Arduino, D2), cada um identificado pelo endereco de 64 bits gravado de fabrica.",
+    "conferir": "Sonda de aco inox a prova d'agua, cabo de 1 m serve (a maior distancia e a do dissipador). ⚠️ UM UNICO pull-up de 4,7 kOhm para os QUATRO sensores - e um barramento, nao um resistor por sonda. Se o kit vier com adaptador, usar so um deles.\n⚠️ ANOTAR O ENDERECO DE CADA SONDA antes de montar: ligar uma de cada vez, rodar o scanner 1-Wire, anotar o endereco e marcar a sonda com fita. Depois de montadas na camara nao da para saber qual e qual, e o PID lendo o sensor do dissipador quente em vez do ar e uma falha silenciosa.\nConferir se e DS18B20 mesmo (nao DS18S20, que tem resolucao e registrador diferentes).",
     "busca_ml": "ds18b20 à prova d'água com adaptador",
-    "busca_ali": "DS18B20 waterproof temperature probe with adapter",
+    "busca_ali": "DS18B20 waterproof temperature sensor probe stainless 1m",
     "opcoes": [
       {
-        "id": "opt_seed_POT-03_0",
+        "id": "opt_retro5_1794332192_3",
         "loja": "ALI",
-        "link": "https://pt.aliexpress.com/item/1005008029184485.html?spm=a2g0o.productlist.main.4.230238fap4DVuz&aem_p4p_detail=20261101135443843706598177500004032670&algo_pvid=135b7552-0f9a-467d-b6b1-9b5dadce28b9&pdp_ext_f=%7B%22order%22%3A%221154%22%2C%22spu_best_type%22%3A%22price%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005008029184485%7C_p_origin_prod%3A&search_p4p_id=20261101135443843706598177500004032670_3",
-        "preco": 6.99,
+        "link": "https://pt.aliexpress.com/item/1005004899620913.html",
+        "preco": 5.2,
         "freteGratis": true,
         "freteValor": "0.00",
         "escolhida": true,
-        "variacao": "1M Cable Adapter",
-        "obs": "Kit com sonda DS18B20 + adaptador terminal com pull-up (o SENAI tem a sonda, kit garante o adaptador)",
-        "foto": "https://ae-pic-a1.aliexpress-media.com/kf/Se08cfd5b3fb441689278cc199c0372022.jpg"
+        "obs": "DS18B20 inox a prova d'agua, escolher 1 m - comprar 4 unidades (988 vendidos)",
+        "foto": "",
+        "variacao": ""
+      },
+      {
+        "id": "opt_retro5_1794332192_4",
+        "loja": "ALI",
+        "link": "https://pt.aliexpress.com/item/1005007908839006.html",
+        "preco": 6.5,
+        "freteGratis": true,
+        "freteValor": "0.00",
+        "escolhida": false,
+        "obs": "ALTERNATIVA: DS18B20 sonda a prova d'agua 1M/2M (1K+ vendidos)",
+        "foto": "",
+        "variacao": ""
       }
     ],
     "escolha": 0,
@@ -1999,24 +1983,36 @@ const ITENS = [
     "mult": 2,
     "bloco": "5 · Sensores e potência",
     "critico": true,
-    "item": "Driver ponte-H BTS7960 (IBT-2)",
+    "item": "Modulo MOSFET isolado D4184 com optoacoplador e BORNES DE PARAFUSO (RETROFIT)",
     "qtd": "2",
-    "espec": "BTS1 para o par Peltier (24 V / 6 A) e BTS2 para o PTC. Uma placa por função.",
-    "conferir": "Módulo BTS7960 de 43 A. Conferir se vem com dissipador montado.",
+    "espec": "RETROFIT DE CUSTO E DE PROJETO: no diagrama o Peltier so refrigera e o PTC so aquece - nenhum dos dois inverte polaridade, entao a ponte-H BTS7960 era o componente errado (pagava-se pelos 4 bracos e usava-se 1). MOS1 = pastilha Peltier, MOS2 = aquecedor PTC.\nTROCA DE MODELO (10/11/2026): o modulo anterior vinha com o lado do SINAL sem conector, so com os furos - obrigaria a soldar barra de pinos, com risco de soldar errado. Este modelo (familia AOD4184/D4184 isolada) traz BORNES DE PARAFUSO montados de fabrica. GANHO EXTRA: o optoacoplador isola galvanicamente o Arduino da potencia, o que ELIMINA a exigencia de 0 V comum entre o modulo e o Arduino - uma das regras de fiacao do Doc 32 deixa de existir, e o ruido do chaveamento para de voltar pelo 0 V da logica.",
+    "conferir": "⚠️ CONFERIR NA FOTO DO ANUNCIO ANTES DE COMPRAR - e o ponto desta troca: o modulo tem de mostrar BORNES VERDES DE PARAFUSO nos TRES lados (sinal/gatilho, entrada de alimentacao e saida para a carga). Se a foto mostrar furos vazios ou barra de pinos no lado do sinal, NAO e este: procurar outra variacao. Na duvida, perguntar ao vendedor.\nGatilho 3,3-20 V (compativel com os 5 V do Arduino), aceita PWM, capacidade minima de 15 A continuos com dissipador - a pastilha puxa 5,74 A no arranque. CONFERIR TAMBEM o pull-down: medir com ohmimetro entre o gatilho e o 0 V do modulo. Modulo com pull-UP e inaceitavel (o reset do Arduino LIGARIA a carga).",
     "busca_ml": "driver bts7960 43a ponte h",
-    "busca_ali": "BTS7960 43A high power motor driver module",
+    "busca_ali": "D4184 AOD4184 isolated MOSFET module screw terminal optocoupler",
     "opcoes": [
       {
-        "id": "opt_seed_POT-04_0",
+        "id": "opt_retro5_1794332192_1",
         "loja": "ALI",
-        "link": "https://pt.aliexpress.com/item/1005012785871167.html",
-        "preco": 22.52,
-        "freteGratis": false,
-        "freteValor": 30.92,
+        "link": "https://pt.aliexpress.com/item/1005001326798020.html",
+        "preco": 4.39,
+        "freteGratis": true,
+        "freteValor": "0.00",
         "escolhida": true,
-        "variacao": "BTS7960 Module",
-        "obs": "Módulo Driver de Motor Ponte H Duplo BTS7960 43A com dissipador (link atualizado)",
-        "foto": "https://ae-pic-a1.aliexpress-media.com/kf/Sadcd2b18b65a4b8688f7f7a750425a2aG.jpg"
+        "obs": "TZT FR120N/LR7843/AOD4184 modulo MOSFET isolado, substitui rele (217 vendidos)",
+        "foto": "",
+        "variacao": ""
+      },
+      {
+        "id": "opt_retro5_1794332192_2",
+        "loja": "ALI",
+        "link": "https://pt.aliexpress.com/item/1005013292634433.html",
+        "preco": 6.99,
+        "freteGratis": true,
+        "freteValor": "0.00",
+        "escolhida": false,
+        "obs": "ALTERNATIVA: modulo MOSFET com isolamento optico FR120N/LR7843/D4184, 3,3 V (52 vendidos)",
+        "foto": "",
+        "variacao": ""
       }
     ],
     "escolha": 0,
@@ -2025,29 +2021,16 @@ const ITENS = [
   {
     "id": "POT-05",
     "bloco": "5 · Sensores e potência",
-    "item": "Suporte SPCI4 para trilho DIN (placa BTS7960)",
+    "item": "[DISPENSADO NO RETROFIT] Suporte SPCI4 para trilho DIN (placa BTS7960)",
     "qtd": "2",
-    "espec": "Um suporte por placa BTS7960.",
-    "conferir": "Conferir o passo dos furos da placa real antes de comprar.",
+    "espec": "DISPENSADO NO RETROFIT: eram os suportes DIN das placas BTS7960, que sairam do projeto (substituidas pelos modulos MOSFET, POT-04). Economia de R$ 11,00.",
+    "conferir": "NAO COMPRAR. Item retirado do projeto no retrofit de custo de 07/11/2026.",
     "busca_ml": "suporte spci4 trilho din placa",
     "busca_ali": "DIN rail mounting bracket PCB clamp adapter",
-    "opcoes": [
-      {
-        "id": "opt_seed_POT-05_0",
-        "loja": "ALI",
-        "link": "https://pt.aliexpress.com/item/1005013335930246.html?spm=a2g0o.productlist.main.10.624642cdqfs3o5&algo_pvid=c247b666-374a-4296-92a2-0a091b092fa4&pdp_ext_f=%7B%22order%22%3A%223%22%2C%22spu_best_type%22%3A%22price%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005013335930246%7C_p_origin_prod%3A",
-        "preco": 11,
-        "freteGratis": true,
-        "freteValor": "0.00",
-        "escolhida": true,
-        "variacao": "10 set",
-        "obs": "Suporte de montagem com capacidade forte, trilho do RUDO, plstico, verde, adaptador componente eltrico, 35m",
-        "foto": "https://ae-pic-a1.aliexpress-media.com/kf/Scd1777b602b34b05b3ac64e65b747515C.jpg"
-      }
-    ],
-    "escolha": 0,
+    "opcoes": [],
+    "escolha": null,
     "critico": null,
-    "senai": false
+    "senai": true
   },
   {
     "id": "POT-06",
@@ -2074,6 +2057,33 @@ const ITENS = [
     ],
     "escolha": 0,
     "critico": null,
+    "senai": false
+  },
+  {
+    "id": "POT-07",
+    "bloco": "5 · Sensores e potência",
+    "critico": true,
+    "item": "Módulo sensor de corrente INA219 I2C (RETROFIT — repõe o diagnóstico perdido com a BTS7960)",
+    "qtd": "1",
+    "espec": "O módulo MOSFET que substituiu a ponte-H BTS7960 nao tem o pino IS de diagnostico de corrente, e com isso o firmware perdeu a deteccao de MOSFET colado e de carga aberta no atuador. O INA219 fica EM SERIE no ramal de 12 V e devolve a corrente por I2C. Fica melhor que o IS original: o IS era um espelho interno do driver e a propria ficha nao garantia leitura valida com a chave inativa; o INA219 mede a corrente que realmente passa. R$ 7 para repor uma funcao de protecao num retrofit que economizou R$ 829.",
+    "conferir": "INA219 com interface I2C (GY-219 / MCU-219), 3,3-5 V. Endereco padrao 0x40. ATENCAO AO SHUNT: o modulo vem com shunt de 0,1 ohm, que satura em ~3,2 A — abaixo dos 5,74 A de arranque da pastilha Peltier. TROCAR por 0,05 ohm, ou soldar um segundo resistor de 0,1 ohm em paralelo sobre o existente. Sem essa troca a leitura satura justamente no arranque, que e o instante mais critico. Conferir com multimetro em serie na primeira energizacao.",
+    "busca_ml": "sensor de corrente ina219 i2c",
+    "busca_ali": "INA219 current sensor module I2C GY-219",
+    "opcoes": [
+      {
+        "id": "opt_retro4_1794140887",
+        "loja": "ALI",
+        "link": "https://pt.aliexpress.com/item/1005006960298791.html",
+        "preco": 6.99,
+        "freteGratis": true,
+        "freteValor": "0.00",
+        "escolhida": true,
+        "obs": "MCU-219 INA219 modulo sensor de corrente I2C (614 vendidos)",
+        "foto": "",
+        "variacao": ""
+      }
+    ],
+    "escolha": 0,
     "senai": false
   },
   {
@@ -2328,24 +2338,24 @@ const ITENS = [
   {
     "id": "CMD-10",
     "bloco": "6 · Comando e proteção",
-    "item": "Placa de distribuição 8 canais com chave + porta-fusível (trilho DIN)",
+    "item": "Caixa de fusiveis de lamina 8 vias (RETROFIT - substitui a placa DIN de 8 canais)",
     "qtd": "1",
-    "espec": "MODELO ESCOLHIDO: placa de 8 posições em trilho DIN, FR-4 dupla face, 5–32 V AC/DC, 5 A por canal, com chave liga/desliga e LED indicador por canal, porta-fusível de lâmina (vem com 5 A). Entrada de 30 A por posição, borne 7,62 mm, 26–10 AWG. É ela que demonstra a falha: desliga a chave da posição 3 e o canal I3 cai a 0,00 mA.",
-    "conferir": "⭐ TROCAR OS 8 FUSÍVEIS DE 5 A POR 1 A (o menor em ATO/ATC; 2 A serve se não achar 1 A). A posição puxa ~10 mA, então o fusível protege o cabo, não o LED. ⚠️ Os 8 bornes n− SAEM VAZIOS: o retorno da posição tem que passar pelo canal I_n do módulo, senão a corrente desvia do shunt e o canal lê zero para sempre. O GND da placa (entrada) alimenta só os LEDs indicadores.",
+    "espec": "RETROFIT DE CUSTO: mantem o conceito didatico central do projeto, que e a protecao individual por posicao de ensaio, com fusivel de lamina ATO/ATC de 1 A por canal (os fusiveis o SENAI fornece, CMD-12). Perde a chave liga/desliga e o LED por canal, e a fixacao em trilho DIN (fixa com parafuso na chapa ou em suporte DIN improvisado).",
+    "conferir": "8 vias, fusivel de lamina media (ATO/ATC), barramento comum na entrada. ATENCAO - vale a MESMA regra critica da placa antiga: o RETORNO de cada posicao de ensaio NAO vai para a barra de 0 V. Vai para o canal I1..I8 do N4AIC24 (POT-01) e sai pelo GND dele. A caixa de fusiveis distribui so os POSITIVOS de 12 V.",
     "busca_ml": "placa distribuição fusível 8 vias trilho din com chave",
-    "busca_ali": "8 way blade fuse block DIN rail with LED indicator switch",
+    "busca_ali": "8 way blade fuse box holder block 12V car fuse",
     "opcoes": [
       {
-        "id": "opt_seed_CMD-10_0",
+        "id": "opt_retro_1794090863_6",
         "loja": "ALI",
-        "link": "https://pt.aliexpress.com/item/1005009236225794.html?spm=a2g0o.productlist.main.6.5ea328d1NH4ux2&algo_pvid=6d21115e-3b9b-45aa-a2f1-fb5d9a25081e&pdp_ext_f=%7B%22order%22%3A%2230%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005009236225794%7C_p_origin_prod%3A",
-        "preco": 179.59,
+        "link": "https://pt.aliexpress.com/item/1005005781273635.html",
+        "preco": 16.86,
         "freteGratis": true,
         "freteValor": "0.00",
         "escolhida": true,
-        "variacao": "",
-        "obs": "Caixa de Fusveis Universal para Carro com 12 Vias, Bloco de Terminais 6/8/10 Vias, Suporte de Fusveis 12V 24",
-        "foto": "https://ae-pic-a1.aliexpress-media.com/kf/Sd29650a731894cbe8a87c9fae11e23a19.jpg"
+        "obs": "Caixa de fusiveis de lamina 8 vias para carro/caminhao (1K+ vendidos)",
+        "foto": "",
+        "variacao": ""
       }
     ],
     "escolha": 0,
@@ -2466,36 +2476,160 @@ const ITENS = [
     "id": "ALI-03",
     "bloco": "7 · Alimentação",
     "critico": false,
-    "item": "Conversor Step-Down T3 (24 Vcc → 12,0 Vcc / 15–20 A) — Cargas 12V e Ventilação",
+    "item": "Conversor Step-Down T3 (24 Vcc para 12 Vcc / 10 A) - CORRIGIDO no retrofit",
     "qtd": "1",
-    "espec": "Alimenta o barramento BD-12V e BD-AUX (ventiladores da câmara, coolers do radiador Peltier, e 8 posições de ensaio sob teste). Entrada 24 Vcc, saída 12,0 Vcc, capacidade contínua de 15 A a 20 A.",
-    "conferir": "Conversor de alta potência tipo blindado/selado de alumínio, entrada 24 Vcc (15–35 V) e saída 12 Vcc (15 A a 20 A contínuos).",
+    "espec": "CORRECAO DENTRO DO RETROFIT: a primeira versao do retrofit baixou este conversor para 3 A (LM2596), supondo que o ramal de 12 V so alimentaria ventoinhas e LEDs. ERRADO: com UMA pastilha TEC1-12706, o Peltier passou a operar em 12 Vcc (antes eram DUAS em serie em 24 Vcc) e agora e o ramal de 12 V que o alimenta. O modelo termico da 5,74 A no arranque e 4,84 A em regime so para a pastilha. Somando a ventoinha do dissipador, as 2 ventoinhas dos dutos e os 8 LEDs, o ramal pede ~6,3 A continuos. Dimensionado para 10 A (margem de 60 %).",
+    "conferir": "Entrada 24 Vcc, saida 12,0 Vcc, 10 A CONTINUOS (nao 'de pico'). AJUSTAR ou conferir a saida em 12,0 V com multimetro ANTES de ligar a pastilha. ATENCAO: nao servem os modulos LM2596 de 3 A nem XL4016 de 8 A nominais - o XL4016 so entrega ~5 A continuos sem dissipador grande, e a carga aqui e 6,3 A. Preferir modulo fechado/com dissipador. Rever o fusivel do ramal de 12 V: com 6,3 A continuos, 8 A e o valor coerente (nao os 5 A do projeto antigo).",
     "busca_ml": "conversor step down 24v para 12v 20a blindado",
-    "busca_ali": "DC DC step down converter 24V to 12V 20A waterproof",
+    "busca_ali": "DC DC step down converter 24V to 12V 10A buck module",
     "opcoes": [
       {
-        "id": "opt_seed_ALI-03_0",
+        "id": "opt_retro3_1794092646_1",
         "loja": "ALI",
-        "link": "https://pt.aliexpress.com/item/1005006630902975.html?spm=a2g0o.productlist.main.20.313d7a7cojaTH9&algo_pvid=fee61ef6-773f-4c77-b57d-dd305afc80da&pdp_ext_f=%7B%22order%22%3A%22247%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005006630902975%7C_p_origin_prod%3A",
-        "preco": 28.18,
+        "link": "https://pt.aliexpress.com/item/1005004783369830.html",
+        "preco": 20.42,
         "freteGratis": true,
         "freteValor": "0.00",
         "escolhida": true,
-        "variacao": "Tensão de entrada: 24V (15-35V)",
-        "obs": "Conversor Step-Down 24V para 12V 15A/20A Selado À Prova D'Água (T3 - Cargas de 12V)",
-        "foto": "https://ae-pic-a1.aliexpress-media.com/kf/S6156d483aa7345a0bc332b1b49de2546p.jpg"
+        "obs": "Conversor step-down 24V para 12V 10A dedicado (156 vendidos)",
+        "foto": "",
+        "variacao": ""
+      },
+      {
+        "id": "opt_retro3_1794092646_2",
+        "loja": "ALI",
+        "link": "https://pt.aliexpress.com/item/1005004330749650.html",
+        "preco": 20.24,
+        "freteGratis": true,
+        "freteValor": "0.00",
+        "escolhida": false,
+        "obs": "ALTERNATIVA: Gyvrm 24/36/48/60V para 12V - escolher a variacao de 10 A (235 vendidos)",
+        "foto": "",
+        "variacao": ""
       }
     ],
     "escolha": 0,
     "senai": false
   },
   {
+    "id": "ALI-04",
+    "bloco": "7 · Alimentação",
+    "critico": false,
+    "item": "Cabo de força PP 3 × 1,0 mm² com plugue 10 A (NBR 14136) + prensa-cabo de entrada",
+    "qtd": "1 (1,5–2 m)",
+    "espec": "Entrada 127 V do painel: fase, neutro e terra (PE) até o disjuntor Q0 e a barra PE.",
+    "conferir": "Plugue de 3 pinos 10 A; cabo PP (dupla isolação); prensa-cabo PG compatível com o diâmetro do cabo.",
+    "busca_ml": "cabo pp 3x1mm plugue 10a",
+    "busca_ali": "power cord 3 pin brazil 10A",
+    "opcoes": [],
+    "escolha": 0,
+    "senai": false
+  },
+  {
+    "id": "MON-01",
+    "bloco": "10 · Montagem do painel e acabamento",
+    "critico": false,
+    "item": "Terminal tubular (ilhós) SIMPLES — kit sortido 0,25 a 2,5 mm²",
+    "qtd": "1 kit (~1000 peças)",
+    "espec": "Para todas as pontas de cabo flexível que entram em borne de parafuso (DIN 46228). Cores: 0,25 azul-claro/violeta · 0,5 branco · 0,75 cinza · 1,0 vermelho · 1,5 preto.",
+    "conferir": "Conferir se o kit cobre 0,25 / 0,5 / 0,75 / 1,0 / 1,5 mm² — são as bitolas do projeto.",
+    "busca_ml": "terminal tubular ilhós kit sortido",
+    "busca_ali": "insulated ferrule kit 0.25-2.5mm2 1200pcs",
+    "opcoes": [],
+    "escolha": 0,
+    "senai": false
+  },
+  {
+    "id": "MON-02",
+    "bloco": "10 · Montagem do painel e acabamento",
+    "critico": false,
+    "item": "Terminal tubular DUPLO (2 fios num borne) 0,5 / 0,75 / 1,0 / 1,5 mm²",
+    "qtd": "~20 de cada bitola",
+    "espec": "Para pontes e derivações onde dois fios entram no mesmo borne (barramentos 0 V, 24 V, 12 V).",
+    "conferir": "Duplo (twin ferrule). Mesma cor por bitola do simples.",
+    "busca_ml": "terminal tubular duplo",
+    "busca_ali": "twin ferrule kit 0.5 0.75 1.0 1.5",
+    "opcoes": [],
+    "escolha": 0,
+    "senai": false
+  },
+  {
+    "id": "MON-03",
+    "bloco": "10 · Montagem do painel e acabamento",
+    "critico": false,
+    "item": "Anilhas de identificação de cabos (marcadores 0–9 e letras)",
+    "qtd": "1 kit para 0,5–1,5 mm²",
+    "espec": "Identificação de cada fio nas duas pontas, igual ao diagrama (ex.: R1, BD-5V, I3).",
+    "conferir": "Modelo EC-0 (0,5–1,5 mm²) e EC-1 se usar 2,5 mm². Alternativa: etiquetas termorretráteis impressas.",
+    "busca_ml": "anilha identificação fio ec0",
+    "busca_ali": "cable marker EC-0 0-9 letters",
+    "opcoes": [],
+    "escolha": 0,
+    "senai": false
+  },
+  {
+    "id": "MON-04",
+    "bloco": "10 · Montagem do painel e acabamento",
+    "critico": false,
+    "item": "Tubo termorretrátil — kit sortido 2:1 (1 a 10 mm)",
+    "qtd": "1 kit",
+    "espec": "Isolar emendas, pontas de sensores, terminais do Peltier/PTC e reforço na saída dos prensa-cabos.",
+    "conferir": "Relação 2:1, várias cores (preto e vermelho no mínimo).",
+    "busca_ml": "kit termo retrátil sortido",
+    "busca_ali": "heat shrink tube kit 2:1 assorted",
+    "opcoes": [],
+    "escolha": 0,
+    "senai": false
+  },
+  {
+    "id": "MON-05",
+    "bloco": "10 · Montagem do painel e acabamento",
+    "critico": false,
+    "item": "Abraçadeiras de nylon + bases adesivas",
+    "qtd": "100 + 20",
+    "espec": "Amarração do chicote painel → câmara e organização dentro das canaletas.",
+    "conferir": "Abraçadeira 2,5 × 100 mm; base adesiva 20 × 20 mm.",
+    "busca_ml": "abraçadeira nylon base adesiva",
+    "busca_ali": "cable tie 100mm adhesive mount",
+    "opcoes": [],
+    "escolha": 0,
+    "senai": false
+  },
+  {
+    "id": "MON-06",
+    "bloco": "10 · Montagem do painel e acabamento",
+    "critico": false,
+    "item": "Etiquetas de sinalização NR-10 (risco de choque) e identificação do painel",
+    "qtd": "1 kit",
+    "espec": "Placa de advertência na porta do painel e identificação dos componentes (Q0, KM1, F1–F3, T2, T3).",
+    "conferir": "Adesivo vinil resistente.",
+    "busca_ml": "adesivo risco de choque elétrico",
+    "busca_ali": "electrical hazard warning sticker",
+    "opcoes": [],
+    "escolha": 0,
+    "senai": false
+  },
+  {
+    "id": "MAQ-01",
+    "bloco": "11 · Maquete (base e cenário)",
+    "critico": false,
+    "item": "Chapa de pinus para a base da maquete 1500 × 500 mm",
+    "qtd": "1 (espessura 18–20 mm)",
+    "espec": "Base de toda a planta: painel, câmara, subestação e postes (ver doc 10).",
+    "conferir": "Madeira seca e sem empeno; pode ser emendada de tábuas coladas. Lixar e aplicar seladora.",
+    "busca_ml": "chapa pinus 1500x500",
+    "busca_ali": "",
+    "opcoes": [],
+    "escolha": 0,
+    "senai": false
+  },
+  {
     "id": "COM-01",
     "bloco": "8 · Comunicação",
-    "item": "Antena 2,4 GHz SMA macho 3 dBi articulável",
+    "item": "Antena 2,4 GHz SMA macho (pino central) 3 dBi articulável",
     "qtd": "1",
     "espec": "Antena externa do ESP32.",
-    "conferir": "Conferir se base, pigtail e antena usam o mesmo padrão (SMA ou RP-SMA).",
+    "conferir": "⚠️ SMA comum, NÃO RP-SMA: a antena 'SMA macho' tem PINO no centro; o pigtail 'SMA fêmea' tem FURO. Se misturar RP-SMA com SMA não há contato e o Wi-Fi fica fraco.",
     "busca_ml": "antena 2.4ghz sma macho 3dbi",
     "busca_ali": "2.4GHz WiFi antenna 3dBi SMA male",
     "opcoes": [
@@ -2519,10 +2653,10 @@ const ITENS = [
   {
     "id": "COM-02",
     "bloco": "8 · Comunicação",
-    "item": "Pigtail IPEX (u.FL) → SMA fêmea de painel, 20–30 cm",
+    "item": "Pigtail IPEX/u.FL (MHF1) → SMA fêmea de painel com porca, 20–30 cm",
     "qtd": "1",
     "espec": "Ligação da placa ao conector de painel.",
-    "conferir": "Comprar o conjunto com conector de painel — evita peça redundante.",
+    "conferir": "A ponta SMA fêmea do pigtail JÁ É o conector de painel (vem com porca e arruela) — não precisa comprar conector separado. Ponta IPEX tipo MHF1/u.FL (a do ESP32-WROOM-32U).",
     "busca_ml": "pigtail ipex u.fl para sma fêmea painel",
     "busca_ali": "IPEX u.FL to SMA female bulkhead pigtail RG178",
     "opcoes": [
@@ -2633,10 +2767,10 @@ const ITENS = [
   {
     "id": "ELE-07",
     "bloco": "3 · Cargas de ensaio (LED 12 V)",
-    "item": "Tiras de alumínio (2× barras chatas 210 × 20 mm) — Suporte das Placas",
+    "item": "Tiras de aluminio (2x barras chatas 190 x 20 mm) - Suporte das Placas (RETROFIT)",
     "qtd": "2 tiras",
-    "espec": "Duas tiras de alumínio (barra chata comercial 210 × 20 mm, espessura 1,0 a 2,0 mm) parafusadas nas cantoneiras CAM-24 das laterais de acrílico. Substitui a antiga chapa maciça dobrada, deixando a passagem de ar vertical 100% livre.",
-    "conferir": "Duas barras chatas de 210 mm. Podem ser cortadas de barra chata comercial ou retalho de serralheria no próprio SENAI. Furação Ø4,5 mm nas extremidades para M4 e furos Ø3,2 mm para os espaçadores M3.",
+    "espec": "Duas tiras de aluminio (barra chata comercial 190 x 20 mm, espessura 1,0 a 2,0 mm) parafusadas nas cantoneiras CAM-24 das laterais de acrilico. Substitui a antiga chapa macica dobrada, deixando a passagem de ar vertical 100% livre. RETROFIT 07/11/2026: cairam de 210 para 190 mm porque a camara encolheu de 300 para 260 mm de largura (revisao V13 do CAD). Duas placas ELE-04 de 90 mm lado a lado dao 180 mm, sobrando 5 mm de folga de cada lado na tira de 190.",
+    "conferir": "Duas barras chatas de 190 mm (NAO 210 - a camara encolheu). Podem ser cortadas de barra chata comercial ou retalho de serralheria no proprio SENAI. Furacao O4,5 mm para M4 a 10 e 180 mm (era 10 e 200) e furos O3,2 mm para os espacadores M3. Conferir contra as cantoneiras CAM-24 reais antes de furar: elas tambem foram recotadas (80 x 25, centros em Y 30 e 90, Z 55).",
     "busca_ml": "barra chata aluminio 3/4 x 1/16",
     "busca_ali": "aluminum flat bar strip 20mm",
     "opcoes": [
@@ -2690,7 +2824,7 @@ const ITENS = [
     "item": "Kit 8× Espaçadores M3 (8 a 10 mm) nylon/latão + parafusos M3",
     "qtd": "8 conjuntos",
     "espec": "8 espaçadores roscados M3 de 8 mm a 10 mm (nylon ou latão) com parafusos e porcas M3. Fixam as 2 placas nas tiras de alumínio com 10 mm de vão livre, garantindo isolamento elétrico das soldas e convecção de ar por baixo da placa.",
-    "conferir": "Espaçadores M3 de 8 ou 10 mm (nylon ou latão com arruela isolante). Evitam qualquer contato das soldas e trilhas com o alumínio.",
+    "conferir": "Espaçadores M3 de 8 ou 10 mm (nylon ou latão com arruela isolante). Evitam qualquer contato das soldas e trilhas com o alumínio. Preferir NYLON: espaçador de latão encostado numa trilha da placa pode fazer contato com o alumínio.",
     "busca_ml": "espacador sextavado m3 nylon 10mm",
     "busca_ali": "M3 nylon standoff spacer screws nuts kit",
     "opcoes": [
@@ -3158,7 +3292,7 @@ function renderItens() {
                   <div class="product-thumb-container">
                     <div class="product-thumb-box" ${opt.foto ? `onclick="abrirModalFoto('${opt.foto.replace(/'/g, "\'")}', '${(opt.variacao || item.item).replace(/'/g, "\'")}')" title="Clique para ampliar a foto do produto"` : ''}>
                       ${opt.foto ? `
-                        <img src="${opt.foto}" class="product-thumb" alt="Foto ${item.id}" onerror="this.onerror=null; this.src=''; this.parentElement.innerHTML='<div class=\'thumb-placeholder\'>📷 Sem foto</div>';">
+                        <img src="${opt.foto}" class="product-thumb" alt="Foto ${item.id}" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=thumb-placeholder>📷 Sem foto</div>';">
                       ` : `
                         <div class="thumb-placeholder">📷 Sem foto</div>
                       `}
@@ -3579,8 +3713,10 @@ function iniciarSync() {
   docGrupo = firebase.firestore().collection('listas').doc(window.FIREBASE_LISTA_ID || 'projeto-integrador');
   if (MODO_LOCAL) document.getElementById('btn-enviar-grupo').style.display = '';
   syncStatus('🟡 Conectando...', '#fde68a');
+  let primeiroSnapshot = true;
   docGrupo.onSnapshot(snap => {
     const d = snap.data() || {};
+    if (primeiroSnapshot) { primeiroSnapshot = false; detectarLinksSoLocais(d.store || {}); }
     ultimoSync = {};
     Object.entries(d.store || {}).forEach(([id, v]) => { store[id] = v; ultimoSync[id] = JSON.stringify(v); });
     if (Array.isArray(d.membros)) { membrosGrupo = d.membros; ultimoMembros = JSON.stringify(d.membros); }
@@ -3589,26 +3725,85 @@ function iniciarSync() {
     preencherEuSou();
     const ativo = document.activeElement;
     if (!ativo || !/INPUT|SELECT|TEXTAREA/.test(ativo.tagName)) { renderItens(); atualizarKPIs(); }
-    syncStatus(snap.exists ? `🟢 Sincronizado com o grupo · ${new Date().toLocaleTimeString('pt-BR')}` : '🟡 Lista do grupo vazia — envie a sua', snap.exists ? '#86efac' : '#fde68a');
+    if (!salvamentosPendentes) syncStatus(snap.exists ? `🟢 Sincronizado com o grupo · ${new Date().toLocaleTimeString('pt-BR')}` : '🟡 Lista do grupo vazia — envie a sua', snap.exists ? '#86efac' : '#fde68a');
   }, err => syncStatus('🔴 Erro de sincronização: ' + err.code, '#fca5a5'));
 }
 
+// Grava só os CAMPOS que mudaram (store.ITEM.opcoes, store.ITEM.responsavel...).
+// Assim "Eu vou comprar" de um colega com a página desatualizada não apaga os links de outro.
+let salvamentosPendentes = 0;
 function enviarAlteracoes() {
   if (!docGrupo) return;
   const upd = {};
+  const del = firebase.firestore.FieldValue.delete();
   Object.entries(store).forEach(([id, v]) => {
     const j = JSON.stringify(v);
-    if (ultimoSync[id] !== j) { upd['store.' + id] = v; ultimoSync[id] = j; }
+    if (ultimoSync[id] === j) return;
+    const antes = ultimoSync[id] ? JSON.parse(ultimoSync[id]) : null;
+    if (!antes) { upd['store.' + id] = v; }
+    else {
+      new Set([...Object.keys(antes), ...Object.keys(v)]).forEach(campo => {
+        if (JSON.stringify(antes[campo]) === JSON.stringify(v[campo])) return;
+        upd[`store.${id}.${campo}`] = v[campo] === undefined ? del : v[campo];
+      });
+    }
+    ultimoSync[id] = j;
   });
   const m = JSON.stringify(membrosGrupo);
   if (m !== ultimoMembros) { upd.membros = membrosGrupo; ultimoMembros = m; }
   if (!Object.keys(upd).length) return;
   upd.atualizadoEm = firebase.firestore.FieldValue.serverTimestamp();
   upd.atualizadoPor = euSou || 'anônimo';
-  docGrupo.update(upd).catch(e => {
-    if (e.code === 'not-found') return docGrupo.set({ store, membros: membrosGrupo });
-    syncStatus('🔴 Não salvou: ' + e.code, '#fca5a5');
+  salvamentosPendentes++;
+  syncStatus('🟡 Salvando…', '#fde68a');
+  docGrupo.update(upd)
+    .then(() => { if (--salvamentosPendentes === 0) syncStatus(`🟢 Salvo às ${new Date().toLocaleTimeString('pt-BR')}`, '#86efac'); })
+    .catch(e => {
+      salvamentosPendentes--;
+      if (e.code === 'not-found') return docGrupo.set({ store, membros: membrosGrupo });
+      syncStatus('🔴 NÃO SALVOU (' + e.code + ') — recarregue a página', '#fca5a5');
+      alert('⚠️ A alteração NÃO foi salva no grupo (' + e.code + '). Verifique a internet e recarregue a página.');
+    });
+}
+
+// Se este navegador tem links que o grupo não tem (ex.: editados numa aba antiga ou offline),
+// guarda uma cópia e oferece recuperar — em vez de apagar sem avisar.
+const BACKUP_KEY = 'PI_COMPRAS_BACKUP_LOCAL';
+let linksSoLocais = {};
+function detectarLinksSoLocais(nuvem) {
+  linksSoLocais = {};
+  Object.entries(store).forEach(([id, v]) => {
+    const linksNuvem = new Set((nuvem[id]?.opcoes || []).map(o => linkLimpo(o.link)).filter(Boolean));
+    const novas = (v.opcoes || []).filter(o => o.link && o.link.startsWith('http') && !linksNuvem.has(linkLimpo(o.link)));
+    if (novas.length) linksSoLocais[id] = novas;
   });
+  const n = Object.keys(linksSoLocais).length;
+  if (!n) return;
+  localStorage.setItem(BACKUP_KEY, JSON.stringify({ em: new Date().toISOString(), store: JSON.parse(JSON.stringify(store)) }));
+  const btn = document.getElementById('btn-recuperar');
+  if (btn) { btn.style.display = ''; btn.textContent = `⬆️ Recuperar ${n} itens com link deste navegador`; }
+}
+
+function recuperarLinksLocais() {
+  const ids = Object.keys(linksSoLocais);
+  if (!ids.length || !docGrupo) return;
+  if (!confirm(`Encontrei links neste navegador que não estão na lista do grupo:\n\n${ids.join(', ')}\n\nAdicionar ao grupo? (Nada do grupo é apagado: as opções novas são somadas às existentes.)`)) return;
+  const upd = {};
+  ids.forEach(id => {
+    const atuais = (store[id]?.opcoes || []).filter(o => o.link || o.loja !== 'SENAI');
+    const jaTem = new Set(atuais.map(o => linkLimpo(o.link)));
+    const novas = linksSoLocais[id].filter(o => !jaTem.has(linkLimpo(o.link)));
+    const lista = [...atuais, ...novas];
+    if (!lista.some(o => o.escolhida) && lista.length) lista[0].escolhida = true;
+    upd[`store.${id}.opcoes`] = lista;
+  });
+  upd.atualizadoEm = firebase.firestore.FieldValue.serverTimestamp();
+  upd.atualizadoPor = (euSou || 'anônimo') + ' (recuperação)';
+  docGrupo.update(upd).then(() => {
+    linksSoLocais = {};
+    document.getElementById('btn-recuperar').style.display = 'none';
+    mostrarToast(`✅ ${ids.length} itens recuperados para o grupo!`);
+  }).catch(e => alert('Falhou: ' + e.message));
 }
 
 function enviarListaParaGrupo() {
@@ -3857,9 +4052,32 @@ function pegarItem(id) {
     if (!membrosGrupo.includes(nome)) { membrosGrupo.push(nome); salvarGrupo(); }
     definirEuSou(nome);
   }
-  dadosItem(id).responsavel = euSou;
-  salvarStore(); atualizarKPIs(); renderItens();
-  mostrarToast(`🙋 ${id} separado para ${euSou} — está na Lista 3.`);
+  const aplicar = () => {
+    dadosItem(id).responsavel = euSou;
+    if (docGrupo) ultimoSync[id] = JSON.stringify(store[id]);  // já gravado pela transação
+    else salvarStore();
+    atualizarKPIs(); renderItens();
+    mostrarToast(`🙋 ${id} separado para ${euSou} — está na Lista 3.`);
+  };
+  if (!docGrupo) return aplicar();
+
+  // Reserva atômica: se dois alunos clicam ao mesmo tempo, o servidor decide quem chegou primeiro.
+  // A transação lê o valor atual no servidor; se outra pessoa já pegou, ela não grava nada.
+  const campo = new firebase.firestore.FieldPath('store', id, 'responsavel');
+  firebase.firestore().runTransaction(t => t.get(docGrupo).then(snap => {
+    const dono = snap.get(campo);
+    if (dono && dono !== euSou) throw new Error('JA_SEPARADO:' + dono);
+    t.update(docGrupo, campo, euSou,
+      'atualizadoEm', firebase.firestore.FieldValue.serverTimestamp(), 'atualizadoPor', euSou);
+  })).then(aplicar).catch(e => {
+    const m = String(e.message || e);
+    if (m.startsWith('JA_SEPARADO:')) {
+      mostrarToast(`⛔ ${id} já foi separado por ${m.slice(12)} um instante antes de você.`);
+      renderItens();
+    } else {
+      alert('⚠️ Não foi possível separar o item (' + (e.code || m) + '). Verifique a internet e tente de novo.');
+    }
+  });
 }
 
 function devolverItem(id) {
@@ -4290,6 +4508,7 @@ function mostrarToast(txt) {
 init();
 preencherEuSou();
 iniciarSync();
+window.addEventListener('beforeunload', e => { if (salvamentosPendentes) { e.preventDefault(); e.returnValue = ''; } });
 </script>
 
 </body>
