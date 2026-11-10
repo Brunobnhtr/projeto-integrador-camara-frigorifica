@@ -1,0 +1,130 @@
+
+==============================================================================
+0. DE ONDE VEM CADA NUMERO
+==============================================================================
+  geometria ......... parametros_v13.py  (260 x 180 x 190 mm, isolante 20 mm EXTERNO)
+  fisica ............ termica_v13.py  (N_TEC = 1, V_TEC = 12 V)
+  PTC ............... 15 W / 12 V = 1.25 A
+  cobre ............. rho = 0.0225 ohm.mm2/m a 70 C
+  queda admitida .... 3 % por ramal
+
+==============================================================================
+1. A PASTILHA PELTIER — agora alimentada em 12 V (era 24 V com duas)
+==============================================================================
+  condicao                             I (A)   Pe (W)   Th (C)   Tc (C)
+  arranque (camara a 25 C)              5.74     68.9        -        -
+  regime (equilibrio a 25 C amb)        4.84     58.1     32.7    -12.7
+  regime (equilibrio a 30 C amb)        4.82     57.8     37.7     -8.7
+
+  O ARRANQUE e o numero que dimensiona fusivel e condutor: com a camara
+  ainda na temperatura ambiente o lado frio nao tem carga, o dT da pastilha
+  e zero e a corrente e a maxima do ciclo.
+
+==============================================================================
+2. ARVORE DE CARGAS
+==============================================================================
+  RAMAL DE 12 V (atras do T3) — modo FRIO, que e o pior caso
+    Pastilha Peltier TEC1-12706 (MOS1)                4.84 A  (pico 5.74 A)
+    Ventoinha do dissipador quente                    0.20 A  (pico 0.30 A)  (H)
+    2x ventoinha dos dutos 40 mm                      0.30 A  (pico 0.45 A)  (H)
+    8 posicoes de ensaio (LED + 1 k)                  0.08 A  (pico 0.08 A)
+    TOTAL CONTINUO                                    5.42 A  (pico 6.57 A)
+
+  RAMAL DE 12 V — modo QUENTE (o PTC substitui a pastilha, nao soma)
+    Aquecedor PTC (MOS2) — alternativo ao Peltier     1.25 A  (pico 2.00 A)
+    TOTAL CONTINUO no modo quente                     1.83 A
+    O controle e bivalente: refrigera OU aquece, nunca os dois. Mesmo
+    assim o ramal e dimensionado pelo modo frio, que e maior.
+
+  RAMAL DE 5 V (atras do T2)
+    Arduino Mega 2560 R3                              0.10 A  (pico 0.15 A)  (H)
+    ESP32-WROOM-32U (pico de TX Wi-Fi)                0.12 A  (pico 0.35 A)  (H)
+    Display OLED 0,96" I2C                            0.02 A  (pico 0.03 A)  (H)
+    Modulo 8 reles 5 V (bobinas + opto)               0.56 A  (pico 0.64 A)  (H)
+    MAX485 + RTC + conversor de nivel                 0.03 A  (pico 0.05 A)  (H)
+    TOTAL CONTINUO                                    0.83 A  (pico 1.22 A)
+
+  RAMAL DE 24 V (saida da fonte PS1) — eta do conversor = 0.88 (H)
+    T3 (24->12 V) refletido, no pico do ramal de 12 V  3.73 A
+    T2 (24->5 V) refletido, no pico do ramal de 5 V   0.29 A
+    Modulo N4AIC24 (alimentacao permanente)           0.05 A
+    Bobina do rele de interface KM1                   0.03 A
+    4 sinaleiros LED 22 mm 24 V                       0.08 A
+    TOTAL                                             4.18 A
+    A fonte e de 10 A: folga de 58 %.
+
+==============================================================================
+3. FUSIVEIS — antes (projeto original) x agora
+==============================================================================
+  id        circuito                        I cont  I pico  antes  AGORA  formato
+  F1        Geral de 24 V, apos a fonte      4.18A       -    10A   7.5A  cartucho   <-- MUDOU
+  F2        Ramal do T2 (logica 5 V)         0.29A       -     2A     1A  cartucho   <-- MUDOU
+  F3        Ramal do PTC (MOS2)              1.25A   2.00A     5A     3A  lamina ATO   <-- MUDOU
+  F4        Ramal de 12 V, saida do T3       5.42A   6.57A     5A    10A  lamina ATO   <-- MUDOU
+  F5..F12   Uma posicao de ensaio (cada)     0.01A   0.01A     1A     1A  lamina ATO
+
+  F3 CAIU de 5 A para 3 A: o PTC de 15 W em 12 V puxa 1,25 A continuos,
+  contra 4,17 A do PTC de 50 W. Quem fixa o valor em 3 A e a corrente de
+  partida do PTC frio (resistencia baixa a frio), estimada em 1,6x (H) — por
+  isso nao e 2 A. Fusivel de 5 A num ramal de 1,25 A nao protege o fio.
+  F4 SUBIU de 5 A para 10 A: o ramal de 12 V passou a carregar a pastilha.
+  F1 CAIU de 10 A para 7,5 A: com o Peltier atras do T3, o barramento de
+  24 V ficou com 4,18 A. Manter 10 A ali deixaria o fusivel generico acima
+  da propria carga somada dos ramais.
+  F5..F12 seguem em 1 A: protegem o CABO da posicao, nao o LED de 10 mA.
+
+==============================================================================
+4. CONDUTORES — bitola por ampacidade E queda de tensao
+==============================================================================
+  trecho                                    V      I     L   bitola   queda      %
+  PS1 -> F1 -> BD-24V                     24V  4.18A  0.8m   0.50mm2  0.301V  1.25%
+  BD-24V -> T3                            24V  3.73A  0.5m   0.50mm2  0.168V  0.70%
+  BD-24V -> T2                            24V  0.29A  0.5m   0.50mm2  0.013V  0.05%
+  T3 -> F4 -> BD-12V                      12V  6.57A  0.5m   0.50mm2  0.296V  2.46%
+  BD-12V -> MOS1 -> pastilha Peltier      12V  5.74A  1.8m   1.50mm2  0.310V  2.58%
+  BD-12V -> MOS2 -> PTC                   12V  2.00A  1.8m   0.50mm2  0.324V  2.70%
+  BD-12V -> ventoinhas da camara          12V  0.75A  1.8m   0.50mm2  0.121V  1.01%
+  BD-12V -> uma posicao de ensaio         12V  0.01A  2.2m   0.50mm2  0.010V  0.08%
+  T2 -> BD-5V -> logica                    5V  1.22A  0.6m   0.50mm2  0.066V  1.32%
+
+  O criterio que manda aqui e a QUEDA, nao a ampacidade: 0,5 mm2 conduz 7 A,
+  mas em 12 V cada 0,36 V de queda ja sao 3 %. O trecho critico e o da
+  pastilha, que junta a maior corrente com o maior comprimento.
+  Minimo de projeto: 0,5 mm2 em sinal e 0,75 mm2 em potencia, mesmo onde o
+  calculo permitiria menos — robustez mecanica de bancada didatica.
+
+==============================================================================
+5. RENOVACAO DE AR — a comporta encolheu com a camara
+==============================================================================
+  area livre da comporta ... antes 3200 mm2  agora 1500 mm2  (-53 %)
+  volume livre da camara ... antes 14.01 L  agora 8.35 L  (-40 %)
+
+   v na comporta (H)        vazao    1 troca   5 trocas
+              0.3 m/s      1.62 m3/h       19 s       93 s
+              0.5 m/s      2.70 m3/h       11 s       56 s
+              1.0 m/s      5.40 m3/h        6 s       28 s
+              2.0 m/s     10.80 m3/h        3 s       14 s
+
+  (H) A velocidade na comporta NAO foi medida: depende da ventoinha de 40 mm,
+  da perda de carga dos dutos e da comporta oposta. Os numeros acima sao a
+  faixa plausivel, nao resultado de ensaio.
+  O que o calculo garante, sem depender da velocidade: o tempo de renovacao
+  e proporcional a volume/area. A area caiu 53 % e o volume caiu 40 %,
+  entao a renovacao ficou 1.27x mais lenta que na camara antiga,
+  qualquer que seja a ventoinha. Aceitavel porque a comporta so abre FORA
+  do ensaio em regime.
+
+==============================================================================
+6. SINTESE PARA OS DOCUMENTOS
+==============================================================================
+  - A pastilha e 12 V / 5.74 A no arranque, 4.84 A em regime.
+  - O ramal de 12 V carrega 5.42 A continuos (pico 6.57 A).
+  - T3 tem de ser de 10 A. LM2596 (3 A) e XL4016 (8 A nominais, ~5 A reais)
+    NAO servem.
+  - F4 (ramal de 12 V): 10 A (era 5 A). F3 (PTC): 3 A (era 5 A). F1 (geral 24 V): 7.5 A (era 10 A).
+  - A fonte de 24 V / 10 A atende com 58 % de folga.
+  - Trecho critico de condutor: BD-12V -> pastilha, 1.5 mm2 (0.310 V = 2.58 % de queda em 1,8 m).
+  - O barramento BD-POT de 24 V NAO alimenta mais o Peltier: so T2, T3 e
+    o N4AIC24. A cadeia de emergencia do KM1 tem de cortar o que alimenta
+    o T3, senao a pastilha continua energizada com a emergencia acionada.
+

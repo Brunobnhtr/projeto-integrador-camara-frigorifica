@@ -1,0 +1,159 @@
+
+==============================================================================
+DADOS DE ENTRADA (todos de V13_RETROFIT_1_PELTIER/parametros_v13.py)
+==============================================================================
+  camara interna bruta ...... 260 x 180 x 190 mm = 8.89 L
+  volume livre (PTC + dissipador descontados) = 8.35 L
+  area interna (6 faces) .... 0.2608 m2
+  isolante .................. 20 mm POR FORA do acrilico, k = 0.035 W/mK
+  U das paredes ............. 1.215 W/m2K
+  UA paredes ................ 0.317 W/K
+  UA pontes termicas ........ 0.1239 W/K  (tirantes 0.0405 + grampos 0.0384 + junta 0.0450)
+  UA total .................. 0.441 W/K
+  1x TEC1-12706 a 12 V, alfa=0.0531 V/K, R=1.98 ohm, K=0.5506 W/K
+  PTC ....................... 15 W / 12 V = 1.25 A
+
+  REFERENCIA PARA COMPARAR: a camara anterior (15,0 L, isolante de 1 mm por
+  dentro, DUAS pastilhas) tinha area de 0,3700 m2 e UA de 1,46 W/K.
+
+==============================================================================
+CENARIO 1 e 2 — refrigeracao: ambiente 25 C e 30 C, alvo 5 C
+==============================================================================
+    ambiente  Rth quente        T ar   Qc total  Qh rejeitado         Th   atende?
+         25 C       0.10    -10.8 C      18.8 W         76.9 W      32.7 C       SIM
+         25 C       0.15     -9.1 C      18.0 W         75.5 W      36.3 C       SIM
+         30 C       0.10     -6.7 C      19.2 W         77.0 W      37.7 C       SIM
+         30 C       0.15     -5.0 C      18.4 W         75.6 W      41.3 C       SIM
+  Qh e o calor que o dissipador QUENTE tem de rejeitar (Qc + potencia
+  eletrica). E esse numero que dimensiona o dissipador externo.
+
+  Com UMA pastilha o Qh caiu junto: o dissipador quente de um unico modulo
+  rejeita cerca de metade do que o conjunto duplo rejeitava, o que torna
+  viavel usar dissipador + ventoinha de cooler de PC reaproveitado.
+
+==============================================================================
+CENARIO 3 — aquecimento: ambiente 25 C, alvo 50 C
+==============================================================================
+    posicoes   PTC necessario     T com PTC 15 W     T com PTC 30 W
+    apagadas            9.0 W            63.6 C            97.6 C
+     ligadas            8.1 W            65.7 C            99.8 C
+
+  O PTC ESCOLHIDO E O DE 15 W (12 V, 1.25 A) — ver a lista de materiais.
+  ATENCAO AO RACIOCINIO QUE FOI DESCARTADO: na camara antiga o PTC de 80 W
+  dava 2,3x de margem sobre os 34 W necessarios, e levado ao maximo parava
+  em 81 C. Aqui a mesma logica de margem REPROVA:
+    PTC de  15 W ->    66 C a 25 C de ambiente,    71 C a 30 C
+    PTC de  30 W ->   100 C a 25 C de ambiente,   105 C a 30 C   <-- PMMA amolece
+    PTC de  50 W ->   145 C a 25 C de ambiente,   150 C a 30 C   <-- PMMA amolece
+    PTC de  80 W ->   213 C a 25 C de ambiente,   218 C a 30 C   <-- PMMA amolece
+  Menos volume e mais isolante cortam a potencia necessaria junto. Nesta
+  camara, potencia de aquecimento a mais e RISCO, nao folga.
+  Limite pratico do PMMA: nao passar de 60 C na parede perto do PTC.
+
+  O PTC continua tendo de ser MODULADO por PWM (agora no modulo MOSFET MOS2,
+  nao mais na ponte-H BTS7960). A diferenca e que com 15 W o pior caso de
+  falha do controle para em 66 C, nao em 100 C.
+
+  ATENCAO — ISTO E MODELO, NAO ENSAIO. As temperaturas dependem de hipoteses
+  que so a bancada fecha: eficiencia do dissipador (0,10-0,15 K/W), contato
+  termico da pastilha, qualidade da vedacao e do isopor de 20 mm. Um contato
+  ruim come 10-20 K e o modelo nao ve.
+
+==============================================================================
+CENARIO 4 — as 8 posicoes de LED acesas (~1 W dentro da camara)
+==============================================================================
+  8 posicoes apagadas ...   -11.6 C   carga  18.1 W
+  8 posicoes acesas .....   -10.8 C   carga  18.8 W
+  penalidade ............  +0.8 K  (as posicoes ficam dentro do volume refrigerado)
+  As 8 posicoes somam ~1 W. O ensaio de frio pode rodar com elas acesas,
+  que e o caso real. A penalidade subiu um pouco em relacao a camara grande
+  porque o mesmo 1 W agora e despejado num UA tres vezes menor.
+
+==============================================================================
+CENARIO 5 — ventoinhas funcionando normalmente x paradas
+==============================================================================
+  ventoinhas ligadas .....   -11.6 C   carga  18.1 W   U 1.215
+  ventoinhas paradas .....   -10.8 C   carga  13.5 W   U 0.970
+  ATENCAO: a temperatura MEDIA quase nao piora com as ventoinhas paradas —
+  o que cai e o vazamento pelas paredes. Entao o intertravamento NAO se
+  justifica por temperatura media. Ele se justifica por tres coisas:
+    a) sem circulacao o ar estratifica e o sensor nao ve o ponto quente;
+    b) o PTC ligado sem escoamento superaquece a propria carcaca;
+    c) o dissipador frio sem escoamento forma gelo e perde capacidade.
+  Com 20 mm de isolante o item (a) ficou MAIS critico, nao menos: a parede
+  quase nao troca, entao o unico mecanismo de homogeneizacao e a ventoinha.
+
+==============================================================================
+CENARIO 6 — dissipador quente com diferentes resistencias termicas
+==============================================================================
+   Rth (K/W)        T ar        Qc        Qh         Th               observacao
+        0.05   -13.4 C     18.9     77.4      28.9 C                       ok
+        0.08   -12.3 C     18.5     76.6      31.1 C                       ok
+        0.10   -11.6 C     18.1     76.1      32.6 C                       ok
+        0.15    -9.9 C     17.4     74.7      36.2 C                       ok
+        0.20    -8.2 C     16.7     73.4      39.7 C                       ok
+        0.30    -5.1 C     15.3     71.0      46.3 C                       ok
+        0.45    -0.6 C     13.3     67.6      55.4 C      Th alta, mas atende
+        0.60     3.5 C     11.5     64.5      63.7 C      Th alta, mas atende
+  Referencia pratica: cooler de CPU torre pequeno ~0,10 a 0,15 K/W;
+  bloco de aluminio sem aleta ~0,5 K/W. Com UMA pastilha o Qh e menor, e
+  por isso a mesma Rth entrega Th mais baixa que no conjunto duplo — e o
+  que permite reaproveitar um cooler de PC em vez de comprar radiador duplo.
+
+==============================================================================
+CENARIO 7 — a decisao do isolante: 1, 10, 20 e 30 mm
+==============================================================================
+   iso (mm)   U (W/m2K)  UA total   T ar (25 C amb)  PTC p/ 50 C  ganho vs 1 mm
+        1.0       3.573     1.056             0.6 C       23.4 W         +0.0 K
+       10.0       1.862     0.610            -7.2 C       12.3 W         -7.8 K
+       20.0       1.215     0.441           -11.6 C        8.1 W        -12.2 K
+       30.0       0.902     0.359           -14.3 C        6.0 W        -14.9 K
+  O valor do projeto passou a ser 20 mm, colado POR FORA do acrilico.
+  Por dentro, 20 mm comeriam 40 mm de cada eixo da cavidade e quebrariam
+  dutos, bocas e alojamentos das ventoinhas, desenhados para 1 mm. Por fora
+  a resistencia em serie e a mesma: e/k nao sabe de que lado esta.
+  A tabela mostra os dois efeitos ao mesmo tempo: o isolante derruba a
+  temperatura de frio E derruba a potencia de aquecimento necessaria.
+
+==============================================================================
+CENARIO 8 — VEREDITO: a camara V13 com UMA pastilha atende o alvo de 5 C?
+==============================================================================
+   ambiente  Rth quente      T ar   margem         alvo
+        25 C       0.10   -10.8 C  +15.8 K       ATENDE
+        25 C       0.15    -9.1 C  +14.1 K       ATENDE
+        30 C       0.10    -6.7 C  +11.7 K       ATENDE
+        30 C       0.15    -5.0 C  +10.0 K       ATENDE
+        35 C       0.10    -2.6 C   +7.6 K       ATENDE
+        35 C       0.15    -0.9 C   +5.9 K       ATENDE
+
+  6 de 6 casos atendem (todos com as 8 posicoes ACESAS,
+  que e o caso real do ensaio).
+  A camara V13 atende o alvo de 5 C em TODOS os casos testados, inclusive
+  com 35 C de ambiente e dissipador ruim (0,15 K/W) — justamente o caso
+  que a camara anterior NAO fechava nem com duas pastilhas.
+
+  COMPARACAO QUE IMPORTA (25 C de ambiente, Rth 0,10, 8 posicoes ACESAS):
+    camara antiga, 15,0 L, isolante 1 mm, DUAS pastilhas .... -5,0 C
+    camara V13,    8,9 L, isolante 20 mm, UMA pastilha ..... -10.8 C
+  O ganho nao vem da pastilha: vem de cortar 30 % da area de troca e
+  multiplicar o isolante por 20.
+
+==============================================================================
+SINTESE E RISCOS
+==============================================================================
+  - 25 C de ambiente, Rth 0,10 K/W, 8 posicoes acesas: a camara
+    estabiliza em   -10.8 C. Com as posicoes apagadas,   -11.6 C.
+  - O dissipador quente rejeita 77 W a 33 C, ou seja 4.1x a carga de parede:
+    o gargalo continua sendo o dissipador externo, nao o isolamento.
+  - A pastilha puxa 58 W (4.84 A a 12 V) em regime e 69 W (5.74 A) no arranque.
+    ATENCAO: essa corrente agora sai do ramal de 12 V, nao do barramento de
+    24 V. E o numero que dimensiona T3, F4 e os condutores — ver
+    dimensionamento_eletrico_retrofit.py.
+  - O PTC de 15 W precisa de 8.1 W para manter 50 C: sobra controlavel por PWM.
+  - Sem o vao do kit Peltier na tampa tecnica (CAM-05) nada disso acontece:
+    a peca segue em branco de proposito, e agora o dissipador quente tem de
+    atravessar 20 mm de isopor ALEM dos 5 mm de acrilico.
+  - Nada aqui substitui medicao. E um modelo de primeira ordem, sem
+    resistencia de contato, sem aleta do lado frio e sem gradiente interno.
+  - Os dutos externos NAO entram no UA: estao dentro do envelope isolado.
+
