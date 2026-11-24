@@ -1,0 +1,9 @@
+Áudio de TESTE do motor de cenas (etapa 1). Não é narração do vídeo.
+
+desafio_01_teste.mp3 — voz do Windows (Microsoft Maria), usado só pela
+sequência "Teste do motor (3 cenas)" para provar que o painel encontra e
+toca um MP3 e sincroniza pela duração real do arquivo.
+
+Os MP3 do ElevenLabs vão na pasta de cima (public/narracao/), com o nome
+exato da cena: desafio_01.mp3, esp_03.mp3 etc. Pode apagar esta pasta
+quando o motor estiver aprovado.

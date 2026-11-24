@@ -1,0 +1,87 @@
+1
+00:00:01,000 --> 00:00:05,500
+Imagine cinquenta produtos eletrônicos ligados dentro de uma câmara,
+
+2
+00:00:05,500 --> 00:00:09,500
+indo de vinte graus negativos a sessenta positivos.
+
+3
+00:00:09,500 --> 00:00:13,800
+Um deles falha às três da manhã. Ninguém vê.
+
+4
+00:00:14,200 --> 00:00:18,500
+Foi esse o desafio que a Ensaios & Controle Tech nos trouxe.
+
+5
+00:00:18,500 --> 00:00:24,500
+A cabine é comandada por Arduino, mas não tem monitoramento remoto nem registro.
+
+6
+00:00:24,500 --> 00:00:33,500
+A falha só aparece no fim do ciclo, e o ensaio inteiro é refeito.
+
+7
+00:00:34,500 --> 00:00:41,000
+Nossa proposta: manter o Arduino no controle e acrescentar um ESP32 para a conectividade.
+
+8
+00:00:41,000 --> 00:00:48,000
+E, como a cabine real não pode parar, construímos primeiro um gêmeo digital:
+
+9
+00:00:48,000 --> 00:00:55,500
+uma réplica 3D completa, com peças comerciais reais.
+
+10
+00:00:56,500 --> 00:01:02,500
+Cada uma das cinquenta posições tem o próprio disjuntor e um medidor de energia.
+
+11
+00:01:02,500 --> 00:01:10,000
+O ESP32 lê todos pela rede RS-485 e mostra tensão, corrente e potência num dashboard, ao vivo.
+
+12
+00:01:10,000 --> 00:01:17,500
+E a emergência e o limitador de temperatura agem direto no hardware,
+
+13
+00:01:17,500 --> 00:01:25,500
+mesmo se o software travar.
+
+14
+00:01:26,500 --> 00:01:33,000
+Na simulação, o controle segurou a temperatura com desvio de menos de meio grau.
+
+15
+00:01:33,000 --> 00:01:41,500
+E, dos cinquenta produtos, o sistema achou exatamente os dois com defeito, com hora e motivo.
+
+16
+00:01:41,500 --> 00:01:55,500
+Um validador ainda confere, sozinho, os setecentos e vinte e cinco fios do projeto.
+
+17
+00:01:56,500 --> 00:02:04,000
+A implantação real foi orçada em cerca de cinquenta e um mil reais,
+
+18
+00:02:04,000 --> 00:02:10,500
+e cada ensaio salvo economiza horas de máquina e de mão de obra.
+
+19
+00:02:10,500 --> 00:02:19,500
+Além disso, o gêmeo digital vira uma ferramenta de treinamento, sem risco nenhum.
+
+20
+00:02:20,500 --> 00:02:23,000
+O ensaio deixa de ser cego.
+
+21
+00:02:23,000 --> 00:02:27,500
+Passa a ser observável, registrado e diagnosticado a distância.
+
+22
+00:02:28,000 --> 00:02:33,500
+Somos a equipe de Eletrotécnica da Firjan SENAI. Obrigado!

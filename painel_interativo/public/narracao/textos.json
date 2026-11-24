@@ -1,0 +1,418 @@
+[
+ {
+  "chave": "afd190cd",
+  "texto": "Partida do painel. A rede de 220 volts da fábrica chega pelo cabo de entrada no borne X0: fase, neutro e terra. Daqui para a frente, tudo depende das chaves que o operador ligar."
+ },
+ {
+  "chave": "621a4a13",
+  "texto": "O operador gira a manopla da porta para a posição I. A chave geral Q zero fecha os dois polos, fase e neutro, ao mesmo tempo."
+ },
+ {
+  "chave": "77f0c4d3",
+  "texto": "Agora ele levanta a alavanca do disjuntor geral Q G. Ele protege o cabo de entrada: se a corrente passar de 25 ampères por tempo demais, ele desarma sozinho."
+ },
+ {
+  "chave": "fcad84c2",
+  "texto": "D R, interruptor diferencial. Ele compara a corrente que vai pela fase com a que volta pelo neutro; se faltarem 30 miliampères, alguém está levando choque, e ele desliga."
+ },
+ {
+  "chave": "1adfef9a",
+  "texto": "Q F 1, Circuito do compressor. Alavanca em cima, contato fechado: a energia passa."
+ },
+ {
+  "chave": "f4a0ea47",
+  "texto": "K M 1, Contator do compressor. Os contatos estão abertos: a energia espera aqui até a bobina receber 24 volts."
+ },
+ {
+  "chave": "6432c359",
+  "texto": "Q F 2, Circuito da resistência. Alavanca em cima, contato fechado: a energia passa."
+ },
+ {
+  "chave": "296a6600",
+  "texto": "K M 2, Contator de segurança da resistência (abre pelo limitador). Os contatos estão abertos: a energia espera aqui até a bobina receber 24 volts."
+ },
+ {
+  "chave": "ea1b7539",
+  "texto": "Q F 3, Ventilador EC e solenoide. Alavanca em cima, contato fechado: a energia passa."
+ },
+ {
+  "chave": "45c6de97",
+  "texto": "Relé de interface K 3, Solenoide de líquido SV-01 (220 V). O contato está aberto: a energia espera aqui até o Arduino mandar ligar."
+ },
+ {
+  "chave": "a5c12b3e",
+  "texto": "Q F 4, Fontes e limitador. Alavanca em cima, contato fechado: a energia passa."
+ },
+ {
+  "chave": "33aa520b",
+  "texto": "P S 1, Fonte 24 V do comando. Recebe 220 volts alternados e entrega 24 volts contínuos."
+ },
+ {
+  "chave": "0f3cad4e",
+  "texto": "P S 2, Fonte 5 V da lógica. Recebe 220 volts alternados e entrega 5 volts contínuos."
+ },
+ {
+  "chave": "ce368795",
+  "texto": "Limitador N mil e quarenta recebe energia e liga: ele mede o corpo da resistência o tempo todo, sem depender do Arduino."
+ },
+ {
+  "chave": "e89ba777",
+  "texto": "D R P 1, interruptor diferencial. Ele compara a corrente que vai pela fase com a que volta pelo neutro; se faltarem 30 miliampères, alguém está levando choque, e ele desliga."
+ },
+ {
+  "chave": "3cc5d857",
+  "texto": "F Q 1, Energiza os 10 produtos da prateleira 1. Alavanca em cima, contato fechado: a energia passa."
+ },
+ {
+  "chave": "c451ed81",
+  "texto": "D P 1, Liga e protege produto 1. Alavanca em cima, contato fechado: a energia passa."
+ },
+ {
+  "chave": "c70de139",
+  "texto": "Medidor P 1. A fase do produto passa por dentro dele: ele mede tensão, corrente e potência, e responde ao E S P 32 pelo R S 485."
+ },
+ {
+  "chave": "3d0e96e8",
+  "texto": "Chegou à tomada do produto 1: o produto liga e começa a consumir. Cada watt passa pelo medidor da posição dele."
+ },
+ {
+  "chave": "94e60e6d",
+  "texto": "F Q 2, Energiza os 10 produtos da prateleira 2. Alavanca em cima, contato fechado: a energia passa."
+ },
+ {
+  "chave": "bdfae098",
+  "texto": "D R P 2, interruptor diferencial. Ele compara a corrente que vai pela fase com a que volta pelo neutro; se faltarem 30 miliampères, alguém está levando choque, e ele desliga."
+ },
+ {
+  "chave": "6940c68f",
+  "texto": "F Q 3, Energiza os 10 produtos da prateleira 3. Alavanca em cima, contato fechado: a energia passa."
+ },
+ {
+  "chave": "a9cf0601",
+  "texto": "F Q 4, Energiza os 10 produtos da prateleira 4. Alavanca em cima, contato fechado: a energia passa."
+ },
+ {
+  "chave": "36e19927",
+  "texto": "F Q 5, Energiza os 10 produtos da prateleira 5. Alavanca em cima, contato fechado: a energia passa."
+ },
+ {
+  "chave": "e5a9dd57",
+  "texto": "Pelo pente de cada prateleira, a fase chega do mesmo jeito aos outros minidisjuntores e medidores: as 50 posições ficam energizadas, cada uma com o seu disjuntor e o seu medidor."
+ },
+ {
+  "chave": "11edd0f8",
+  "texto": "O neutro faz o caminho de volta pelos mesmos disjuntores de dois polos. Com fase e neutro chegando, os circuitos se fecham e a corrente pode circular."
+ },
+ {
+  "chave": "c26b09e4",
+  "texto": "Botão de emergência destravado: os dois contatos normalmente fechados deixam a energia passar."
+ },
+ {
+  "chave": "6045f6ed",
+  "texto": "Botão desliga, S 2: contato normalmente fechado, deixa passar."
+ },
+ {
+  "chave": "8a243638",
+  "texto": "Botão liga, S 1: contato normalmente aberto. A energia espera aqui até o operador apertar."
+ },
+ {
+  "chave": "52d30e88",
+  "texto": "Contato auxiliar do K M 0 aberto."
+ },
+ {
+  "chave": "575692b6",
+  "texto": "Entrada E 5 do Arduino: Emergência destravada (2º contato NF). O optoacoplador acende e o Arduino lê nível alto."
+ },
+ {
+  "chave": "0293860c",
+  "texto": "Relé de interface K 10, Ventilador do painel VF-1. O Arduino energizou a bobina dele: o contato fechou e a energia passa."
+ },
+ {
+  "chave": "4992264f",
+  "texto": "O ventilador do painel liga: tira o calor do relé de estado sólido e das fontes."
+ },
+ {
+  "chave": "2372cabf",
+  "texto": "Sinaleiro H 1, Painel energizado: acende."
+ },
+ {
+  "chave": "096dccbf",
+  "texto": "Pressostato de baixa fechado: pressão normal, o caminho continua."
+ },
+ {
+  "chave": "fe85a01c",
+  "texto": "Chave da porta da câmara: porta fechada, contato fechado."
+ },
+ {
+  "chave": "5bffcdd1",
+  "texto": "Botão S 3: contato aberto, esperando o operador."
+ },
+ {
+  "chave": "7c28056a",
+  "texto": "Contato auxiliar do K M 2 aberto."
+ },
+ {
+  "chave": "962f4794",
+  "texto": "Sensor TT-AR: o transmissor regula a corrente do laço entre 4 e 20 miliampères conforme a temperatura do ponto onde ele está."
+ },
+ {
+  "chave": "57ab41ab",
+  "texto": "Do mesmo jeito, os outros sensores de temperatura recebem 24 volts e fecham seus laços de 4 a 20 miliampères nos resistores do painel."
+ },
+ {
+  "chave": "32a0826f",
+  "texto": "O Arduino Mega recebe 5 volts e liga: começa a carregar o programa."
+ },
+ {
+  "chave": "ce33a6af",
+  "texto": "O E S P 32 recebe 5 volts e liga: começa a conectar no Wi-Fi."
+ },
+ {
+  "chave": "29d28e28",
+  "texto": "NL-01, Serial Arduino ↔ E S P 32, alimentado."
+ },
+ {
+  "chave": "f98d65ab",
+  "texto": "Módulo de entradas DI-1 alimentado."
+ },
+ {
+  "chave": "ca5d342e",
+  "texto": "Módulo de entradas DI-2 alimentado."
+ },
+ {
+  "chave": "4cbd2b7d",
+  "texto": "A I H M Nextion recebe 5 volts: a tela acende."
+ },
+ {
+  "chave": "5b44348b",
+  "texto": "A I H M acende e mostra a tela de partida, enquanto o Arduino carrega o programa."
+ },
+ {
+  "chave": "f6084676",
+  "texto": "O Arduino Mega terminou de carregar: lê todas as entradas, confere a emergência, a porta e o limitador, e manda para a I H M a tela principal."
+ },
+ {
+  "chave": "d9149f7e",
+  "texto": "O E S P 32 conectou no Wi-Fi, acertou o relógio pela rede, abriu o cartão de registro e começou a perguntar aos 50 medidores, pelo R S 485, quanto cada produto consome."
+ },
+ {
+  "chave": "fe69cdff",
+  "texto": "Painel pronto. As bobinas dos contatores ainda estão sem os 24 volts: para habilitar, o operador aperta LIGA."
+ },
+ {
+  "chave": "a73bd75a",
+  "texto": "O operador aperta o botão LIGA. O contato normalmente aberto de S 1 fecha enquanto o dedo estiver no botão."
+ },
+ {
+  "chave": "4a41f058",
+  "texto": "Botão liga apertado: o contato fechou e a energia passa para a bobina do K M 0."
+ },
+ {
+  "chave": "6e6f7706",
+  "texto": "Bobina do K M 0 recebe 24 volts: o eletroímã puxa a armadura e todos os contatos fecham juntos."
+ },
+ {
+  "chave": "0e3276ae",
+  "texto": "A bobina do K M 0 recebe 24 volts: o eletroímã puxa a armadura, os contatos fecham. O contato auxiliar 13-14 fecha em paralelo com o botão LIGA: esse é o selo."
+ },
+ {
+  "chave": "aaf6c7f8",
+  "texto": "O operador solta o botão. O contato do LIGA abre, mas a corrente agora passa pelo selo 13-14: o K M 0 continua ligado sozinho, até alguém apertar DESLIGA ou a emergência."
+ },
+ {
+  "chave": "0258dd49",
+  "texto": "Relé de interface K 1, Bobina do K M 1 — compressor. O contato está aberto: a energia espera aqui até o Arduino mandar ligar."
+ },
+ {
+  "chave": "314a0e9e",
+  "texto": "Relé do limitador fechado: temperatura normal, ele libera o caminho para a bobina do K M 2."
+ },
+ {
+  "chave": "a9e1003a",
+  "texto": "Relé de interface K 2, Bobina do K M 2 — liberação da resistência. O contato está aberto: a energia espera aqui até o Arduino mandar ligar."
+ },
+ {
+  "chave": "dd7472c8",
+  "texto": "Entrada E 9 do Arduino: Limitador N mil e quarenta normal (relé fechado). O optoacoplador acende e o Arduino lê nível alto."
+ },
+ {
+  "chave": "626a4868",
+  "texto": "Entrada E 6 do Arduino: Comando ligado (K M 0 selado). O optoacoplador acende e o Arduino lê nível alto."
+ },
+ {
+  "chave": "5a5ca8b1",
+  "texto": "Comando habilitado. Os 24 volts chegam até os relés K 1 e K 2 e ao limitador. Agora a I H M aceita iniciar o ciclo."
+ },
+ {
+  "chave": "f2580905",
+  "texto": "O operador escolheu a receita Ciclo frio-quente (menos 20 / +60 °C) e tocou INICIAR na I H M. A tela manda o comando pela serial até o Arduino."
+ },
+ {
+  "chave": "fee8450f",
+  "texto": "O Arduino confere os intertravamentos antes de ligar qualquer coisa: porta fechada nos dois canais, emergência destravada, comando ligado e limitador normal. Tudo certo: começa a primeira etapa, descida até menos 20 graus."
+ },
+ {
+  "chave": "db65ec6b",
+  "texto": "O Arduino avisa o E S P 32 pela serial. O E S P 32 abre um arquivo novo no cartão, com data e hora do relógio DS3231, e o dashboard passa a mostrar o ensaio ao vivo."
+ },
+ {
+  "chave": "a0fd59fe",
+  "texto": "Primeiro o ar precisa circular. O Arduino liga a saída D 25: o relé de interface K 4 energiza a bobina e o contato fecha."
+ },
+ {
+  "chave": "ad4bf4cf",
+  "texto": "Chegou ao ventilador do plenum: ele acelera e passa a circular o ar por todo o rack."
+ },
+ {
+  "chave": "1c96c978",
+  "texto": "Agora o Arduino liga K 3, que alimenta a solenoide de líquido."
+ },
+ {
+  "chave": "24afadf2",
+  "texto": "Chegou à bobina da solenoide de líquido: ela abre e deixa o refrigerante ir para o evaporador."
+ },
+ {
+  "chave": "9d67b171",
+  "texto": "O ar está a 25 graus e o alvo é menos 20: o controle pede frio. O Arduino liga K 1, que leva os 24 volts do K M 0 para a bobina do contator do compressor."
+ },
+ {
+  "chave": "7ce24e4e",
+  "texto": "Pressostato de alta fechado: pressão normal, o caminho continua."
+ },
+ {
+  "chave": "a4a6ba5d",
+  "texto": "Bobina do K M 1 recebe 24 volts: o eletroímã puxa a armadura e todos os contatos fecham juntos."
+ },
+ {
+  "chave": "130af664",
+  "texto": "Entrada E 1 do Arduino: Pressostato de alta fechado (lido depois do contato, na linha da bobina do K M 1). O optoacoplador acende e o Arduino lê nível alto."
+ },
+ {
+  "chave": "806b48bf",
+  "texto": "A bobina do K M 1 está energizada: a armadura desce, os contatos de força fecham, e o auxiliar 13-14 avisa o Arduino pela entrada E 10 que o contator realmente fechou."
+ },
+ {
+  "chave": "d79be8e0",
+  "texto": "Chegou ao compressor, na casa de máquinas: ele parte e começa a bombear o refrigerante. É o frio começando."
+ },
+ {
+  "chave": "5b138d70",
+  "texto": "O Arduino liga K 2. O caminho da bobina do K M 2 passa antes pelo relé do limitador: quem garante a segurança da resistência não é o Arduino."
+ },
+ {
+  "chave": "fb33bf2c",
+  "texto": "Bobina do K M 2 recebe 24 volts: o eletroímã puxa a armadura e todos os contatos fecham juntos."
+ },
+ {
+  "chave": "7874cf53",
+  "texto": "O K M 2 fecha: a resistência fica liberada. Mas quem decide se ela esquenta é o relé de estado sólido, comandado pelo controle do Arduino."
+ },
+ {
+  "chave": "f8fdf957",
+  "texto": "Na descida para menos 20, o controle deixa a resistência em zero: o SSR fica sem pulsos. Ela só vai trabalhar quando o ar chegar perto do alvo, corrigindo o excesso de frio com precisão."
+ },
+ {
+  "chave": "86155aec",
+  "texto": "Os 50 produtos já estão ligados pelos seus minidisjuntores. Para o produto 1, por exemplo, a fase sai do Q F 5, passa pelo D R dos produtos, pelo disjuntor da prateleira, pelo minidisjuntor D P 1, atravessa o medidor P 1 e chega à tomada dele, dentro da câmara."
+ },
+ {
+  "chave": "1add714e",
+  "texto": "A cada 2 segundos o E S P 32 pergunta ao medidor P 1, pelo R S 485, a tensão, a corrente e a potência do produto. Se a potência sair da faixa no frio ou no calor, o produto é reprovado e fica registrado."
+ },
+ {
+  "chave": "91632238",
+  "texto": "O sensor do ar insuflado manda a temperatura como uma corrente de 4 a 20 miliampères. O resistor de 250 ohms transforma em tensão, o Arduino lê na entrada A 0 a cada segundo e o controle corrige compressor e resistência."
+ },
+ {
+  "chave": "954e50a2",
+  "texto": "Por fim, o relé K 7 acende o sinaleiro verde: ensaio em andamento. A partir daqui, o ciclo continua em tempo real."
+ },
+ {
+  "chave": "c84d1a41",
+  "texto": "Vamos seguir a fase da entrada do painel até o produto 1, na prateleira 1. O caminho é o mesmo para qualquer uma das 50 posições; só mudam o minidisjuntor e o medidor."
+ },
+ {
+  "chave": "0b904fa3",
+  "texto": "Chave geral Q zero fechada: a fase e o neutro atravessam e seguem para o disjuntor geral."
+ },
+ {
+  "chave": "cb99c201",
+  "texto": "Q G, Disjuntor geral. Alavanca em cima, contato fechado: a energia passa."
+ },
+ {
+  "chave": "e1584ac3",
+  "texto": "Q F 5, Alimentação do quadro de medição (os 50 produtos, protegidos pelos D R P 1 e D R P 2). Alavanca em cima, contato fechado: a energia passa."
+ },
+ {
+  "chave": "3114ae6f",
+  "texto": "O medidor P 1 responde no endereço 1 do R S 485. O E S P 32 lê tensão, corrente, potência e energia, compara com a faixa do produto e grava."
+ },
+ {
+  "chave": "fe704423",
+  "texto": "Vamos seguir a fase da entrada do painel até o produto 27, na prateleira 3. O caminho é o mesmo para qualquer uma das 50 posições; só mudam o minidisjuntor e o medidor."
+ },
+ {
+  "chave": "fa7685a1",
+  "texto": "D P 27, Liga e protege produto 27. Alavanca em cima, contato fechado: a energia passa."
+ },
+ {
+  "chave": "a9365f0b",
+  "texto": "Medidor P 27. A fase do produto passa por dentro dele: ele mede tensão, corrente e potência, e responde ao E S P 32 pelo R S 485."
+ },
+ {
+  "chave": "e6989cb4",
+  "texto": "Chegou à tomada do produto 27: o produto liga e começa a consumir. Cada watt passa pelo medidor da posição dele."
+ },
+ {
+  "chave": "33dce29d",
+  "texto": "O medidor P 27 responde no endereço 27 do R S 485. O E S P 32 lê tensão, corrente, potência e energia, compara com a faixa do produto e grava."
+ },
+ {
+  "chave": "e22c88e7",
+  "texto": "Vamos seguir a fase da entrada do painel até o produto 50, na prateleira 5. O caminho é o mesmo para qualquer uma das 50 posições; só mudam o minidisjuntor e o medidor."
+ },
+ {
+  "chave": "c61fe53d",
+  "texto": "D P 50, Liga e protege produto 50. Alavanca em cima, contato fechado: a energia passa."
+ },
+ {
+  "chave": "23f80989",
+  "texto": "Medidor P 50. A fase do produto passa por dentro dele: ele mede tensão, corrente e potência, e responde ao E S P 32 pelo R S 485."
+ },
+ {
+  "chave": "b4bff14a",
+  "texto": "Chegou à tomada do produto 50: o produto liga e começa a consumir. Cada watt passa pelo medidor da posição dele."
+ },
+ {
+  "chave": "ba300a89",
+  "texto": "O medidor P 50 responde no endereço 50 do R S 485. O E S P 32 lê tensão, corrente, potência e energia, compara com a faixa do produto e grava."
+ },
+ {
+  "chave": "6a70a2cf",
+  "texto": "O operador soca o botão de emergência. O cogumelo trava apertado e os dois contatos normalmente fechados abrem, com ação positiva: mesmo com um contato colado, a mola força a abertura."
+ },
+ {
+  "chave": "9cd75b4b",
+  "texto": "O primeiro contato da emergência está em série com a bobina do K M 0. Sem os 24 volts, a mola empurra a armadura de volta: o K M 0 abre e o selo se desfaz."
+ },
+ {
+  "chave": "b5774219",
+  "texto": "O K M 0 alimentava as bobinas do K M 1 e do K M 2. Elas perdem a tensão no mesmo instante: o K M 1 abre e o compressor para, sem depender do Arduino."
+ },
+ {
+  "chave": "7f5a497f",
+  "texto": "O K M 2 também abre: a resistência fica desligada mesmo se o relé de estado sólido estiver em curto."
+ },
+ {
+  "chave": "7777caf7",
+  "texto": "O segundo contato da emergência avisa o Arduino pela entrada E 5. Ele não precisa desligar nada, isso já aconteceu pelos fios. Ele registra o motivo e para o ciclo."
+ },
+ {
+  "chave": "1d971202",
+  "texto": "O sinaleiro vermelho acende, a I H M mostra o alarme e o E S P 32 grava o evento no registro com data e hora."
+ },
+ {
+  "chave": "0ff4b95c",
+  "texto": "Para voltar: resolver o problema, girar o cogumelo para destravar e apertar LIGA de novo. O ciclo não volta sozinho."
+ }
+]

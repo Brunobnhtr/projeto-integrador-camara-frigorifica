@@ -1,96 +1,154 @@
 # -*- coding: utf-8 -*-
 """Gera o Resumo Expandido em .docx A PARTIR DO MODELO OFICIAL do SENAI.
 
-Por que assim, e não gerando um .docx do zero: o modelo já carrega a
-formatação que o edital exige (Times New Roman 12, justificado, espaçamento
-1,5, a nota de rodapé dos autores e as páginas de anexo). Reescrever isso à
-mão seria refazer — e errar — o que já está certo. Aqui só o TEXTO de cada
-parágrafo é trocado; estilo, seções e notas ficam intactos.
+O modelo já carrega a formatação que o edital exige (Times New Roman 12,
+justificado, espaçamento 1,5, notas de rodapé dos autores, páginas de anexo).
+Aqui só o TEXTO de cada parágrafo é trocado; estilo, seções e notas ficam.
 
+O que muda em relação ao modelo:
+  - 5 alunos (o modelo tem 4): o 5º é uma cópia do 4º, com nota de rodapé própria;
+  - referências: um parágrafo por obra, alinhado à esquerda, com o destaque
+    em negrito (NBR 6023; o negrito é proibido só no corpo do texto);
+  - anexos: as imagens do Project Canvas e do banner, quando já existem.
+
+Fonte do texto: RESUMO_EXPANDIDO.md (mesma pasta).
 Uso:  python gera_resumo_docx.py
 """
-import io, re, shutil, zipfile, os
+import io, re, os, zipfile
 
 BASE = r"c:\Users\Bruno\Documents\Estudos Programação\tecnico em eletrotecnica\projeto integrador"
-MODELO = os.path.join(BASE, "2026 - KIT PROJETO INTEGRADOR - ALUNO-20260821T192157Z-1-001",
-                      "2026 - KIT PROJETO INTEGRADOR - ALUNO", "Resumo Expandido_modelo.docx")
-FONTE = os.path.join(BASE, "entrega_senai", "02_resumo_expandido", "RESUMO_EXPANDIDO.md")
-SAIDA = os.path.join(BASE, "entrega_senai", "02_resumo_expandido",
-                     "RESUMO_EXPANDIDO_Camara_Climatizada.docx")
+KIT = os.path.join(BASE, "2026 - KIT PROJETO INTEGRADOR - ALUNO-20260821T192157Z-1-001",
+                   "2026 - KIT PROJETO INTEGRADOR - ALUNO")
+MODELO = os.path.join(KIT, "Resumo Expandido_modelo.docx")
+PASTA = os.path.join(BASE, "entrega_senai", "02_resumo_expandido")
+FONTE = os.path.join(PASTA, "RESUMO_EXPANDIDO.md")
+SAIDA = os.path.join(PASTA, "RESUMO_EXPANDIDO_Gemeo_Digital_Cabine.docx")
+IMG_CANVAS = os.path.join(BASE, "entrega_senai", "03_canvas", "PROJECT_CANVAS.png")
+IMG_BANNER = os.path.join(BASE, "entrega_senai", "05_banner", "BANNER.png")
+
+# ── equipe ────────────────────────────────────────────────────────────
+ALUNOS = [
+    "Bruno Garro Alves",
+    "Gilberson do Valle",
+    "Leonardo Efísio da Silva",
+    "Pedro Henrique Barbosa Inacio da Silva",
+    "Tauan Canuto Ribeiro",
+]
+ORIENTADOR = "Edgar Ferreira Barbosa"
+CURSO = "Curso Técnico em Eletrotécnica"
+UNIDADE = "Firjan SENAI Três Rios - RJ"
+NOTA_ALUNO = f" Formando do {CURSO} da {UNIDADE};"
+NOTA_ORIENTADOR = f" Instrutor orientador do {CURSO} da {UNIDADE}."
+
+LINKS = [
+    "Vídeo pitch (2 a 3 min): [link do YouTube, não listado]",
+    "Vídeo do protótipo (até 1 min 30 s): [link do YouTube, não listado]",
+]
+
+AGRADECIMENTOS = (
+    f"Agradecemos ao instrutor {ORIENTADOR} pela orientação, à Firjan SENAI pela estrutura e pelo "
+    "apoio técnico e à empresa Ensaios & Controle Tech pela demanda que originou este trabalho."
+)
+
+# (antes do destaque, destaque em negrito, depois) — NBR 6023, ordem alfabética
+REFERENCIAS = [
+    ("ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. ", "NBR 5410",
+     ": instalações elétricas de baixa tensão. Rio de Janeiro: ABNT, 2004."),
+    ("BRASIL. Ministério do Trabalho e Emprego. ", "NR-10",
+     ": segurança em instalações e serviços em eletricidade. Brasília, DF, 2004."),
+    ("ESPRESSIF SYSTEMS. ", "ESP32-WROOM-32",
+     ": datasheet. Xangai: Espressif Systems, 2023."),
+    ("GRIEVES, Michael; VICKERS, John. Digital twin: mitigating unpredictable, undesirable emergent "
+     "behavior in complex systems. In: KAHLEN, Franz-Josef; FLUMERFELT, Shannon; ALVES, Anabela (ed.). ",
+     "Transdisciplinary perspectives on complex systems", ". Cham: Springer, 2017. p. 85-113."),
+    ("INTERNATIONAL ELECTROTECHNICAL COMMISSION. ", "IEC 60068-2",
+     ": environmental testing — part 2: tests. Genebra: IEC."),
+    ("MICROCHIP TECHNOLOGY. ", "ATmega2560",
+     ": 8-bit AVR microcontroller — datasheet. Chandler: Microchip Technology."),
+    ("MODBUS ORGANIZATION. ", "Modbus application protocol specification",
+     ": V1.1b3. Hopkinton: Modbus Organization, 2012."),
+    ("PEACEFAIR. ", "PZEM-016",
+     ": AC communication module — user manual. Ningbo: Peacefair, [s.d.]."),
+]
 
 
 def paragrafos_do_md():
-    """Tira do markdown os parágrafos de cada seção, na ordem do modelo."""
     s = io.open(FONTE, encoding="utf-8").read()
+    titulo = s.split("\n", 1)[0].lstrip("# ").strip()
 
     def secao(nome):
         i = s.index("## " + nome)
         j = s.find("\n## ", i + 3)
-        corpo = s[i:j if j > 0 else len(s)]
-        corpo = corpo.split("\n", 1)[1]
+        corpo = s[i:j if j > 0 else len(s)].split("\n", 1)[1]
         corpo = re.sub(r"[*_`]", "", corpo)
         return [" ".join(p.split()) for p in corpo.split("\n\n") if p.strip()]
 
-    intro = secao("INTRODUÇÃO")
-    metodo = secao("METODOLOGIA")
-    result = secao("RESULTADOS")
-    concl = [p for p in secao("CONCLUSÃO") if not p.startswith("Palavras-chave")]
-    chave = next(p for p in secao("CONCLUSÃO") if p.startswith("Palavras-chave"))
-    return intro, metodo, result, concl, chave
+    concl_todo = secao("CONCLUSÃO")
+    concl = [p for p in concl_todo if not p.startswith("Palavras-chave")]
+    chave = next(p for p in concl_todo if p.startswith("Palavras-chave"))
+    return titulo, secao("INTRODUÇÃO"), secao("METODOLOGIA"), secao("RESULTADOS"), concl, chave
+
+
+def esc(t):
+    return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def troca_texto(par_xml, novo):
-    """Substitui o texto de um <w:p>, preservando o 1º run e a formatação."""
-    runs = list(re.finditer(r"<w:r\b.*?</w:r>", par_xml, re.S))
-    if not runs:
+    """Substitui o texto do 1º <w:t> de um parágrafo e apaga os demais <w:t>
+    (mantém os runs: a referência de nota de rodapé continua no lugar)."""
+    ts = list(re.finditer(r"(<w:t[^>]*>)(.*?)(</w:t>)", par_xml, re.S))
+    if not ts:
         return par_xml
-    primeiro = runs[0].group(0)
-    # o texto novo entra no 1º run; os demais somem
-    novo_esc = (novo.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
-    if re.search(r"<w:t[^>]*>.*?</w:t>", primeiro, re.S):
-        primeiro_novo = re.sub(r"(<w:t[^>]*>).*?(</w:t>)",
-                               lambda m: m.group(1) + novo_esc + m.group(2),
-                               primeiro, count=1, flags=re.S)
-        primeiro_novo = re.sub(r'<w:t(?![^>]*xml:space)', '<w:t xml:space="preserve"',
-                               primeiro_novo, count=1)
-    else:
-        return par_xml
-    ini, fim = runs[0].start(), runs[-1].end()
-    return par_xml[:ini] + primeiro_novo + par_xml[fim:]
+    saida, pos = [], 0
+    for k, m in enumerate(ts):
+        saida.append(par_xml[pos:m.start()])
+        abre = m.group(1) if "xml:space" in m.group(1) else '<w:t xml:space="preserve">'
+        saida.append(abre + (esc(novo) if k == 0 else "") + m.group(3))
+        pos = m.end()
+    saida.append(par_xml[pos:])
+    return "".join(saida)
+
+
+def paragrafo_referencia(modelo_xml, antes, destaque, depois):
+    """Um parágrafo de referência: 3 runs (normal, negrito, normal), à esquerda."""
+    run = re.search(r"<w:r\b.*?</w:r>", modelo_xml, re.S).group(0)
+
+    def r(texto, negrito):
+        x = re.sub(r"(<w:t[^>]*>).*?(</w:t>)", lambda m: m.group(1) + esc(texto) + m.group(2), run, flags=re.S)
+        if negrito:
+            x = x.replace("<w:rPr>", '<w:rPr><w:b w:val="1"/><w:bCs w:val="1"/>', 1)
+        return x
+
+    ini = modelo_xml.index(run)
+    corpo = modelo_xml[:ini] + r(antes, False) + r(destaque, True) + r(depois, False) + modelo_xml[ini + len(run):]
+    corpo = corpo.replace('<w:jc w:val="both"/>', '<w:jc w:val="left"/>')
+    # ABNT: referências em espaço simples, separadas por uma linha em branco
+    return corpo.replace("<w:pPr>", '<w:pPr><w:spacing w:after="240" w:line="240" w:lineRule="auto"/>', 1)
 
 
 def main():
-    intro, metodo, result, concl, chave = paragrafos_do_md()
+    titulo, intro, metodo, result, concl, chave = paragrafos_do_md()
+    assert len(intro) == 2 and len(metodo) == 2 and len(result) == 2 and len(concl) == 1, \
+        (len(intro), len(metodo), len(result), len(concl))
 
-    # índice do parágrafo no modelo -> texto novo
     MAPA = {
-        0:  "IMPLEMENTAÇÃO DE SISTEMA DE CONTROLE INTELIGENTE COM ESP32 PARA "
-            "CABINE CLIMATIZADA DE ENSAIOS TÉRMICOS",
-        2:  "Bruno Garro Alves",
-        3:  "[nome do 2º integrante]",
-        4:  "[nome do 3º integrante]",
-        5:  "[nome do 4º integrante]",
-        6:  "[nome do instrutor orientador]",
-        10: intro[0],
-        12: intro[1],
-        16: metodo[0],
-        17: "",                      # marcador "(Objetivos)" do modelo
-        19: metodo[1],
-        20: "",                      # marcador "(Desenvolvimento)"
-        24: result[0],
-        26: result[1],
-        30: concl[0],
-        31: "",                      # marcador "(Resultados e conclusões)"
+        0: titulo.upper(),
+        2: ALUNOS[0], 3: ALUNOS[1], 4: ALUNOS[2], 5: ALUNOS[3],
+        6: ORIENTADOR,
+        10: intro[0], 12: intro[1],
+        16: metodo[0], 17: "",       # marcador "(Objetivos)" do modelo
+        19: metodo[1], 20: "",       # marcador "(Desenvolvimento)"
+        24: result[0], 26: result[1],
+        30: concl[0], 31: "",        # marcador "(Resultados e conclusões)"
         33: chave,
-        36: "Agradecemos aos instrutores da Firjan SENAI pela orientação técnica, à equipe da "
-            "Biblioteca pelo apoio na pesquisa e à empresa parceira pela disponibilidade em "
-            "detalhar a demanda que originou este trabalho.",
-        39: "[cole aqui as referências efetivamente citadas — ver "
-            "entrega_senai/01_pesquisa/03_referencias_abnt.md]",
+        36: AGRADECIMENTOS,
+        41: "",                      # instrução do modelo ("Observação: acrescentar…")
+        43: "",                      # instrução do modelo ("(Resumo Expandido de 600 a 700 palavras)")
     }
 
     zin = zipfile.ZipFile(MODELO)
     doc = zin.read("word/document.xml").decode("utf-8")
+    notas = zin.read("word/footnotes.xml").decode("utf-8")
 
     partes, pos = [], 0
     for i, m in enumerate(re.finditer(r"<w:p\b.*?</w:p>", doc, re.S)):
@@ -98,32 +156,83 @@ def main():
         par = m.group(0)
         if i in MAPA:
             par = troca_texto(par, MAPA[i])
+        if i == 5:
+            # 5º aluno: cópia do 4º, com a nota de rodapé nova (id 5)
+            quinto = troca_texto(m.group(0), ALUNOS[4])
+            quinto = re.sub(r'(<w:footnoteReference[^>]*w:id=")\d+(")', r"\g<1>5\2", quinto)
+            par = par + quinto
+        if i == 39:
+            par = "".join(paragrafo_referencia(m.group(0), *ref) for ref in REFERENCIAS)
         partes.append(par)
         pos = m.end()
     partes.append(doc[pos:])
     novo_doc = "".join(partes)
 
-    shutil.copyfile(MODELO, SAIDA)
-    # regrava o zip inteiro trocando só o document.xml
-    zin2 = zipfile.ZipFile(MODELO)
+    # notas de rodapé: textos novos + a nota 5 (cópia da 3)
+    def nota(fid):
+        return re.search(rf'<w:footnote w:id="{fid}">.*?</w:footnote>', notas, re.S).group(0)
+
+    def com_texto(xml, texto):
+        # 1º <w:t> recebe o texto; os outros (resto do texto do modelo) ficam vazios
+        k = iter(range(10 ** 6))
+        return re.sub(r"(<w:t[^>]*>)[^<]*(</w:t>)",
+                      lambda m: m.group(1) + (esc(texto) if next(k) == 0 else "") + m.group(2), xml)
+
+    novas = notas
+    for fid in range(4):
+        novas = novas.replace(nota(fid), com_texto(nota(fid), NOTA_ALUNO))
+    novas = novas.replace(nota(4), com_texto(nota(4), NOTA_ORIENTADOR))
+    n5 = com_texto(nota(3), NOTA_ALUNO).replace('w:id="3"', 'w:id="5"', 1)
+    novas = novas.replace("</w:footnotes>", n5 + "</w:footnotes>")
+
     with zipfile.ZipFile(SAIDA, "w", zipfile.ZIP_DEFLATED) as zout:
-        for item in zin2.infolist():
-            dados = zin2.read(item.filename)
+        for item in zin.infolist():
+            dados = zin.read(item.filename)
             if item.filename == "word/document.xml":
                 dados = novo_doc.encode("utf-8")
+            elif item.filename == "word/footnotes.xml":
+                dados = novas.encode("utf-8")
             zout.writestr(item, dados)
 
-    # confere
+    anexar_imagens()
+    conferir()
+
+
+def anexar_imagens():
+    """Põe as imagens do canvas e do banner nos anexos (python-docx)."""
+    from docx import Document
+    from docx.shared import Cm
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    d = Document(SAIDA)
+    alvo = {"ANEXO 2": (IMG_CANVAS, 16.5), "ANEXO 3": (IMG_BANNER, 13.0)}
+    from docx.shared import Pt
+    ps = d.paragraphs
+    for k, p in enumerate(ps):
+        if p.text.strip().startswith("ANEXO 1"):
+            for j, linha in enumerate(LINKS, start=1):
+                r = ps[k + j].add_run(linha)
+                r.font.name, r.font.size = "Times New Roman", Pt(12)
+        for chave, (img, largura) in alvo.items():
+            if p.text.strip().startswith(chave) and os.path.exists(img):
+                destino = ps[k + 1]
+                destino.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                destino.add_run().add_picture(img, width=Cm(largura))
+                print("  anexo:", chave, "←", os.path.basename(img))
+    d.save(SAIDA)
+
+
+def conferir():
     z = zipfile.ZipFile(SAIDA)
     x = z.read("word/document.xml").decode("utf-8")
-    txt = re.sub(r"<[^>]+>", " ", re.sub(r"</w:p>", "\n", x))
-    linhas = [" ".join(l.split()) for l in txt.split("\n") if l.strip()]
+    pars = ["".join(re.findall(r"<w:t[^>]*>(.*?)</w:t>", p, re.S)) for p in re.findall(r"<w:p\b.*?</w:p>", x, re.S)]
     print("gerado:", os.path.basename(SAIDA))
-    print("parágrafos com texto:", len(linhas))
-    for l in linhas[:8]:
-        print("  ·", l[:90])
-    palavras = sum(len(l.split()) for l in linhas[4:20])
-    print("… corpo aproximado:", palavras, "palavras")
+    for l in pars[:8]:
+        print("  ·", l[:100])
+    ini = next(i for i, t in enumerate(pars) if t.strip() == "INTRODUÇÃO")
+    fim = next(i for i, t in enumerate(pars) if t.startswith("Palavras-chave"))
+    corpo = [t for t in pars[ini:fim] if t.strip() not in ("INTRODUÇÃO", "METODOLOGIA", "RESULTADOS", "CONCLUSÃO")]
+    n = sum(len(t.split()) for t in corpo)
+    print(f"corpo (introdução → conclusão): {n} palavras", "✔" if 600 <= n <= 700 else "✖ FORA DE 600–700")
 
 
 main()

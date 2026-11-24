@@ -1,0 +1,145 @@
+/* Catálogo — circuito frigorífico da câmara 
+
+   Esquema de uma peça:
+     id, builder (construtor 3D procedural), nome, fabricante, codigo,
+     conferir (true = código de catálogo ainda não confirmado no portal),
+     categoria, montagem, dims [L, A, P] mm, specs, certificacoes,
+     preco { valor, moeda, fonte, data, estimativa },
+     modelo { glb (id do GLB, quando existir), params (do construtor) },
+     terminais [{ id, papel, tipo, p:[x,y,z] mm no referencial da peça }],
+     descricao. */
+
+const DATA = '2026-11-10';
+const est = (valor, fonte = 'est-mercado-br-2026-11') =>
+  ({ valor, moeda: 'BRL', fonte, data: DATA, estimativa: true });
+
+export const PECAS_FRIO = [
+  {
+    id: 'emb-uc-075', builder: 'unidadeCondensadora',
+    nome: 'Unidade condensadora hermética ¾ HP',
+    fabricante: 'Embraco (Nidec)', codigo: 'UNEK2168GK (referência de preço)', conferir: true,
+    categoria: 'frio', montagem: 'casa_maquinas',
+    dims: [600, 380, 400],
+    specs: {
+      Potência: '¾ HP', Alimentação: '220 Vca 60 Hz monofásico',
+      Refrigerante: 'R290 (confirmar variante no catálogo Embraco 2024)',
+      'Faixa de evaporação': '−35 a −5 °C',
+      'Capacidade estimada': '≈ 1,1 kW a −10 °C de evaporação',
+      Composição: 'compressor hermético + condensador aletado + ventilador do condensador',
+    },
+    certificacoes: ['INMETRO (compressor)', 'IEC 60335-2-34'],
+    preco: { valor: 1934, moeda: 'BRL', fonte: 'anuncio-magalu-embraco-unek', data: DATA, estimativa: true },
+    modelo: { glb: null, params: {} },
+    terminais: [
+      { id: 'L', papel: 'ALIM_L', tipo: 'parafuso', p: [-170, 250, 120] },
+      { id: 'N', papel: 'ALIM_N', tipo: 'parafuso', p: [-150, 250, 120] },
+      { id: 'PE', papel: 'PE', tipo: 'parafuso', p: [-130, 250, 120] },
+    ],
+    descricao: 'O coração do frio. É a mesma tecnologia de geladeira comercial: barata, robusta e com '
+      + 'peça de reposição em qualquer refrigerista.',
+  },
+  {
+    id: 'evap-1k5', builder: 'evaporador',
+    nome: 'Evaporador aletado cobre-alumínio ≈ 1,5 kW',
+    fabricante: 'Fabricação nacional (tipo Mipal / Elgin)', codigo: 'sob especificação', conferir: true,
+    categoria: 'frio', montagem: 'camara',
+    dims: [800, 300, 100],
+    specs: { Tubo: 'cobre 3/8"', Aletas: 'alumínio, passo 4,2 mm', Capacidade: '≈ 1,5 kW (ΔT 8 K)',
+      Degelo: 'por parada + resistência' },
+    certificacoes: [],
+    preco: est(900),
+    modelo: { glb: null, params: { tubos: 6, aletas: 120 } },
+    terminais: [],
+    descricao: 'Fica no plenum traseiro, atrás do defletor. O ventilador puxa o ar da câmara através '
+      + 'das aletas, e é aqui que o calor dos 50 produtos sai.',
+  },
+  {
+    id: 'dan-t2', builder: 'valvulaExpansao',
+    nome: 'Válvula de expansão termostática',
+    fabricante: 'Danfoss', codigo: 'linha T2 / TE2 — versão para o refrigerante adotado', conferir: true,
+    categoria: 'frio', montagem: 'camara',
+    dims: [60, 80, 50],
+    specs: { Tipo: 'termostática com equalização externa', Orifício: 'conforme capacidade (≈ 1,5 kW)' },
+    certificacoes: ['CE'],
+    preco: est(650),
+    modelo: { glb: null, params: {} },
+    terminais: [],
+    descricao: 'Dosa o refrigerante que entra no evaporador conforme o superaquecimento lido pelo bulbo.',
+  },
+  {
+    id: 'dan-dml032', builder: 'filtroSecador',
+    nome: 'Filtro secador de linha de líquido',
+    fabricante: 'Danfoss', codigo: 'DML 032', conferir: false,
+    categoria: 'frio', montagem: 'casa_maquinas',
+    dims: [55, 150, 55],
+    specs: { Conexão: '1/4" flange', Núcleo: 'peneira molecular 100 %' },
+    certificacoes: ['CE'],
+    preco: est(90),
+    modelo: { glb: null, params: {} },
+    terminais: [],
+    descricao: 'Retém umidade e partículas antes da válvula de expansão.',
+  },
+  {
+    id: 'dan-sgn', builder: 'visorLiquido',
+    nome: 'Visor de líquido com indicador de umidade',
+    fabricante: 'Danfoss', codigo: 'SGN 6s', conferir: true,
+    categoria: 'frio', montagem: 'casa_maquinas',
+    dims: [40, 55, 70],
+    specs: { Conexão: '1/4" solda', Indicador: 'verde = seco · amarelo = úmido' },
+    certificacoes: ['CE'],
+    preco: est(180),
+    modelo: { glb: null, params: {} },
+    terminais: [],
+    descricao: 'Mostra se a linha está cheia de líquido e se o sistema está seco.',
+  },
+  {
+    id: 'dan-kp5', builder: 'pressostato',
+    nome: 'Pressostato de alta (AP), rearme manual',
+    fabricante: 'Danfoss', codigo: 'KP 5', conferir: false,
+    categoria: 'frio', montagem: 'casa_maquinas',
+    dims: [69, 120, 70],
+    specs: { Faixa: '8 a 32 bar', Contato: 'SPDT', Rearme: 'manual' },
+    certificacoes: ['CE', 'UL', 'EN 12263'],
+    preco: est(420),
+    modelo: { glb: null, params: { cor: '#2d5aa0', rotulo: 'KP 5' } },
+    terminais: [
+      { id: '1', papel: 'NF_A', tipo: 'parafuso', p: [-12, 40, 36] },
+      { id: '2', papel: 'NF_B', tipo: 'parafuso', p: [12, 40, 36] },
+    ],
+    descricao: 'Desliga o compressor se a pressão de descarga subir demais (condensador sujo, '
+      + 'ventilador do condensador parado). Rearme manual: alguém precisa olhar antes de religar.',
+  },
+  {
+    id: 'dan-kp1', builder: 'pressostato',
+    nome: 'Pressostato de baixa (BP), rearme automático',
+    fabricante: 'Danfoss', codigo: 'KP 1', conferir: false,
+    categoria: 'frio', montagem: 'casa_maquinas',
+    dims: [69, 120, 70],
+    specs: { Faixa: '−0,2 a 7,5 bar', Contato: 'SPDT', Rearme: 'automático' },
+    certificacoes: ['CE', 'UL', 'EN 12263'],
+    preco: est(380),
+    modelo: { glb: null, params: { cor: '#2d5aa0', rotulo: 'KP 1' } },
+    terminais: [
+      { id: '1', papel: 'NF_A', tipo: 'parafuso', p: [-12, 40, 36] },
+      { id: '2', papel: 'NF_B', tipo: 'parafuso', p: [12, 40, 36] },
+    ],
+    descricao: 'Protege contra falta de refrigerante e contra o evaporador congelado (ventilador parado).',
+  },
+  {
+    id: 'dan-evr3', builder: 'solenoide',
+    nome: 'Válvula solenoide de linha de líquido',
+    fabricante: 'Danfoss', codigo: 'EVR 3 + bobina 230 Vca', conferir: false,
+    categoria: 'frio', montagem: 'casa_maquinas',
+    dims: [50, 95, 80],
+    specs: { Tipo: 'NF (normalmente fechada)', Bobina: '230 Vca, 10 W', Conexão: '1/4" solda' },
+    certificacoes: ['CE', 'UL'],
+    preco: est(520),
+    modelo: { glb: null, params: {} },
+    terminais: [
+      { id: 'L', papel: 'BOB_L', tipo: 'conector', p: [0, 80, 0] },
+      { id: 'N', papel: 'BOB_N', tipo: 'conector', p: [10, 80, 0] },
+    ],
+    descricao: 'Fecha a linha de líquido quando o compressor para, para o refrigerante não migrar '
+      + 'para o evaporador.',
+  },
+];

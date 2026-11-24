@@ -38,3 +38,8 @@ painel_interativo/tmp_edit/
 
 # Backups do documento do Firestore (gerados pelo atualizar_firebase.py)
 output/backups_firebase/
+
+# ─── Locais e gerados ───
+.netlify/
+painel_interativo/*.zip
+~$*

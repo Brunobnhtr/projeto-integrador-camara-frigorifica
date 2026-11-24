@@ -1,0 +1,170 @@
+{
+ "metodo": "texto",
+ "arquivos": [
+  "narracao_elevenlabs/ElevenLabs_2026-11-12T19_02_38_Lendário - Cheerful, Vibrant and Fun_pvc_s50_sim75_v4.mp3"
+ ],
+ "cenas": [
+  {
+   "cena": "desafio_01",
+   "inicio": 0,
+   "fim": 12.398,
+   "duracao": 12.398
+  },
+  {
+   "cena": "desafio_02",
+   "inicio": 12.913,
+   "fim": 20.227,
+   "duracao": 7.314
+  },
+  {
+   "cena": "desafio_03",
+   "inicio": 20.919,
+   "fim": 28.473,
+   "duracao": 7.554
+  },
+  {
+   "cena": "base_01",
+   "inicio": 29.088,
+   "fim": 38.213,
+   "duracao": 9.125
+  },
+  {
+   "cena": "base_02",
+   "inicio": 38.586,
+   "fim": 48.434,
+   "duracao": 9.848
+  },
+  {
+   "cena": "base_03",
+   "inicio": 48.824,
+   "fim": 57.608,
+   "duracao": 8.784
+  },
+  {
+   "cena": "base_04",
+   "inicio": 57.965,
+   "fim": 63.668,
+   "duracao": 5.703
+  },
+  {
+   "cena": "esp_01",
+   "inicio": 63.958,
+   "fim": 70.802,
+   "duracao": 6.845
+  },
+  {
+   "cena": "esp_02",
+   "inicio": 71.292,
+   "fim": 81.365,
+   "duracao": 10.073
+  },
+  {
+   "cena": "esp_03",
+   "inicio": 81.837,
+   "fim": 93.297,
+   "duracao": 11.459
+  },
+  {
+   "cena": "esp_04",
+   "inicio": 93.635,
+   "fim": 104.684,
+   "duracao": 11.05
+  },
+  {
+   "cena": "esp_05",
+   "inicio": 105.069,
+   "fim": 116.863,
+   "duracao": 11.795
+  },
+  {
+   "cena": "medicao_01",
+   "inicio": 117.158,
+   "fim": 126.53,
+   "duracao": 9.372
+  },
+  {
+   "cena": "medicao_02",
+   "inicio": 126.855,
+   "fim": 136.473,
+   "duracao": 9.618
+  },
+  {
+   "cena": "medicao_03",
+   "inicio": 136.749,
+   "fim": 143.01,
+   "duracao": 6.262
+  },
+  {
+   "cena": "medicao_04",
+   "inicio": 143.252,
+   "fim": 152.16,
+   "duracao": 8.908
+  },
+  {
+   "cena": "medicao_05",
+   "inicio": 152.465,
+   "fim": 162.598,
+   "duracao": 10.132
+  },
+  {
+   "cena": "medicao_06",
+   "inicio": 162.682,
+   "fim": 170,
+   "duracao": 7.318
+  },
+  {
+   "cena": "medicao_07",
+   "inicio": 170.025,
+   "fim": 176.098,
+   "duracao": 6.074
+  },
+  {
+   "cena": "seguranca_01",
+   "inicio": 176.11,
+   "fim": 188.99,
+   "duracao": 12.88
+  },
+  {
+   "cena": "seguranca_02",
+   "inicio": 188.995,
+   "fim": 198.663,
+   "duracao": 9.668
+  },
+  {
+   "cena": "seguranca_03",
+   "inicio": 198.663,
+   "fim": 206.897,
+   "duracao": 8.234
+  },
+  {
+   "cena": "seguranca_04",
+   "inicio": 206.9,
+   "fim": 218.053,
+   "duracao": 11.152
+  },
+  {
+   "cena": "futuro_01",
+   "inicio": 218.053,
+   "fim": 226.11,
+   "duracao": 8.057
+  },
+  {
+   "cena": "futuro_02",
+   "inicio": 226.12,
+   "fim": 233.23,
+   "duracao": 7.11
+  },
+  {
+   "cena": "futuro_03",
+   "inicio": 233.242,
+   "fim": 242.278,
+   "duracao": 9.036
+  },
+  {
+   "cena": "futuro_04",
+   "inicio": 242.278,
+   "fim": 251.56,
+   "duracao": 9.282
+  }
+ ]
+}

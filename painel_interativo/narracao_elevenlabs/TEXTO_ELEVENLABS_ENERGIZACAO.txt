@@ -1,0 +1,55 @@
+Esta é a nossa cabine de ensaios térmicos... e, por enquanto, ela está completamente desligada. Tudo o que aparece em cinza está sem energia. E toda a energia que vai acordar a cabine chega por um único cabo, de duzentos e vinte volts.
+<break time="1.5s" />
+Na primeira partida, todos os disjuntores começam desligados. Assim, a energia entra aos poucos, uma etapa de cada vez... e, se alguma coisa estiver errada, a gente descobre exatamente onde.
+<break time="1.5s" />
+Este é o disjuntor geral. Ele protege o cabo de entrada: se passar corrente demais, ele desarma antes que o cabo esquente. Como a chave geral ainda está aberta, posso ligá-lo com segurança... ainda não existe tensão aqui dentro.
+<break time="1.5s" />
+Porta fechada. Agora sim, giramos a chave geral. A energia passa pelo disjuntor geral e se divide em dois caminhos: um vai para o quadro de medição, e o outro passa pelo DR... o dispositivo que desliga tudo se perceber uma fuga de corrente, como a de alguém tomando choque. O brilho amarelo mostra onde a energia chegou e parou.
+<break time="1.5s" />
+Agora ligamos os cinco disjuntores dos circuitos, todos juntos. Cada um cuida de uma parte da cabine: o compressor, a resistência, o ventilador, as fontes do comando... e o quadro de medição. Se um deles tiver problema, só aquela parte desliga.
+<break time="1.5s" />
+Repare que nada começou a funcionar. A energia chegou até os contatores, essas chaves grandes que fecham quando a bobina delas é energizada... e parou ali. O compressor e a resistência só ligam quando o contator fechar.
+<break time="1.5s" />
+As fontes acendem na hora. Uma transforma os duzentos e vinte volts em vinte e quatro, para o comando e os sensores. A outra, em cinco volts, para a eletrônica. Na porta, a luz branca avisa: painel energizado... e o limitador de temperatura já começa a vigiar a resistência, por conta própria.
+<break time="1.5s" />
+Com os cinco volts, acorda o cérebro da cabine: o Arduino. É ele quem controla o ensaio, lendo os sensores e ligando cada carga na hora certa. A tela de toque acende junto, mostra que está carregando... e, em poucos segundos, aparece a tela principal.
+<break time="1.5s" />
+Ao lado do Arduino, acorda o ESP32. Ele cuida da medição e do registro: conecta no Wi-Fi, acerta o relógio pela internet e prepara o cartão de memória onde o ensaio vai ser gravado. Nesta janela, você acompanha tudo o que ele está fazendo... é o monitor serial dele.
+<break time="1.5s" />
+Agora o quadro de medição, onde ficam os cinquenta produtos. Ele tem dois DRs próprios, um para as prateleiras de baixo e outro para as de cima. Ligamos tudo de uma vez: os disjuntores das cinco prateleiras... e os cinquenta disjuntores individuais, um para cada produto.
+<break time="1.5s" />
+Cada produto tem o seu próprio disjuntor e o seu próprio medidor. Assim, se um produto der curto, só ele desliga... e o ensaio dos outros continua. E veja os pacotes correndo pelo cabo: o ESP32 já está chamando os cinquenta medidores.
+<break time="1.5s" />
+Tudo energizado... e, mesmo assim, nada gira. Isso é de propósito: ter energia não é o mesmo que ter permissão para ligar. Falta o operador dar a partida no comando.
+<break time="1.5s" />
+Um toque no botão verde, o LIGA. Os vinte e quatro volts passam pelo botão de emergência, pelo botão desliga... e fecham o contator de comando. Quando o dedo sai, ele continua fechado, porque passa a alimentar a própria bobina. É o que se chama de selo.
+<break time="1.5s" />
+A partir de agora, os contatores das cargas podem ser acionados. E repare: basta apertar a emergência para desfazer esse selo... e tudo para na hora.
+<break time="1.5s" />
+Na tela, o operador escolhe o tipo de ensaio: só frio, só calor... ou o ciclo completo, que vai de vinte graus negativos até sessenta positivos.
+<break time="1.5s" />
+Ao tocar em iniciar, o Arduino faz uma checagem antes de ligar qualquer coisa. A porta da câmara está fechada? A emergência está solta? O comando está ligado? O limitador está normal? Tudo certo...
+<break time="1.5s" />
+Primeiro, ele liga o ventilador, para o ar circular por toda a câmara. Depois vem o frio: o pressostato confere a pressão do gás, o contator fecha... e o compressor parte.
+<break time="1.5s" />
+A resistência também fica liberada, mas sempre com a autorização do limitador. Agora, na descida da temperatura, ela fica em zero: só entra para acertar a temperatura com precisão... sem passar do ponto.
+<break time="1.5s" />
+Luz verde: o ensaio está em andamento. Do cabo de entrada até o último produto, cada peça só ligou quando chegou a sua vez.
+<break time="1.5s" />
+Vamos olhar de perto um desses medidores. A fase do produto passa por dentro dele. Enquanto o produto funciona, ele mede a tensão, a corrente que o produto puxa e, multiplicando as duas, a potência... várias vezes por segundo.
+<break time="1.5s" />
+Só que o medidor não tem visor. Quem lê os valores é o ESP32, pelo cabo de comunicação. Ele pergunta para um medidor de cada vez: posição um, quanto você está medindo? E o medidor responde. Depois a posição dois, a três... até a cinquenta. E começa tudo de novo.
+<break time="1.5s" />
+Cada resposta vira uma linha no cartão de memória, com a data e a hora do relógio. No fim, cada produto tem a sua história completa: quanto consumiu, em que temperatura... e em que momento.
+<break time="1.5s" />
+Agora vamos acelerar o tempo. Mais de uma hora de ensaio passa em poucos segundos: a câmara esfria, chegando perto dos vinte graus negativos... e o ESP32 continua lendo os cinquenta produtos, o tempo todo.
+<break time="1.5s" />
+E aqui está o motivo de tudo isso. A placa da posição nove começou a consumir mais do que deveria, quando passou de cinco graus negativos. É uma solda fria... um defeito que, em temperatura ambiente, ninguém perceberia. O ESP32 registra o desvio, e a tela conta um produto reprovado.
+<break time="1.5s" />
+E se um produto entrar em curto? O disjuntor dele desarma na hora. Só aquela posição apaga, o medidor para de responder, e o ESP32 anota o horário exato... enquanto os outros quarenta e nove seguem no ensaio.
+<break time="1.5s" />
+Agora, uma falha da própria cabine: o ventilador recebeu a ordem de girar, mas está parado. O sistema percebe, acende a luz vermelha na porta e mostra o alarme na tela. Resolvido o problema, o alarme se apaga... mas continua registrado no cartão.
+<break time="1.5s" />
+E se alguém precisar parar tudo de uma vez? Um golpe no botão de emergência. O selo do contator de comando se desfaz, e todas as cargas desligam no mesmo instante. Repare na energia sumindo dos fios do comando.
+<break time="1.5s" />
+Mesmo depois de destravar a emergência, nada volta a ligar sozinho: o operador precisa conferir a cabine, apertar o LIGA... e iniciar de novo. É assim que o gêmeo digital mostra, peça por peça, como a cabine funciona... e como ela se protege.
