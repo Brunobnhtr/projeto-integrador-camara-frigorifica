@@ -1,0 +1,180 @@
+=====================================================================
+  COMO COLABORAR NO PROJETO — guia para os membros da equipe
+  Projeto Integrador · Gêmeo digital da cabine de ensaio térmico
+  Firjan SENAI Três Rios - RJ · Técnico em Eletrotécnica
+=====================================================================
+
+Repositório: https://github.com/Brunobnhtr/projeto-integrador-camara-frigorifica
+Dono (quem aprova as mudanças): Bruno Garro Alves
+
+---------------------------------------------------------------------
+ RESUMO EM 30 SEGUNDOS
+---------------------------------------------------------------------
+ - NÃO precisa de fork. O Bruno adiciona você como colaborador.
+ - Cada tarefa = um BRANCH novo (uma "cópia de trabalho" separada).
+ - Terminou? Envia o branch (push) e abre um PULL REQUEST.
+ - O Bruno confere e junta (merge). Ninguém mexe direto no branch principal.
+
+Fork x Branch: fork é uma cópia do repositório inteiro na SUA conta,
+usado quando você NÃO tem permissão no projeto (ex.: projetos abertos
+de estranhos). Como somos uma equipe, é mais simples todo mundo
+trabalhar no MESMO repositório, cada um no seu branch.
+
+---------------------------------------------------------------------
+ 1. PREPARAÇÃO (só uma vez)
+---------------------------------------------------------------------
+ 1.1 Crie uma conta em https://github.com e mande seu nome de usuário
+     para o Bruno.
+
+ 1.2 O Bruno faz: GitHub > repositório > Settings > Collaborators >
+     Add people > seu usuário. Você recebe um convite por e-mail:
+     ACEITE o convite.
+
+ 1.3 Instale:
+     - Git ............ https://git-scm.com/download/win
+     - Node.js (LTS) .. https://nodejs.org   (para rodar o 3D)
+     - VS Code ........ https://code.visualstudio.com   (para editar)
+     Opcional, mais fácil para quem nunca usou Git:
+     - GitHub Desktop . https://desktop.github.com
+
+ 1.4 Diga ao Git quem você é (no terminal, uma vez só):
+       git config --global user.name  "Seu Nome Completo"
+       git config --global user.email "seu-email-do-github@exemplo.com"
+
+ 1.5 Baixe o projeto (clone):
+       git clone https://github.com/Brunobnhtr/projeto-integrador-camara-frigorifica.git
+       cd projeto-integrador-camara-frigorifica
+       git checkout gemeo-digital-3d
+
+     Na primeira vez que enviar algo, o Windows abre uma janela para
+     entrar na sua conta do GitHub. É normal.
+
+ 1.6 Para rodar o 3D no seu computador:
+       cd painel_interativo
+       npm install          (só na primeira vez; demora um pouco)
+       npm run dev          (abre o endereço que aparecer, ex.: http://localhost:5173)
+
+---------------------------------------------------------------------
+ 2. O BRANCH PRINCIPAL DO TRABALHO
+---------------------------------------------------------------------
+ Hoje o trabalho vive no branch:   gemeo-digital-3d
+ (o "master" é a versão antiga, da maquete física).
+ Todo branch novo nasce do gemeo-digital-3d e volta para ele.
+
+---------------------------------------------------------------------
+ 3. O DIA A DIA — fazendo uma alteração
+---------------------------------------------------------------------
+ Passo 1 · Pegue a versão mais nova antes de começar:
+       git checkout gemeo-digital-3d
+       git pull
+
+ Passo 2 · Crie um branch para a SUA tarefa (nome curto, sem acento):
+       git checkout -b pedro/ajuste-banner
+     Padrão do nome:  seu-nome/o-que-vai-fazer
+     Exemplos: tauan/legendas-pitch · leonardo/texto-resumo
+
+ Passo 3 · Faça as mudanças nos arquivos (VS Code, Word, etc.).
+
+ Passo 4 · Confira o que mudou:
+       git status
+       git diff
+
+ Passo 5 · Salve no Git (commit). Mensagem clara, no presente:
+       git add .
+       git commit -m "ajusta textos do banner"
+
+     Pode fazer vários commits no mesmo branch. Commit pequeno é melhor
+     que um commitzão.
+
+ Passo 6 · Envie para o GitHub (push):
+       git push -u origin pedro/ajuste-banner
+     (nas próximas vezes, dentro do mesmo branch, basta: git push)
+
+ Passo 7 · Abra o Pull Request (PR):
+     No site do repositório aparece um botão amarelo
+     "Compare & pull request". Clique e confira:
+       base: gemeo-digital-3d   <-   compare: pedro/ajuste-banner
+     Escreva o que você mudou e por quê. Clique "Create pull request".
+
+ Passo 8 · O Bruno revisa. Se pedir ajuste, mude os arquivos no MESMO
+     branch, faça commit e push de novo: o PR se atualiza sozinho.
+     Quando ele aprovar e fizer o merge, sua tarefa acabou.
+
+ Passo 9 · Volte para o principal e atualize, antes da próxima tarefa:
+       git checkout gemeo-digital-3d
+       git pull
+
+---------------------------------------------------------------------
+ 4. PELO GITHUB DESKTOP (sem digitar comandos)
+---------------------------------------------------------------------
+ - File > Clone repository > escolha o projeto.
+ - Current branch > gemeo-digital-3d > "Fetch origin" / "Pull".
+ - Current branch > New branch > "seu-nome/tarefa".
+ - Edite os arquivos. As mudanças aparecem à esquerda.
+ - Escreva o resumo embaixo > "Commit to seu-nome/tarefa".
+ - "Publish branch" (ou "Push origin").
+ - "Create Pull Request" > abre o site > base: gemeo-digital-3d.
+
+---------------------------------------------------------------------
+ 5. REGRAS DA EQUIPE
+---------------------------------------------------------------------
+ - NUNCA faça push direto no gemeo-digital-3d nem no master: sempre
+   branch + Pull Request.
+ - Um branch por tarefa. Duas pessoas NÃO editam o mesmo arquivo ao
+   mesmo tempo. Combinem no grupo quem pega o quê.
+ - Arquivos do Word/PowerPoint (.docx, .pptx) não se "juntam" sozinhos:
+   se dois mexerem no mesmo, um perde o trabalho. Avisem antes.
+   Os documentos da entrega são GERADOS por scripts a partir de textos:
+     resumo ..... entrega_senai/02_resumo_expandido/RESUMO_EXPANDIDO.md
+                  (depois: python gera_resumo_docx.py)
+     canvas ..... entrega_senai/03_canvas/gera_project_canvas.py
+     banner ..... entrega_senai/05_banner/gera_banner.py
+   Prefira mudar o TEXTO no script/markdown e gerar de novo.
+ - Se mexer no 3D (painel_interativo), rode antes de enviar:
+       npm run valida
+       npm run lint
+   e só envie se os dois passarem.
+ - Não envie: node_modules/, arquivos .zip gerados, senhas, chaves de
+   API (ElevenLabs etc.) nem arquivos temporários "~$..." do Office.
+   O .gitignore já cuida da maior parte.
+
+---------------------------------------------------------------------
+ 6. PROBLEMAS COMUNS
+---------------------------------------------------------------------
+ "rejected ... fetch first" no push
+   Alguém enviou antes de você no mesmo branch. Rode:
+       git pull
+   e depois git push de novo.
+
+ CONFLITO (conflict) ao fazer pull ou no Pull Request
+   O Git não soube juntar duas mudanças na mesma linha. Abra o arquivo
+   no VS Code: ele mostra as duas versões com botões
+   "Accept Current / Accept Incoming / Accept Both". Escolha, salve, e:
+       git add .
+       git commit -m "resolve conflito em <arquivo>"
+       git push
+   Na dúvida, chame o Bruno ANTES de resolver.
+
+ Fiz mudanças no branch errado (ainda sem commit)
+       git stash
+       git checkout -b seu-nome/tarefa-certa
+       git stash pop
+
+ Quero desfazer as mudanças de um arquivo (sem commit)
+       git restore caminho/do/arquivo
+
+ "Permission denied" / 403
+   O convite de colaborador não foi aceito, ou você entrou com outra
+   conta. Confira o e-mail do convite e o login do GitHub.
+
+---------------------------------------------------------------------
+ 7. COLA RÁPIDA
+---------------------------------------------------------------------
+   git checkout gemeo-digital-3d && git pull      atualizar
+   git checkout -b nome/tarefa                     novo branch
+   git status                                      o que mudou
+   git add . && git commit -m "mensagem"           salvar
+   git push -u origin nome/tarefa                  enviar (1ª vez)
+   git push                                        enviar (depois)
+   → no GitHub: abrir Pull Request para gemeo-digital-3d
+=====================================================================
