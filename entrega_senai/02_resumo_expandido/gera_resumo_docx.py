@@ -37,8 +37,11 @@ ALUNOS = [
 ORIENTADOR = "Edgar Ferreira Barbosa"
 CURSO = "Curso Técnico em Eletrotécnica"
 UNIDADE = "Firjan SENAI Três Rios - RJ"
-NOTA_ALUNO = f" Formando do {CURSO} da {UNIDADE};"
-NOTA_ORIENTADOR = f" Instrutor orientador do {CURSO} da {UNIDADE}."
+# e-mails das notas de rodapé (quem não tiver fica sem o link)
+EMAILS = {
+    "Bruno Garro Alves": "brunogarroalves01@gmail.com",
+    "Pedro Henrique Barbosa Inacio da Silva": "Pedrottfg01@gmail.com",
+}
 
 LINKS = [
     "Vídeo pitch (2 a 3 min): [link do YouTube, não listado]",
@@ -172,18 +175,43 @@ def main():
     def nota(fid):
         return re.search(rf'<w:footnote w:id="{fid}">.*?</w:footnote>', notas, re.S).group(0)
 
-    def com_texto(xml, texto):
-        # 1º <w:t> recebe o texto; os outros (resto do texto do modelo) ficam vazios
-        k = iter(range(10 ** 6))
-        return re.sub(r"(<w:t[^>]*>)[^<]*(</w:t>)",
-                      lambda m: m.group(1) + (esc(texto) if next(k) == 0 else "") + m.group(2), xml)
+    rels = zin.read("word/_rels/footnotes.xml.rels").decode("utf-8")
 
+    def preencher_nota(xml, partes, email, rid):
+        """Mantém os runs do modelo (fonte, tamanho, link azul sublinhado);
+        troca o texto de cada um e tira o vermelho dos campos "a preencher".
+        Sem e-mail, o link sai da nota."""
+        k = iter(partes)
+        xml = re.sub(r"(<w:t(?: [^>]*)?>)[^<]*(</w:t>)",
+                     lambda m: m.group(1) + esc(next(k)) + m.group(2), xml)
+        xml = xml.replace('w:val="ff0000"', 'w:val="000000"')
+        xml = re.sub(r'(<w:hyperlink [^>]*r:id=")\w+(")', rf"\g<1>{rid}\2", xml)
+        if not email:
+            xml = re.sub(r"<w:hyperlink\b.*?</w:hyperlink>", "", xml, flags=re.S)
+        return xml
+
+    # ordem no documento: alunos 1–4 = notas 0–3, aluno 5 = nota 5 (nova), orientador = nota 4
+    notas_aluno = {0: 0, 1: 1, 2: 2, 3: 3, 4: 5}
     novas = notas
-    for fid in range(4):
-        novas = novas.replace(nota(fid), com_texto(nota(fid), NOTA_ALUNO))
-    novas = novas.replace(nota(4), com_texto(nota(4), NOTA_ORIENTADOR))
-    n5 = com_texto(nota(3), NOTA_ALUNO).replace('w:id="3"', 'w:id="5"', 1)
-    novas = novas.replace("</w:footnotes>", n5 + "</w:footnotes>")
+    n5_modelo = nota(3).replace('w:id="3"', 'w:id="5"', 1)
+    for aluno, fid in notas_aluno.items():
+        email = EMAILS.get(ALUNOS[aluno], "")
+        partes = [" Formando do Curso ", "Técnico em Eletrotécnica", " da Firjan SENAI ", "Três Rios ",
+                  "- RJ, " if email else "- RJ", email, ";"]
+        rid = f"rId{fid + 1}"
+        if fid == 5:
+            novas = novas.replace("</w:footnotes>", preencher_nota(n5_modelo, partes, email, rid) + "</w:footnotes>")
+            rels = rels.replace("</Relationships>",
+                                f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+                                f'relationships/hyperlink" Target="mailto:x" TargetMode="External"/></Relationships>')
+        else:
+            novas = novas.replace(nota(fid), preencher_nota(nota(fid), partes, email, rid))
+        rels = re.sub(rf'(Id="{rid}"[^>]*Target=")[^"]*(")', rf"\g<1>mailto:{email or 'x'}\2", rels)
+    email = EMAILS.get(ORIENTADOR, "")
+    novas = novas.replace(nota(4), preencher_nota(
+        nota(4), [" Instrutor orientador do Curso Técnico em Eletrotécnica da Firjan SENAI ", "Três Rios ",
+                  "- RJ, " if email else "- RJ", email, "."], email, "rId5"))
+    rels = re.sub(r'(Id="rId5"[^>]*Target=")[^"]*(")', rf"\g<1>mailto:{email or 'x'}\2", rels)
 
     with zipfile.ZipFile(SAIDA, "w", zipfile.ZIP_DEFLATED) as zout:
         for item in zin.infolist():
@@ -192,6 +220,8 @@ def main():
                 dados = novo_doc.encode("utf-8")
             elif item.filename == "word/footnotes.xml":
                 dados = novas.encode("utf-8")
+            elif item.filename == "word/_rels/footnotes.xml.rels":
+                dados = rels.encode("utf-8")
             zout.writestr(item, dados)
 
     anexar_imagens()
