@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:01,840
+Foi esse desafio que a
+
+2
+00:00:01,840 --> 00:00:03,800
+Ensaios & Controle Tech nos trouxe:
+
+3
+00:00:04,420 --> 00:00:06,620
+cabine comandada por Arduino,
+
+4
+00:00:07,140 --> 00:00:10,260
+mas sem monitoramento remoto e sem registro.
+
+5
+00:00:10,860 --> 00:00:14,200
+A falha só aparece no fim do ciclo
+
+6
+00:00:14,200 --> 00:00:16,720
+e o ensaio inteiro é refeito.

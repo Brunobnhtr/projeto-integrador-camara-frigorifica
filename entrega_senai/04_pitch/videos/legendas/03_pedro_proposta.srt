@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:01,360
+A nossa proposta:
+
+2
+00:00:01,580 --> 00:00:05,140
+manter o Arduino no controle e acrescentar
+
+3
+00:00:05,140 --> 00:00:08,060
+um ESP32 para a conectividade.
+
+4
+00:00:08,060 --> 00:00:10,560
+E, como a cabine real não pode parar,
+
+5
+00:00:11,180 --> 00:00:13,400
+construímos primeiro um gêmeo digital:
+
+6
+00:00:13,980 --> 00:00:15,560
+uma réplica 3D completa,
+
+7
+00:00:15,820 --> 00:00:18,100
+com peças comerciais reais.

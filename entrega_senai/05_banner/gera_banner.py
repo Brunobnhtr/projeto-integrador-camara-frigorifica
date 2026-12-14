@@ -37,8 +37,8 @@ TEXTOS = {
          "ESP32 em Modbus RS-485, e um simulador reproduz a física do ensaio.",
     158: "Num ciclo de −20 a +60 °C, o controle manteve desvio máximo de 0,46 K nos patamares, e o "
          "sistema apontou exatamente os 2 produtos com defeito entre os 50, com hora e motivo. Um "
-         "validador automático confere os 725 fios, os disjuntores e as fontes. A implantação real "
-         "foi orçada em cerca de R$ 51 mil.",
+         "validador automático confere os 725 fios, os disjuntores e as fontes. A modernização custa "
+         "cerca de R$ 5 mil, pois a câmara e o painel já existem.",
     160: "O ensaio deixa de ser cego: passa a ser observável, registrado e diagnosticado a distância, "
          "sem trocar o controle existente. O gêmeo digital validou a elétrica, o comando e as falhas "
          "antes de mexer na cabine real e ainda serve para treinar operadores. Próximo passo: montar "

@@ -1,0 +1,58 @@
+bruno: vídeo video gemini/bruno.mp4 (23.9 s) + voz videos/audio_tratado/06_bruno_valor.wav
+trecho da voz real: 1.84 -> 17.95 s  |  duração final 16.12 s
+
+SINCRONIA DA BOCA: erro típico 20 ms; 1 de 70 pontos acima de 100 ms
+  em   4.3 s do vídeo final: boca atrasada 160 ms
+
+retas (voz real s -> vídeo s):
+    1.84 ->   1.74
+    3.09 ->   3.14
+    4.03 ->   4.38
+    4.04 ->   4.71
+    4.74 ->   5.42
+    6.24 ->   7.43
+    6.71 ->   7.80
+    6.99 ->   8.96
+    7.37 ->   9.52
+    8.26 ->  10.62
+    8.50 ->  11.06
+    9.91 ->  12.49
+    9.94 ->  12.98
+   11.70 ->  15.02
+   11.91 ->  15.11
+   12.62 ->  15.87
+   13.06 ->  16.51
+   14.03 ->  17.51
+   16.42 ->  20.56
+   16.44 ->  20.86
+   16.72 ->  20.89
+   17.95 ->  22.24
+
+trechos (vídeo s, velocidade, zoom):
+    1.74-  3.14  x1.12
+    3.14-  4.38  x1.32
+    4.71-  5.42  x1.01  zoom
+    5.42-  7.43  x1.34  zoom
+    7.43-  7.80  x0.79  zoom
+    7.80-  7.95  x1.10  zoom
+    8.81-  8.96  x1.10
+    8.96-  9.52  x1.48
+    9.52- 10.62  x1.23
+   10.62- 11.06  x1.83
+   11.06- 12.49  x1.01
+   12.98- 15.02  x1.14  zoom
+   15.02- 15.11  x0.70  zoom  segura 0.08 s
+   15.11- 15.87  x1.06  zoom
+   15.87- 16.51  x1.47  zoom
+   16.51- 17.51  x1.03  zoom
+   17.51- 20.56  x1.28  zoom
+   20.86- 20.89  x0.70  segura 0.26 s
+   20.89- 22.24  x1.10
+
+observações:
+  CORTE 4.38->4.71 s do vídeo (pausa do Veo que a voz real não tem)
+  CORTE 7.95->8.81 s do vídeo (pausa do Veo, 0.9 s a menos)
+  CORTE 12.49->12.98 s do vídeo (pausa do Veo que a voz real não tem)
+  segura o quadro 0.08 s em 15.11 s do vídeo (Veo mais rápido que a voz)
+  CORTE 20.56->20.86 s do vídeo (pausa do Veo que a voz real não tem)
+  segura o quadro 0.26 s em 20.89 s do vídeo (Veo mais rápido que a voz)

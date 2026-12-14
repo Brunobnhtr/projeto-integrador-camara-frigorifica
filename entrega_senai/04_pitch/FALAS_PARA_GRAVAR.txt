@@ -1,0 +1,38 @@
+FALAS DO PITCH (versão final, como foram gravadas em 02/12)
+Equipe: Bruno, Gilberson, Pedro e Tauan. Sem as frases curtas do fechamento.
+
+
+1. BRUNO (introdução, voz em off)
+
+Imagine cinquenta produtos eletrônicos ligados dentro de uma câmara, indo de vinte graus negativos a sessenta positivos. Um deles falha às três da manhã, e ninguém vê.
+
+
+2. GILBERSON (o problema)
+
+Foi esse o desafio que a Ensaios & Controle Tech nos trouxe: cabine comandada por Arduino, mas sem monitoramento remoto e sem registro. A falha só aparece no fim do ciclo, e o ensaio inteiro é refeito.
+
+
+3. PEDRO (a proposta, voz em off; era a parte do Leonardo)
+
+A nossa proposta: manter o Arduino no controle e acrescentar um ESP32 para a conectividade. E, como a cabine real não pode parar, construímos primeiro um gêmeo digital: uma réplica 3D completa, com peças comerciais reais.
+
+
+4. PEDRO (como funciona)
+
+Cada um dos dispositivos tem seu próprio disjuntor e um medidor de energia. O ESP32 capta os dados enviados pelo medidor de energia utilizando a rede RS-485 e passa esses dados para um dashboard ao vivo. No painel de controle, o botão de emergência e o limitador de temperatura ficam ligados direto no hardware, sem risco de travamento do software.
+
+
+5. TAUAN (os resultados)
+
+Na simulação, o controle segurou um desvio de menos de meio grau. Dos cinquenta produtos testados, exatamente dois foram encontrados com defeito, com hora, motivo e data.
+
+
+6. BRUNO (o valor)
+
+Como o painel e a câmara já existem, a modernização custa cerca de cinco mil reais, cem reais por posição. E cada ensaio salvo economiza horas de máquina e de mão de obra. Além disso, o gêmeo digital é uma ferramenta de treinamento, sem risco nenhum.
+
+
+7. FECHAMENTO
+
+BRUNO: Somos a equipe de Eletrotécnica da Firjan SENAI.
+TODOS (cada um no seu take): Obrigado!

@@ -1,0 +1,17 @@
+TASK
+Edit Video 1. Video 1 is three separate vertical panels side by side, each showing one man in a laboratory. Replace the identity of each man with the real man from his reference image. Change ONLY the face, head, hair, beard, mustache, glasses and skin tone. Keep the clothing, body, pose, all movements, the panel borders and the backgrounds exactly as in Video 1, frame by frame.
+
+WHO IS WHO
+Left panel: becomes the man in Image 1. Fully shaved round head, round full face, medium-brown skin, thin dark mustache, light chin stubble, grey rectangular thin metal prescription glasses (not safety goggles).
+Middle panel: becomes the man in Image 2. Round full face with full cheeks, light skin, short dark curly hair, thick full dark beard and mustache.
+Right panel: becomes the man in Image 3. Light skin, short dark hair faded on the sides, short dark full beard with mustache, his exact face shape from the image.
+Each reference image shows the face on the left and the full body on the right; use only the face and head. Never mix the identities between the panels.
+
+MOUTH AND EXPRESSION
+Video 1 is the master for every mouth. Copy mouths, lips, jaws, teeth, smiles and cheeks frame by frame with the same timing and opening size. From 0 to 4 s they listen and smile; from about 4.2 to 4.8 s each man says "Obrigado!" with the mouth clearly open; then they smile. Head turns, nods, blinks and gazes follow Video 1.
+
+KEEP
+Static camera, exact framing and head size and position of Video 1 in every panel, no zoom, no crop, no reframing. The navy blue work coats, the backgrounds and the signs stay as in Video 1.
+
+NEGATIVE
+no hybrid faces, no swapped identities between panels, no safety goggles, no hair on the left man's head, no glasses on the middle and right men, no extra people, no frozen mouths, no lip-sync delay, no merging of panels, no camera motion, no subtitles.

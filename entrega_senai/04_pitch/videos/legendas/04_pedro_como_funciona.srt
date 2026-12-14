@@ -1,0 +1,39 @@
+1
+00:00:02,140 --> 00:00:04,440
+Cada um dos dispositivos tem seu próprio
+
+2
+00:00:04,440 --> 00:00:06,000
+disjuntor e um medidor de energia.
+
+3
+00:00:06,460 --> 00:00:07,840
+O ESP32,
+
+4
+00:00:07,860 --> 00:00:10,920
+ele capta os dados enviados no medidor de energia
+
+5
+00:00:10,920 --> 00:00:15,220
+utilizando a rede RS-485 e passa
+
+6
+00:00:15,220 --> 00:00:17,420
+esses dados para um dashboard ao vivo.
+
+7
+00:00:19,380 --> 00:00:20,980
+No painel de controle,
+
+8
+00:00:21,120 --> 00:00:23,360
+o botão de emergência e o limitador de tensão
+
+9
+00:00:23,360 --> 00:00:25,580
+ficam diretamente ligados a eles
+
+10
+00:00:25,580 --> 00:00:27,820
+para risco de travamento no software.

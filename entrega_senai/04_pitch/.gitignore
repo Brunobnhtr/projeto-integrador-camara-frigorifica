@@ -1,0 +1,25 @@
+# Mídia da edição do pitch e do vídeo do protótipo (~2,7 GB): gravações, vídeos do Gemini/Higgsfield, máscaras
+# quadro a quadro, áudios tratados e os vídeos finais. Tudo regenerável pelos scripts de edicao/ a partir das
+# gravações, e os vídeos finais vão para o YouTube. No git ficam só os roteiros, os textos e os scripts.
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.ogg
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.zip
+*.pt
+*.torchscript
+*.npy
+perfil*/
+quadros*/
+*.npz
+*.log

@@ -1,0 +1,22 @@
+TASK
+Edit Video 1. Replace the man in the grey hi-vis vest with the real man from the reference images (Image 1, Image 2, Image 3). Change ONLY his identity, body and clothing. Everything else is copied from Video 1 frame by frame.
+
+MOUTH AND LIP SYNC (most important)
+Video 1 is the master for the mouth. Copy his mouth, lips, jaw, teeth and cheeks frame by frame with the SAME timing and the SAME opening size as Video 1: open vowels stay wide open, the lips close on m, b and p, the jaw drops as much as in Video 1. He is speaking Portuguese at 0.0-5.0 s and 7.0-17.9 s: during these intervals the mouth is clearly open and moving on every syllable, never closed, never frozen, never a small smile, never reduced in amplitude. The full dark beard and mustache must not hide the lips: keep the lips clearly visible. Head turns, nods, eyebrows and blinks follow Video 1.
+
+FRAMING (do not change)
+Keep the exact camera position, lens, camera motion, framing and subject scale of Video 1 in every frame. No extra zoom, no crop, no punch-in on the face, no reframing, no stabilization. His head and body occupy the same size and the same place in the frame as the man in Video 1; his height relative to the control panel and its open door stays the same.
+
+REFERENCES
+Image 1: the full body of the man: slim natural build, navy blue SENAI short-sleeve work coat worn open (mid-thigh length, small white logo on the left chest, three horizontal light-blue and white stripes on the left front panel, three white stripes on the lower right front), plain white t-shirt under it with the white sleeves showing below the short navy sleeves, dark navy trousers, black work boots. Use his build, proportions and clothing. Ignore the printed wall behind him.
+Image 2: front view of his face: short dark-brown curly hair, short on the sides, thick dark eyebrows, full dark beard with mustache, light olive skin, no glasses. Use it for the face, hair and beard.
+Image 3: side view of the same face; use it to keep the true proportions of his nose, jaw, beard line and head. Ignore the hoodie in Image 2 and Image 3: he wears the clothing of Image 1.
+
+SOURCE VIDEO
+One continuous shot (0.0-18.8 s). The camera starts wide (full body, head to knees) and slowly dollies in until about 5 s, ending in a medium shot (waist up) that holds until the end. He stands to the right of the grey control panel "PAINEL DE CONTROLE", gestures with an open hand toward the breakers and energy meters inside the open panel, looks back at the camera and talks, then points again at the panel and the touch screen.
+
+KEEP
+The room exactly as in Video 1: the control panel with its blue sign and text, touch screen, push buttons, red emergency stop, breakers, energy meters, the open panel door, the white test chamber on the left, walls, floor, lighting and shadows.
+
+NEGATIVE
+no hi-vis vest, no yellow reflective stripes, no grey vest, no black t-shirt, no badge or lanyard, no hoodie, no glasses, no leftover face of the source man, no hybrid face, no extra people, no closed or barely moving mouth while speaking, no lip-sync delay, no extra zoom, no crop, no reframing, no change of camera motion, no slow motion, no taller or thinner body, no morphing objects, no gibberish text, no subtitles.

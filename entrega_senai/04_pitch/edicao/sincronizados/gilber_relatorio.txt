@@ -1,0 +1,62 @@
+gilber: vídeo edicao\higgsfield\gilber\gilber_genjutsu_linha_flow.mp4 (20.9 s) + voz videos/audio_tratado/02_gilberson_problema.wav
+trecho da voz real: 0.00 -> 16.69 s  |  duração final 16.71 s
+
+SINCRONIA DA BOCA: erro típico 40 ms; 0 de 67 pontos acima de 100 ms
+
+retas (voz real s -> vídeo s):
+    0.00 ->   0.46
+    1.41 ->   1.67
+    1.87 ->   1.93
+    3.83 ->   3.99
+    5.43 ->   5.32
+    6.78 ->   6.74
+    7.08 ->   8.88
+    8.96 ->  10.70
+    9.32 ->  10.86
+   10.17 ->  11.69
+   11.47 ->  17.13
+   12.13 ->  17.62
+   12.38 ->  17.68
+   13.24 ->  18.22
+   14.78 ->  19.72
+   15.46 ->  20.14
+   15.88 ->  20.49
+   16.26 ->  20.52
+   16.69 ->  20.83
+
+trechos (vídeo s, velocidade, zoom):
+    0.46-  1.67  x0.86
+    1.67-  1.93  x0.70  segura 0.09 s
+    1.93-  3.99  x1.05
+    3.99-  5.32  x0.83
+    5.32-  6.74  x1.05
+    6.74-  6.91  x1.10
+    8.71-  8.88  x1.10
+    8.88- 10.70  x0.97
+   10.70- 10.86  x0.70  segura 0.13 s
+   10.86- 11.69  x0.98
+   11.69- 12.41  x1.10
+   16.41- 17.13  x1.10
+   17.13- 17.62  x0.74
+   17.62- 17.68  x0.70  segura 0.18 s
+   17.68- 18.22  x0.70  segura 0.08 s
+   18.22- 19.72  x0.97
+   19.72- 20.14  x0.70  segura 0.08 s
+   20.14- 20.49  x0.82
+   20.49- 20.52  x0.70  segura 0.33 s
+   20.52- 20.83  x0.72
+
+observações:
+  segura o quadro 0.09 s em 1.93 s do vídeo (Veo mais rápido que a voz)
+  CORTE 6.91->8.71 s do vídeo (pausa do Veo, 1.8 s a menos)
+  segura o quadro 0.13 s em 10.86 s do vídeo (Veo mais rápido que a voz)
+  CORTE 12.41->16.41 s do vídeo (pausa do Veo, 4.0 s a menos)
+  segura o quadro 0.18 s em 17.68 s do vídeo (Veo mais rápido que a voz)
+  segura o quadro 0.08 s em 18.22 s do vídeo (Veo mais rápido que a voz)
+  segura o quadro 0.08 s em 20.14 s do vídeo (Veo mais rápido que a voz)
+  segura o quadro 0.33 s em 20.52 s do vídeo (Veo mais rápido que a voz)
+
+FLUIDO (fluido.py, sigma 6 quadros, tubo ±50 ms, interpolação 4x):
+  quadros parados: 24 -> 0  |  maior tranco de velocidade entre quadros: 1.47 -> 0.07
+  sincronia: típico 40 -> 30 ms; acima de 100 ms: 0/67 -> 1/67
+    em  12.9 s: boca atrasada 280 ms

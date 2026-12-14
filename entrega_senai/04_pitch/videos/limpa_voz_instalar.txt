@@ -1,0 +1,17 @@
+Ambiente do limpa_voz.py (Windows, sem placa NVIDIA: tudo no processador)
+
+py -3.12 -m venv C:/Users/Bruno/.venvs/pitch_audio
+C:/Users/Bruno/.venvs/pitch_audio/Scripts/python.exe -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+C:/Users/Bruno/.venvs/pitch_audio/Scripts/python.exe -m pip install deepfilternet soundfile
+
+Conserto: o deepfilternet 0.5.6 importa torchaudio.backend.common, que não existe mais no torchaudio novo.
+Em C:/Users/Bruno/.venvs/pitch_audio/Lib/site-packages/df/io.py troque a linha
+    from torchaudio.backend.common import AudioMetaData
+por
+    try:
+        from torchaudio.backend.common import AudioMetaData
+    except ImportError:
+        AudioMetaData = object
+
+Opcional (separar voz de música/vozes ao fundo, modelo tipo vocalremover/UVR): pip install "audio-separator[cpu]"
+e use o modelo vocals_mel_band_roformer.ckpt. Para chiado ele não ajuda; o DeepFilterNet é que limpa.

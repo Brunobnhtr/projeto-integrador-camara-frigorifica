@@ -1,0 +1,19 @@
+TASK
+Edit Video 1. It shows five men standing side by side in a laboratory. Replace the identity of each man with the real man from his reference image, and change ONLY their faces, heads, hair, beards, skin tone and body build. Their clothing, poses and all movements come from Video 1. Everything else is copied from Video 1 frame by frame.
+
+WHO IS WHO (from left to right in Video 1)
+Man 1, far left, with glasses: becomes the man in Image 1 (shaved head, grey rectangular glasses, thin mustache, medium-brown skin, slim build). He has a full round shaved head.
+Man 2, second from left: becomes the man in Image 2 (thin face, light-tan skin, dark messy medium-length hair with a fringe, short stubble beard and mustache, slim build).
+Man 3, in the center and in front: becomes the man in Image 3 (shaved head, broad round face with full cheeks, brown skin, wide nose, thick neck, heavy stocky build).
+Man 4, second from right, blue t-shirt at the collar: becomes the man in Image 4 (round full face, light skin, short dark curly hair, thick full dark beard and mustache, solid build).
+Man 5, far right, white t-shirt under an open coat: becomes the man in Image 5 (light skin, short dark hair, short dark beard with mustache, slim build).
+Each reference image shows the face on the left and the full body on the right; ignore the backgrounds and the clothes in the images. Never mix the identities: each man keeps his own face from his own image in every frame.
+
+MOUTH AND LIP SYNC
+Video 1 is the master for every mouth. Copy mouths, lips, jaws, teeth and cheeks frame by frame with the same timing and the same opening size. Man 3 speaks Portuguese from 0.3 to 2.6 s: his mouth moves clearly on every syllable. All five say "Obrigado!" together from 3.1 to 3.8 s, with mouths clearly open. Smiles, laughs, nods, head turns, blinks and gazes follow Video 1.
+
+FRAMING AND SETTING (do not change)
+Static camera. Keep the exact framing, sizes and positions of all five men. Keep the laboratory exactly as in Video 1: the blue sign "LABORATÓRIO DE ENSAIOS TÉRMICOS" and "Ensaios & Controle Tech", the small signs, the clock, the monitor, the windows, the green "SAÍDA" sign, the lights, the soft background blur. Keep the navy blue work coats with the white stripes exactly as in Video 1.
+
+NEGATIVE
+no hybrid faces, no swapped identities, no extra people, no hair on the shaved heads of man 1 and man 3, no glasses on men 2 to 5, no frozen or barely moving mouths, no lip-sync delay, no zoom, no crop, no reframing, no camera motion, no morphing objects, no gibberish text, no subtitles.

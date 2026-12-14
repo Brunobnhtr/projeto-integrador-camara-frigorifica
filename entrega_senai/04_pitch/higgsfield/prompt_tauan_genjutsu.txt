@@ -1,0 +1,23 @@
+TASK
+Edit Video 1. Replace the man in the blue work shirt with the real man from the reference images (Image 1, Image 2, Image 3). Change ONLY his identity, body and clothing. Everything else is copied from Video 1 frame by frame.
+
+MOUTH AND LIP SYNC (most important)
+Video 1 is the master for the mouth. Copy his mouth, lips, jaw, teeth and cheeks frame by frame with the SAME timing and the SAME opening size as Video 1: open vowels stay wide open, the lips close on m, b and p, the jaw drops as much as in Video 1. He is speaking Portuguese at 0.0-4.4 s, 4.8-6.8 s and 7.7-12.2 s: during these intervals the mouth is clearly open and moving on every syllable, never closed, never frozen, never a small smile, never reduced in amplitude. The thick dark beard and mustache must not hide the lips: keep the lips clearly visible. Head turns, nods, eyebrows and blinks follow Video 1.
+
+FRAMING (do not change)
+Keep the exact camera position, lens, camera motion, framing and subject scale of Video 1 in every frame. No extra zoom, no crop, no punch-in on the face, no reframing, no stabilization. His head and body occupy the same size and the same place in the frame as the man in Video 1; his height relative to the monitor, the test chamber and the windows stays the same.
+
+REFERENCES
+Image 1: the full body of the man: solid build, navy blue Firjan SENAI short-sleeve work coat, buttoned, knee length (small white "Firjan SENAI" logo on the left chest, three white horizontal stripes on the lower right front), royal blue t-shirt visible at the collar, dark grey cargo trousers, black work boots. Use his build, proportions and clothing. Ignore the printed wall behind him.
+Image 2: front view of his face: short dark curly hair, thick full dark beard with mustache, thick dark eyebrows, warm light-brown skin, no glasses. Use it for the face, hair and beard.
+Image 3: side view of the same face; use it to keep the true proportions of his nose, jaw, beard line and head.
+
+SOURCE VIDEO
+Shot 1 (0.0-8.4 s): medium shot, handheld camera that moves around him. He gestures with an open hand toward the blue monitor on a stand, turns to the camera and talks; at 4.8 s there is a small jump in time, keep it as it is; then he turns back toward the monitor while the camera circles to his side.
+Shot 2 (8.4-12.93 s): wider shot (head to knees), he stands to the right of the monitor, points at the screen with his right hand and talks to the camera.
+
+KEEP
+The laboratory exactly as in Video 1: the windows with trees, the blue sign "LABORATÓRIO DE ENSAIOS TÉRMICOS" and its text, the monitor with the blue test screen, the white thermal test chamber with green LEDs, the clock, warning signs, floor markings, lighting and shadows.
+
+NEGATIVE
+no light blue work shirt, no badge or lanyard, no grey t-shirt, no glasses, no leftover face of the source man, no hybrid face, no extra people, no closed or barely moving mouth while speaking, no lip-sync delay, no extra zoom, no crop, no reframing, no change of camera motion, no slow motion, no taller or thinner body, no morphing objects, no gibberish text, no subtitles.

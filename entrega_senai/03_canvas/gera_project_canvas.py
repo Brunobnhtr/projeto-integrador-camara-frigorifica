@@ -115,11 +115,11 @@ BLOCOS = {
         "dez/2026 · entrega e apresentação à banca",
     ]),
     18: ((23.0, 15.0, 9.45, 3.2), 7.5, [
-        "##Gêmeo digital: software livre, sem custo de material",
-        "Implantação real estimada (220 V):",
-        "• Câmara climática: R$ 34.634",
-        "• Painel de controle + quadro de medição: R$ 16.666",
-        "##Total estimado: ≈ R$ 51.300",
+        "##Só o que a fábrica não tem (câmara e painel já existem):",
+        "• 50 medidores PZEM-016: R$ 4.250",
+        "• ESP32, antena, relógio + SD, nível lógico: R$ 290",
+        "• Rede RS-485 (conversor, hub, cabo, terminais): R$ 488",
+        "##Modernização: ≈ R$ 5.030 (≈ R$ 100 por posição)",
     ]),
 }
 

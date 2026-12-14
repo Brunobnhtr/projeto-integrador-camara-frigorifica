@@ -7,10 +7,23 @@
 > ~7 min 40 s e o corte tem ~2 min 55 s. Este roteiro é um terceiro corte, feito para caber em
 > **1 min 25 s** (159 palavras de narração: ~1 min 16 s falando, mais as pausas).
 
+> ✅ **Atualizado em 25/11/2026: o vídeo agora está pronto no próprio site.** Em
+> **🎬 Vídeos de apresentação → "O protótipo em 1 min 30 s"** a cabine liga sozinha, com
+> narração, legendas e o simulador de verdade (8 cenas, ~1 min 28 s). O texto está em
+> `painel_interativo/narracao_elevenlabs/FALAS_PROTOTIPO.md`.
+>
+> **Para entregar:**
+> 1. Gerem a voz no ElevenLabs com `TEXTO_ELEVENLABS_PROTOTIPO.txt` (ou `_V4.txt`) e cortem:
+>    `npm run narracao:cortar -- --video prototipo narracao_elevenlabs/<arquivo>.mp3`.
+> 2. Gravem a tela do computador enquanto o vídeo toca no site (Xbox Game Bar: Win + Alt + R, ou OBS), em tela cheia.
+> 3. Publiquem no YouTube como **não listado** e colem o link no Anexo 1 do resumo.
+>
+> O roteiro manual abaixo fica como alternativa, se preferirem operar a simulação ao vivo.
+
 ## Como gravar
 
 1. Abra o site e escolha **🕹️ Simulação real**, no modo **▶ Operação**.
-2. Ligue a gravação de tela em 1080p (opção *Gravar tela* do site, ou OBS / Xbox Game Bar).
+2. Ligue a gravação de tela do computador em 1080p (Xbox Game Bar: Win + Alt + R, ou OBS).
 3. Faça as ações da coluna **Tela**, no ritmo da narração. Grave a narração separada
    (pela voz de um integrante ou pela ElevenLabs) e junte as duas na edição.
 4. Legende com o próprio texto da narração.

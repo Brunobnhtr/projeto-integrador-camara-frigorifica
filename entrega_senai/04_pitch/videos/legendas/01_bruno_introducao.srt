@@ -1,0 +1,15 @@
+1
+00:00:00,000 --> 00:00:02,520
+Imagine 50 produtos eletrônicos
+
+2
+00:00:02,520 --> 00:00:04,340
+ligados dentro de uma câmara,
+
+3
+00:00:05,120 --> 00:00:08,400
+indo de 20 graus negativos a 60 positivos.
+
+4
+00:00:09,020 --> 00:00:13,320
+Um deles falha às 3 da manhã e ninguém vê.

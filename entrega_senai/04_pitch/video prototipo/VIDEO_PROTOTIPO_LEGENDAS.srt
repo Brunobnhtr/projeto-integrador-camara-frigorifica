@@ -1,0 +1,95 @@
+1
+00:00:02,420 --> 00:00:05,920
+Nesta cabine, 50 produtos são ensaiados
+
+2
+00:00:05,960 --> 00:00:08,780
+ao mesmo tempo, no frio e no calor.
+
+3
+00:00:08,820 --> 00:00:11,060
+O Arduino controla o ciclo,
+
+4
+00:00:11,100 --> 00:00:13,720
+mas ninguém vê o que acontece lá dentro.
+
+5
+00:00:14,040 --> 00:00:16,060
+Uma falha só aparece no fim.
+
+6
+00:00:16,556 --> 00:00:20,936
+A nossa implementação acrescenta um ESP32 ao painel,
+
+7
+00:00:20,976 --> 00:00:23,556
+sem mexer no controle do Arduino.
+
+8
+00:00:23,636 --> 00:00:27,056
+Ele conecta no Wi-Fi, acerta o relógio
+
+9
+00:00:27,096 --> 00:00:29,496
+e grava tudo no cartão de memória.
+
+10
+00:00:29,696 --> 00:00:32,556
+Em cada posição, um medidor de energia
+
+11
+00:00:32,596 --> 00:00:36,856
+mede a tensão, a corrente e a potência do produto.
+
+12
+00:00:37,136 --> 00:00:40,656
+O ESP32 pergunta aos 50 medidores,
+
+13
+00:00:40,696 --> 00:00:43,436
+um por vez, por uma rede RS-485,
+
+14
+00:00:45,836 --> 00:00:48,976
+e recebe cada uma das leituras.
+
+15
+00:00:49,315 --> 00:00:52,095
+Tudo vira um dashboard no navegador:
+
+16
+00:00:52,135 --> 00:00:54,695
+a temperatura, a etapa do ensaio
+
+17
+00:00:54,735 --> 00:00:56,835
+e o consumo das 50 posições,
+
+18
+00:00:56,875 --> 00:00:59,835
+ao vivo, no computador ou no celular.
+
+19
+00:01:00,151 --> 00:01:02,451
+E quando o produto sai da faixa,
+
+20
+00:01:02,491 --> 00:01:06,271
+o sistema aponta na hora qual posição falhou,
+
+21
+00:01:06,351 --> 00:01:09,991
+quando e por quê, e grava o desvio.
+
+22
+00:01:10,193 --> 00:01:13,453
+A câmara e o painel continuam os mesmos.
+
+23
+00:01:13,493 --> 00:01:19,473
+Com cerca de R$ 5 mil em ESP32, medidores e rede,
+
+24
+00:01:19,513 --> 00:01:22,073
+o ensaio deixa de ser cego.

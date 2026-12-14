@@ -41,6 +41,9 @@ UNIDADE = "Firjan SENAI Três Rios - RJ"
 EMAILS = {
     "Bruno Garro Alves": "brunogarroalves01@gmail.com",
     "Pedro Henrique Barbosa Inacio da Silva": "Pedrottfg01@gmail.com",
+    "Tauan Canuto Ribeiro": "tcanutoribeiro@gmail.com",
+    "Gilberson do Valle": "gilbersonvalle@gmail.com",
+    "Leonardo Efísio da Silva": "leonardoefisio@hotmail.com",
 }
 
 LINKS = [
@@ -54,24 +57,37 @@ AGRADECIMENTOS = (
 )
 
 # (antes do destaque, destaque em negrito, depois) — NBR 6023, ordem alfabética
+ACESSO = "Acesso em: 25 nov. 2026."
+# (antes do destaque, destaque em negrito, depois) — NBR 6023, ordem alfabética.
+# Documento consultado on-line leva "Disponível em: <link>. Acesso em: <data>."
+# Só entram links conferidos (abriram e são o documento certo). As normas
+# ABNT, IEC e a NR-10 são citadas como documento: os sites oficiais não
+# deixaram conferir um link direto (veja o relatório da entrega).
 REFERENCIAS = [
     ("ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. ", "NBR 5410",
      ": instalações elétricas de baixa tensão. Rio de Janeiro: ABNT, 2004."),
     ("BRASIL. Ministério do Trabalho e Emprego. ", "NR-10",
      ": segurança em instalações e serviços em eletricidade. Brasília, DF, 2004."),
     ("ESPRESSIF SYSTEMS. ", "ESP32-WROOM-32",
-     ": datasheet. Xangai: Espressif Systems, 2023."),
+     ": datasheet. Xangai: Espressif Systems, 2023. Disponível em: "
+     "https://documentation.espressif.com/esp32-wroom-32_datasheet_en.pdf. " + ACESSO),
     ("GRIEVES, Michael; VICKERS, John. Digital twin: mitigating unpredictable, undesirable emergent "
      "behavior in complex systems. In: KAHLEN, Franz-Josef; FLUMERFELT, Shannon; ALVES, Anabela (ed.). ",
-     "Transdisciplinary perspectives on complex systems", ". Cham: Springer, 2017. p. 85-113."),
+     "Transdisciplinary perspectives on complex systems",
+     ". Cham: Springer, 2017. p. 85-113. DOI: 10.1007/978-3-319-38756-7_4. Disponível em: "
+     "https://doi.org/10.1007/978-3-319-38756-7_4. " + ACESSO),
     ("INTERNATIONAL ELECTROTECHNICAL COMMISSION. ", "IEC 60068-2",
      ": environmental testing — part 2: tests. Genebra: IEC."),
-    ("MICROCHIP TECHNOLOGY. ", "ATmega2560",
-     ": 8-bit AVR microcontroller — datasheet. Chandler: Microchip Technology."),
+    ("MICROCHIP TECHNOLOGY. ", "ATmega640/1280/1281/2560/2561",
+     ": 8-bit AVR microcontroller — datasheet. Chandler: Microchip Technology. Disponível em: "
+     "https://ww1.microchip.com/downloads/en/devicedoc/atmel-2549-8-bit-avr-microcontroller-atmega640-1280-1281-2560-2561_datasheet.pdf. "
+     + ACESSO),
     ("MODBUS ORGANIZATION. ", "Modbus application protocol specification",
-     ": V1.1b3. Hopkinton: Modbus Organization, 2012."),
-    ("PEACEFAIR. ", "PZEM-016",
-     ": AC communication module — user manual. Ningbo: Peacefair, [s.d.]."),
+     ": V1.1b3. Hopkinton: Modbus Organization, 2012. Disponível em: "
+     "https://www.modbus.org/file/secure/modbusprotocolspecification.pdf. " + ACESSO),
+    ("PEACEFAIR. ", "PZEM-014/016",
+     ": AC communication module. Ningbo: Ningbo Peizheng Electronic Technology, [s.d.]. Disponível em: "
+     "https://www.peacefair.cn/. " + ACESSO),
 ]
 
 

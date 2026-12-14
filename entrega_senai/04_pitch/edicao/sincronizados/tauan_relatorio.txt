@@ -1,0 +1,64 @@
+tauan: vídeo edicao\higgsfield\tauan\tauan_genjutsu_linha_flow.mp4 (15.8 s) + voz videos/audio_tratado/05_tauan_resultados.wav
+trecho da voz real: 0.10 -> 11.95 s  |  duração final 11.83 s
+
+SINCRONIA DA BOCA: erro típico 30 ms; 4 de 49 pontos acima de 100 ms
+  em   7.7 s do vídeo final: boca adiantada 280 ms
+  em   7.9 s do vídeo final: boca adiantada 120 ms
+  em   8.1 s do vídeo final: boca adiantada 120 ms
+  em   8.3 s do vídeo final: boca adiantada 110 ms
+
+retas (voz real s -> vídeo s):
+    0.10 ->   0.00
+    1.25 ->   0.95
+    2.86 ->   2.88
+    3.16 ->   3.10
+    4.75 ->   4.62
+    4.78 ->   5.81
+    5.44 ->   6.29
+    6.82 ->   7.65
+    7.16 ->   8.54
+    9.61 ->  10.97
+    9.74 ->  11.26
+   10.03 ->  11.56
+   11.24 ->  12.81
+   11.37 ->  13.10
+   11.95 ->  13.57
+
+trechos (vídeo s, velocidade, zoom):
+    0.00-  0.95  x0.83
+    0.95-  2.88  x1.20
+    2.88-  3.10  x0.75
+    3.10-  4.62  x0.95
+    5.81-  6.29  x0.70  segura 0.00 s
+    6.29-  7.65  x0.99
+    7.65-  7.84  x1.10
+    8.35-  8.54  x1.10
+    8.54- 10.97  x0.99
+   10.97- 11.26  x2.11
+   11.26- 11.56  x1.07
+   11.56- 12.81  x1.03
+   12.81- 13.10  x2.23
+   13.10- 13.57  x0.81
+
+observações:
+  CORTE 4.62->5.81 s do vídeo (pausa do Veo que a voz real não tem)
+  segura o quadro 0.00 s em 6.29 s do vídeo (Veo mais rápido que a voz)
+  CORTE 7.84->8.35 s do vídeo (pausa do Veo, 0.5 s a menos)
+
+FLUIDO (fluido.py, sigma 6 quadros, tubo ±50 ms, interpolação 4x):
+  quadros parados: 1 -> 0  |  maior tranco de velocidade entre quadros: 1.69 -> 0.24
+  sincronia: típico 30 -> 30 ms; acima de 100 ms: 4/49 -> 4/49
+    em   7.7 s: boca adiantada 280 ms
+    em   7.9 s: boca adiantada 130 ms
+    em   8.1 s: boca adiantada 130 ms
+    em   8.3 s: boca adiantada 120 ms
+
+FLUIDO (fluido.py, sigma 6 quadros, tubo ±50 ms, interpolação 4x):
+  quadros parados: 1 -> 0  |  maior tranco de velocidade entre quadros: 1.69 -> 0.24
+  sincronia: típico 30 -> 30 ms; acima de 100 ms: 4/49 -> 4/49
+    em   7.7 s: boca adiantada 280 ms
+    em   7.9 s: boca adiantada 130 ms
+    em   8.1 s: boca adiantada 130 ms
+    em   8.3 s: boca adiantada 120 ms
+
+CORREÇÃO VISUAL: a fusão de seis quadros no corte 4,62 -> 5,81 s foi desativada para remover a imagem fantasma do monitor; a outra fusão foi mantida.

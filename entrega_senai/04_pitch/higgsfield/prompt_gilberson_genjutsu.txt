@@ -1,0 +1,23 @@
+TASK
+Edit Video 1. Replace the man in the white lab coat with the real man from the reference images (Image 1, Image 2, Image 3). Change ONLY his identity, body and clothing. Everything else is copied from Video 1 frame by frame.
+
+MOUTH AND LIP SYNC (most important)
+Video 1 is the master for the mouth. Copy his mouth, lips, jaw, teeth and cheeks frame by frame with the SAME timing and the SAME opening size as Video 1: open vowels stay wide open, the lips close on m, b and p, the jaw drops as much as in Video 1. He is speaking Portuguese continuously at 0.0-3.6 s, 4.2-6.3 s, 8.0-11.5 s and 12.7-17.0 s: during these intervals the mouth is clearly open and moving on every syllable, never closed, never frozen, never a small smile, never reduced in amplitude. The thin mustache and light goatee must not hide the lips. Head nods, eyebrows and blinks follow Video 1.
+
+FRAMING (do not change)
+Keep the exact camera position, lens, camera motion, framing and subject scale of Video 1 in every frame. No zoom, no crop, no punch-in on the face, no reframing, no stabilization. His head and body occupy the same size and the same place in the frame as the man in Video 1; his height relative to the test chamber, the control panel and the door stays the same.
+
+REFERENCES
+Image 1: the full body of the man: slim natural build, navy blue Firjan SENAI work coat (knee length, white logo on the chest, three white stripes at the lower right), long-sleeve navy shirt under it, black trousers, black work boots. Use his build, proportions and clothing.
+Image 2: front view of his face: shaved bald head, medium-brown skin, thin mustache, light goatee stubble, rectangular silver-grey metal glasses. Use it for the face and the glasses.
+Image 3: three-quarter view of the same face, taken from a normal distance; use it to keep the true proportions of his nose, jaw and head (Image 2 is a close selfie and slightly enlarges the nose).
+
+SOURCE VIDEO
+Shot 1 (0.0-12.4 s): wide full-body shot, the camera tracks slowly to the right. He starts on the left near a desk, walks to the right toward the thermal test chamber while talking, stops beside it and gestures toward the chamber with an open hand, then walks a few steps toward the camera, still talking.
+Shot 2 (12.4-17.06 s): medium shot (knees up), the man centered, talking to the camera; he turns his head and gestures with the right hand toward the test chamber and the control panel, then looks back at the camera.
+
+KEEP
+The laboratory exactly as in Video 1: windows, signs and their text, the white thermal test chamber with green LEDs, the control panel, desk, computer, floor markings, lighting and shadows.
+
+NEGATIVE
+no white lab coat, no grey shirt, no badge or lanyard, no leftover face of the source man, no hybrid face, no extra people, no closed or barely moving mouth while speaking, no lip-sync delay, no zoom, no crop, no reframing, no change of camera motion, no slow motion, no taller or thinner body, no morphing objects, no gibberish text, no subtitles.
