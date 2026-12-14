@@ -40,6 +40,7 @@ export const VIDEO_PARADO = {
   aguardando: false,       // passo a passo: a cena acabou e o vídeo espera o "Próxima"
   falhas: [],              // peças que o vídeo marca em falha (vermelho), além dos alarmes do simulador
   log: null,               // monitor serial do ESP32: { mostrar, foco, linhas, n } (ui/LogEsp.jsx)
+  info: null,              // infográfico da cena: { modelo, passo } (ui/Infografico.jsx)
 };
 let nLog = 0;
 
@@ -161,6 +162,12 @@ function executarEvento(e, ev) {
   }
   if (ev.tipo === 'falhas') { useLoja.setState(s => ({ video: { ...s.video, falhas: [...new Set([...s.video.falhas, ...ev.insts])] } })); return; }
   if (ev.tipo === 'acelerar') { acelerar(e, ev); return; }
+  // infográfico: cada passo abre mais uma caixa (as anteriores ficam); fechar: some
+  if (ev.tipo === 'info') {
+    useLoja.setState(s => ({ video: { ...s.video,
+      info: ev.fechar ? null : { modelo: ev.modelo ?? s.video.info?.modelo, passo: ev.passo ?? 1 } } }));
+    return;
+  }
   if (ev.tipo === 'destaque') {
     useLoja.setState({ destaque: { ...ev.destaque, n: ++nDestaque, cena: loja().video.cena?.id } });
     return;
@@ -200,7 +207,8 @@ async function tocarCena(e, c, prox) {
   anotar(e, 'cena', { cena: c.id });
 
   if (e.cameraEm !== c.id) { moverCamera(c.camera); anotar(e, 'camera', { cena: c.id }); }
-  useLoja.setState({ destaque: c.destaque ? { ...c.destaque, n: ++nDestaque, cena: c.id } : null });
+  useLoja.setState(s => ({ destaque: c.destaque ? { ...c.destaque, n: ++nDestaque, cena: c.id } : null,
+    video: { ...s.video, info: null } }));     // o infográfico é de uma cena só
   e.cameraEm = c.id;
   if (prox) tocador.preparar(prox.audio);
   const eventos = c.eventos ?? [];

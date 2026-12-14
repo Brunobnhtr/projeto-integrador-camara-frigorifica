@@ -9,15 +9,16 @@
 
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { Canvas, useThree, useFrame } from '@react-three/fiber';
+import { Canvas, useThree } from '@react-three/fiber';
 import { CameraControls, ContactShadows, Environment, Lightformer, Bvh } from '@react-three/drei';
-import { EffectComposer, Outline, Selection, Bloom, DepthOfField, Vignette, Noise, SMAA, ToneMapping, BrightnessContrast, HueSaturation } from '@react-three/postprocessing';
-import { ToneMappingMode, BlendFunction } from 'postprocessing';
+import { EffectComposer, Outline, Selection } from '@react-three/postprocessing';
 import { Camara3D } from './Camara3D.jsx';
 import { Painel3D } from './Painel3D.jsx';
 import { Mao3D } from './Mao3D.jsx';
 import { Destaque3D } from './Destaque3D.jsx';
 import { Energia3D } from './Energia3D.jsx';
+import { Ambiente3D } from './Ambiente3D.jsx';
+import { TvDashboard } from './TvDashboard.jsx';
 import { PRESETS } from './presets.js';
 import { useLoja } from '../estado/loja.js';
 
@@ -34,18 +35,6 @@ function Iluminacao() {
         <Lightformer form="ring" color="#dbe4ff" intensity={1.5} position={[0, 2, 6]} scale={3} />
       </Environment>
     </>
-  );
-}
-
-function Piso() {
-  return (
-    <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.5, 0]}>
-        <planeGeometry args={[9000, 9000]} />
-        <meshStandardMaterial color="#c9d1da" roughness={0.9} metalness={0} />
-      </mesh>
-      <gridHelper args={[9000, 45, '#aeb8c4', '#bcc5cf']} position={[0, 0, 0]} />
-    </group>
   );
 }
 
@@ -77,6 +66,13 @@ function ControleCamera() {
   );
 }
 
+/* só no vite (dev): o gravador de vídeos do pitch (entrega_senai/04_pitch/edicao/broll/) mexe na câmera e na cena */
+function GanchoDev() {
+  const get = useThree(s => s.get);
+  useEffect(() => { if (import.meta.env?.DEV) window.__tres = get; }, [get]);
+  return null;
+}
+
 /* Quadros contínuos só com o ensaio rodando ou algo girando. As portas
    pedem os próprios quadros (invalidate) enquanto se mexem. */
 function useFrameloop() {
@@ -95,46 +91,21 @@ function Contorno() {
   );
 }
 
-/* Modo cinema: a imagem de um filme de produto.
-   (Sem N8AO: o pacote n8ao quebra com o three r187 — erro em setupRenderTarget.)
-   - foco: nítido no ponto para onde a câmera olha, fundo levemente desfocado;
-   - bloom: só o que brilha de verdade (fios energizados, LEDs, sinaleiros);
-   - AgX: mapeamento de tons de cinema; vinheta e granulação leves. */
-function EfeitosCinema() {
-  const dof = useRef();
-  const controls = useThree(s => s.controls);
-  useFrame(() => {
-    if (dof.current?.target && controls?.getTarget) controls.getTarget(dof.current.target);
-  });
-  return (
-    <EffectComposer multisampling={0}>
-      <DepthOfField ref={dof} target={[0, 0, 0]} worldFocusRange={1.1} bokehScale={2.2} />
-      <Bloom mipmapBlur intensity={0.85} luminanceThreshold={0.82} luminanceSmoothing={0.25} />
-      <ToneMapping mode={ToneMappingMode.AGX} />
-      <BrightnessContrast brightness={0.02} contrast={0.14} />
-      <HueSaturation saturation={0.14} />
-      <Vignette offset={0.28} darkness={0.55} />
-      <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.22} />
-      <SMAA />
-    </EffectComposer>
-  );
-}
-
-/* fundo claro no uso normal; estúdio escuro no modo cinema */
+/* a cor de fora da sala (só aparece com a câmera longe) e a neblina leve */
 function Fundo() {
   const cinema = useLoja(s => s.cinema.ativo);
   const cor = cinema ? '#1c232c' : '#dfe5ec';
   return (
     <>
       <color attach="background" args={[cor]} />
-      <fog attach="fog" args={[cor, cinema ? 6 : 8, cinema ? 16 : 22]} />
+      <fog attach="fog" args={[cor, cinema ? 10 : 14, cinema ? 24 : 32]} />
     </>
   );
 }
 
+/* só o contorno de seleção: o efeito de cinema (foco, brilho, vinheta) foi retirado */
 function Efeitos() {
-  const cinema = useLoja(s => s.cinema.ativo && s.cinema.efeitos);
-  return cinema ? <EfeitosCinema /> : <Contorno />;
+  return <Contorno />;
 }
 
 export default function Cena() {
@@ -150,16 +121,18 @@ export default function Cena() {
       <Fundo />
       <Iluminacao />
       <ControleCamera />
+      {import.meta.env?.DEV && <GanchoDev />}
       <Selection>
         <Efeitos />
         <Bvh firstHitOnly>
           <group scale={0.001}>
-            <Piso />
+            <Ambiente3D />
             <Camara3D />
             <Painel3D />
           </group>
         </Bvh>
       </Selection>
+      <TvDashboard />
       <Mao3D />
       <Destaque3D />
       <Energia3D />

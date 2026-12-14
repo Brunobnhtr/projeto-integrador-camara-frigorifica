@@ -1,7 +1,6 @@
 /* Os três modos da página (ui/TelaInicial.jsx):
 
      'videos'    — os vídeos de apresentação, prontos para tocar
-     'passo'     — a energização peça por peça, uma cena de cada vez
      'simulacao' — o usuário opera a cabine (disjuntores, botões, IHM) com
                    o visual da energia ligado e o dashboard do ESP32 ao vivo
 

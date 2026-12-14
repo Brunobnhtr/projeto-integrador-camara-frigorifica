@@ -3,7 +3,6 @@
    A página abre na tela de escolha (ui/TelaInicial.jsx) e cada modo mostra
    só o que usa (estado/modos.js):
      'videos'    — os vídeos de apresentação (painel à esquerda)
-     'passo'     — a energização peça por peça, cena a cena ou por ato
      'simulacao' — operação à esquerda, dashboard do ESP32 à direita e a
                    ficha da peça clicada no meio
 
@@ -16,7 +15,7 @@ import { useLoja } from './estado/loja.js';
 import { voltarAoInicio, definirSimModo } from './estado/modos.js';
 import { DicaOperacao, GuiaPartida } from './ui/Operacao.jsx';
 import { PainelFicha } from './ui/Fichas.jsx';
-import { CartaoVideo, PainelVideos, PainelPasso } from './ui/VideoNarrado.jsx';
+import { CartaoVideo, PainelVideos } from './ui/VideoNarrado.jsx';
 import { TelaCinema } from './ui/TelaCinema.jsx';
 import { TelaInicial } from './ui/TelaInicial.jsx';
 import { PainelOperacao } from './ui/PainelOperacao.jsx';
@@ -35,7 +34,7 @@ const camada = { position: 'absolute', pointerEvents: 'none', display: 'flex' };
 // o cartão fica com a altura do conteúdo (e rola se passar da tela)
 const filho = { pointerEvents: 'auto', maxHeight: '100%', display: 'flex', alignItems: 'flex-start' };
 
-const NOME_MODO = { videos: '🎬 Vídeos de apresentação', passo: '🧩 Passo a passo dos componentes', simulacao: '🕹️ Simulação real' };
+const NOME_MODO = { videos: '🎬 Apresentação', simulacao: '🕹️ Simulação real' };
 
 /* simulação: operar (vida real) ou editar (painel de chaves, falhas, fichas) */
 function ChaveSimModo() {
@@ -96,10 +95,10 @@ export default function VistaGemeo3D() {
         {operar && <DicaOperacao />}
       </>
     );
-  } else if (!cinema && (modo === 'videos' || modo === 'passo')) {
+  } else if (!cinema && modo === 'videos') {
     paineis = (
       <>
-        <div style={{ ...camada, top: 58, left: 10, bottom: 10 }}><div style={filho}>{modo === 'videos' ? <PainelVideos /> : <PainelPasso />}</div></div>
+        <div style={{ ...camada, top: 58, left: 10, bottom: 10 }}><div style={filho}><PainelVideos /></div></div>
         <div style={{ ...camada, left: 0, right: 0, bottom: 12, justifyContent: 'center' }}><div style={filho}><CartaoVideo /></div></div>
       </>
     );

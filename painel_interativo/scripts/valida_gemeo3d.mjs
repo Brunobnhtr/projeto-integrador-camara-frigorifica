@@ -26,7 +26,7 @@ import { PAINEL_BOM, PAINEL_TRILHOS } from '../src/gemeo3d/dados/painel_bom.js';
 import { SAIDAS_RELE, SAIDAS_DIRETAS, ENTRADAS, ANALOGICAS } from '../src/gemeo3d/dados/painel_io.js';
 import { alocarCanais } from '../src/gemeo3d/lib/canais.js';
 import { calcularEletrica, fmtA } from '../src/gemeo3d/lib/eletrica.js';
-import { custoCamara, custoPainel, brl } from '../src/gemeo3d/lib/custos.js';
+import { custoCamara, custoPainel, custoModernizacao, brl } from '../src/gemeo3d/lib/custos.js';
 import { FIOS } from '../src/gemeo3d/dados/rede.js';
 import { instDoNo, energizacao } from '../src/gemeo3d/lib/rede_grafo.js';
 import { estadosVisuais } from '../src/gemeo3d/lib/estados_painel.js';
@@ -278,10 +278,15 @@ ok(`${FIOS.length} fios, toda ponta numa peça real`);
 console.log('\n=== custos (estimativa) ===');
 const cc = custoCamara(), cp = custoPainel();
 ok(`câmara ${brl(cc.total)} · painel + quadro de medição ${brl(cp.total)} · total ${brl(cc.total + cp.total)}`);
+const cm = custoModernizacao();
+for (const i of cm.itens) if (!i.qtd) err(`modernização: ${i.id} não está na BOM do painel`);
+ok(`MODERNIZAÇÃO (o que a fábrica não tem): componentes ${brl(cm.componentes)} + instalação da rede ${brl(cm.instalacao)} = ${brl(cm.total)}`);
+ok('  ' + cm.itens.map(i => `${i.qtd}× ${i.id} ${brl(i.total)}`).join(' · '));
 
 /* ── 8. simulação ────────────────────────────────────────────────── */
 console.log('\n=== simulação: ciclo −20 / +60 °C ===');
 const g = criarGemeo();
+acoes.fixarDefeitos(g, true);      // o validador confere os dois defeitos de sempre (o ensaio normal sorteia)
 // sequência real: liga Q0 + QG, espera o boot, aperta LIGA (sela o KM0), inicia
 if (fotoGemeo(g).estado !== 'DESLIGADO') err('o painel deveria começar desligado');
 acoes.ligarPainel(g);
@@ -310,6 +315,7 @@ else ok(`pior desvio no patamar: ${piorDesvio.toFixed(2)} K`);
 // a rede tem de concordar com o simulador: compressor ligado = fio dele energizado
 {
   const g2 = criarGemeo();
+  acoes.fixarDefeitos(g2, true);
   acoes.ligarPainel(g2); passoGemeo(g2, 10); acoes.ligarComando(g2); acoes.iniciar(g2); passoGemeo(g2, 20);
   const f2 = fotoGemeo(g2);
   const vivos = energizacao(estadosVisuais(f2));

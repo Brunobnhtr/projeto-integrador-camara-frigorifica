@@ -15,6 +15,7 @@ import { pararVideo, pausarVideo, reiniciarVideo, tempoDaFala, proximaCena } fro
 import { atoDa } from '../lib/cenas/roteiro.js';
 import { CartaoDestaque } from './CartaoDestaque.jsx';
 import { LogEsp } from './LogEsp.jsx';
+import { Infografico } from './Infografico.jsx';
 
 const AZUL = '#4dabf7';
 const CSS = `
@@ -108,6 +109,7 @@ export function TelaCinema() {
 
       {/* vídeo da energização: monitor serial do ESP32 e o tempo acelerado */}
       <LogEsp />
+      <Infografico />
       <TempoAcelerado />
 
       {/* título do ato: aparece quando o ato começa */}
@@ -151,8 +153,6 @@ export function TelaCinema() {
         <button className={`cine-botao ${voz ? 'ligado' : ''}`} onClick={() => useLoja.setState({ vozLigada: !voz })}
           title="Liga ou desliga a narração (M)">{voz ? '🔊 Som' : '🔇 Mudo'}</button>
         <button className={`cine-botao ${cinema.legendas ? 'ligado' : ''}`} onClick={() => mudarCinema({ legendas: !cinema.legendas })}>CC</button>
-        <button className={`cine-botao ${cinema.efeitos ? 'ligado' : ''}`} onClick={() => mudarCinema({ efeitos: !cinema.efeitos })}
-          title="Oclusão, foco, brilho e vinheta. Desligue se o computador ficar lento.">✨ Efeitos</button>
         <button className="cine-botao" onClick={telaCheia} title="F">⛶ Tela cheia</button>
         <button className="cine-botao" onClick={pararVideo} title="Esc">✕ Sair</button>
       </div>

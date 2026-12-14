@@ -4,9 +4,7 @@
      (lib/energia.js): 'sem' → cinza translúcida; 'espera' → cor normal com
      brilho âmbar pulsando; 'ativa' → cor normal, com um pulso de brilho
      branco no instante em que acorda (o bloom do modo cinema pega);
-   - os fios de alimentação acendem quando a energia chega neles, na ordem
-     em que ela chega (saltos desde a fonte): a energia "corre" pela rede
-     (o desenho é o mesmo da narração: Fiacao3D <FluxoFios>);
+   - os fios NÃO acendem (o efeito de energia correndo foi retirado);
    - os 50 produtos escurecem até o disjuntor da posição ligar
      (cena/DutsInstanciados.jsx lê loja.energia).
 
@@ -17,10 +15,9 @@ import { useEffect } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useLoja } from '../estado/loja.js';
-import { statusEnergia, estadosComSobreposicao, profundidadeDosFios, pecasEmFalha } from '../lib/energia.js';
+import { statusEnergia, estadosComSobreposicao, pecasEmFalha } from '../lib/energia.js';
 import { objetosRegistrados } from '../pecas/registroCena.js';
 import { PROGRESSO } from '../lib/narracao/progresso.js';
-import { comprimentoDoFio } from '../lib/fiacao_geo.js';
 
 const FANTASMA = new THREE.MeshStandardMaterial({
   color: '#6f7a87', roughness: 0.95, metalness: 0, transparent: true, opacity: 0.26, depthWrite: false,
@@ -124,30 +121,8 @@ function recalcular() {
   }
   const mudou = Object.keys(r.status).some(k => r.status[k] !== status[k]);
   status = r.status;
-  // fios: os novos acendem na ordem em que a energia chega
-  const agora = new Set([...r.fios, ...r.dados]);
-  const novos = r.fios.filter(id => !VIVOS.has(id));
-  for (const id of [...VIVOS]) if (!agora.has(id)) { VIVOS.delete(id); ANIM.delete(id); PROGRESSO.delete(id); }
-  if (novos.length) {
-    const prof = profundidadeDosFios(est, novos);
-    const dmin = Math.min(...novos.map(id => prof[id]));
-    for (const id of novos) {
-      VIVOS.add(id);
-      PROGRESSO.set(id, 0);
-      const dur = Math.min(1.2, Math.max(0.25, comprimentoDoFio(id) / 1100));
-      ANIM.set(id, { t0: relogio + Math.min(4, (prof[id] - dmin) * ATRASO_POR_SALTO_S), dur });
-    }
-  }
-  // dados: começam a correr quando as duas pontas funcionam
-  for (const id of r.dados) {
-    if (VIVOS.has(id)) continue;
-    novos.push(id);
-    VIVOS.add(id);
-    PROGRESSO.set(id, 0);
-    ANIM.set(id, { t0: relogio, dur: 0.6 });
-  }
+  // os fios não acendem nem "correm" mais (pedido do projeto): só as peças mostram o estado
   if (mudou) { reaplicar = true; useLoja.setState({ energia: { ...status } }); }
-  if (novos.length || VIVOS.size !== agora.size || s.fiosVivos === '') useLoja.setState({ fiosVivos: [...VIVOS].join(',') });
 }
 
 function desligar() {
@@ -184,12 +159,6 @@ export function Energia3D() {
       if (p >= 1) { FLASHES.delete(inst); reaplicar = true; continue; }
       const i = 2.6 * (1 - p) * (1 - p);
       for (const c of FLASH.get(inst)?.values() ?? []) c.emissiveIntensity = i;
-    }
-    // energia correndo pelos fios novos
-    for (const [id, a] of ANIM) {
-      const p = Math.min(1, Math.max(0, (relogio - a.t0) / a.dur));
-      PROGRESSO.set(id, p);
-      if (p >= 1) ANIM.delete(id);
     }
     // materiais: quando algo mudou, e a cada 0,3 s (o React pode ter trocado algum)
     acum += dt;

@@ -116,6 +116,20 @@ const EVENTOS = {
 /* Legendas espalhadas pela fala: a 1ª no começo, as outras em partes iguais. */
 const espalhar = textos => textos.map((texto, k) => ({ texto, em: k / textos.length }));
 
+/* `naPalavra: 'Wi-Fi'` → `naFala`: a fração da fala em que o trecho começa.
+   A voz fala num ritmo quase constante, então a posição do trecho no texto
+   (em caracteres) é a posição dele no áudio. Mudou a fala, a sincronia
+   acompanha. Trecho que não está na fala é erro (o valida acusa). */
+export function posicaoNaFala(fala, trecho) {
+  const limpo = fala.replace(/\.\.\./g, '…');
+  const i = limpo.toLowerCase().indexOf(trecho.toLowerCase().replace(/\.\.\./g, '…'));
+  if (i < 0) throw new Error(`naPalavra "${trecho}" não está na fala: "${fala.slice(0, 60)}…"`);
+  return i / limpo.length;
+}
+const comPalavras = (eventos, fala) => eventos.map(ev => (ev.naPalavra != null
+  ? { ...ev, naFala: Math.min(0.98, posicaoNaFala(fala, ev.naPalavra) + (ev.adiante ?? 0)) }
+  : ev));
+
 /* Cena pronta para o motor, a partir da cena do FALAS*.md e dos mapas do
    vídeo (câmera, destaques, eventos). `pasta`: subpasta dos MP3. */
 export function montarCena(c, { camera = {}, destaques = {}, eventos = {}, pasta = '' } = {}, extra = {}) {
@@ -132,7 +146,7 @@ export function montarCena(c, { camera = {}, destaques = {}, eventos = {}, pasta
       ? { ...cam, comDestaque: !!destaques[c.id] }   // com destaque, a peça fica à esquerda do quadro
       : { preset: cam ?? 'geral' },
     transicao: { ...TRANSICAO_PADRAO },
-    eventos: eventos[c.id] ?? [],
+    eventos: comPalavras(eventos[c.id] ?? [], c.fala),
     destaque: destaques[c.id] ?? null,
     ...extra,
   };

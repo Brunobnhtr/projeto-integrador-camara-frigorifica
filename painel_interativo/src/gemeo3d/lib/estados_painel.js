@@ -58,7 +58,8 @@ export function estadosVisuais(f) {
   // medidores das posições: ligados quando o minidisjuntor da posição está fechado
   DUTS.forEach((d, i) => {
     const pr = d.prateleira;
-    const lig = pratLigada(pr) && f.dp[i];
+    // o medidor só tem tensão com o KM3 fechado (alimentação liberada no ensaio)
+    const lig = pratLigada(pr) && f.dp[i] && f.produtosLiberados !== false;
     e[`P-${dois(i + 1)}`] = { ligado: lig, comunicando: lig && f.boot.esp, P: f.duts[i]?.P ?? 0 };
   });
 

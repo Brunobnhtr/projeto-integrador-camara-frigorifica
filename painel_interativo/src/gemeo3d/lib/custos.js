@@ -34,3 +34,25 @@ export const contagemCamara = () => contagem(CAMARA_BOM);
 
 export const brl = v =>
   v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+
+/* Modernização: o que a fábrica NÃO tem e o projeto acrescenta.
+   A câmara, o painel, a IHM, o Arduino e os disjuntores das posições já
+   existem na fábrica (demanda 6.01 03); entram só a conectividade e a medição.
+   O cabo da rede RS-485 (par trançado blindado), os terminais e as anilhas
+   não estão no catálogo: valor estimado à parte. */
+export const PECAS_MODERNIZACAO = [
+  'esp32-32u-din', 'antena-24-smp', 'registro-rtc-sd', 'nivel-logico-4ch',
+  'rs485-iso', 'hub-rs485-4p', 'pzem-016',
+];
+export const INSTALACAO_REDE_ESTIMADA = 300;   // R$: cabo blindado, terminais, anilhas
+
+export function custoModernizacao() {
+  const n = contagem(PAINEL_BOM);
+  const itens = PECAS_MODERNIZACAO.map(id => {
+    const p = PECAS[id];
+    const qtd = n[id] ?? 0;
+    return { id, nome: p.nome, qtd, unit: p.preco.valor, total: qtd * p.preco.valor };
+  });
+  const componentes = itens.reduce((a, i) => a + i.total, 0);
+  return { itens, componentes, instalacao: INSTALACAO_REDE_ESTIMADA, total: componentes + INSTALACAO_REDE_ESTIMADA };
+}

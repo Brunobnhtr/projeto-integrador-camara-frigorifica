@@ -1,0 +1,25 @@
+[confident, clear presentation tone, brisk pace] Nesta cabine, cinquenta produtos são ensaiados ao mesmo tempo, no frio e no calor. O Arduino controla o ciclo... mas ninguém vê o que acontece lá dentro. Uma falha só aparece no fim.
+
+[long pause]
+
+A nossa implementação acrescenta um ESP32 ao painel, sem mexer no controle do Arduino. Ele conecta no Wi-Fi, acerta o relógio e grava tudo num cartão de memória.
+
+[long pause]
+
+Em cada posição, um medidor de energia mede a tensão, a corrente e a potência do produto.
+
+[long pause]
+
+O ESP32 pergunta aos cinquenta medidores, um por vez, por uma rede RS-485... e recebe cada leitura.
+
+[long pause]
+
+Tudo vira um dashboard no navegador: a temperatura, a etapa do ensaio e o consumo das cinquenta posições, ao vivo, no computador ou no celular.
+
+[long pause]
+
+[serious, revealing] E quando um produto sai da faixa, o sistema aponta na hora qual posição falhou, quando e por quê... e grava o desvio.
+
+[long pause]
+
+[warm, satisfied conclusion] A câmara e o painel continuam os mesmos. Com cerca de cinco mil reais em ESP32, medidores e rede... o ensaio deixa de ser cego.

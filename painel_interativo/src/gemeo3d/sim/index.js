@@ -15,7 +15,9 @@ import { passoTermico, deltaResistencia, TERMICO } from './termico.js';
 import { novoFrio, passoFrio, rearmarAlta, FRIO } from './frio.js';
 import { novoControle, controlar, MANUTENCAO } from './controle.js';
 import { novaSeguranca, aplicarSeguranca, rearmarLimitador } from './seguranca.js';
-import { novosDuts, passoDuts, concluirDuts, contarStatus, STATUS } from './duts.js';
+import { novosDuts, passoDuts, concluirDuts, contarStatus, STATUS, DEFEITOS_FIXOS } from './duts.js';
+import { sortearDefeitos } from './modos_falha.js';
+import { TIPOS_DUT } from '../dados/tipos_dut.js';
 import { RECEITAS, RECEITA_PADRAO, TOLERANCIA_RAMPA_K, ESTAVEL_RAMPA_S, AJUSTE_PADRAO, LIMITES_AJUSTE, montarReceita } from './receitas.js';
 import { DUTS } from '../dados/duts.js';
 
@@ -41,7 +43,7 @@ const drDaPrateleira = p => (p <= 2 ? 'DR-P1' : 'DR-P2');
    sai antes do DR geral, então ele não depende do DR do painel) */
 const dutLigado = (g, i) => {
   const p = DUTS[i].prateleira;
-  return entrada(g) && g.painel.QF5 && g.painel[drDaPrateleira(p)] && g.painel[`FQ-${p}`] && g.dp[i];
+  return entrada(g) && g.painel.QF5 && g.painel[drDaPrateleira(p)] && g.painel[`FQ-${p}`] && g.dp[i] && g.produtosLiberados;
 };
 const RPM_VENT = 2650;
 const PASSO = 1;              // s
@@ -65,6 +67,21 @@ export function criarGemeo({ semente = 7, tAmb = 25, receita = RECEITA_PADRAO } 
     duts: novosDuts(tAmb),
     receita: { id: receita, idx: 0, tEtapa: 0, tEstavel: 0, concluida: false, iniciadaEm: null, concluidaEm: null },
     ajuste: { ...AJUSTE_PADRAO },  // setpoints, patamar e ciclos (tela AJUSTES da IHM)
+    // defeitos latentes do ensaio: sorteados a cada INICIAR (2 a 6), ou os fixos
+    // (o vídeo do protótipo e o validador pedem os fixos: acoes.fixarDefeitos)
+    defeitosAleatorios: true,
+    defeitos: DEFEITOS_FIXOS,
+    // KM3 (contator novo no QF5, comandado pelo Arduino): a alimentação dos 50
+    // produtos só fica liberada durante o ensaio — fecha no INICIAR; abre no
+    // fim do ciclo, no PARAR, na emergência, com a porta aberta ou sem comando
+    produtosLiberados: false,
+    interrompido: null,            // { motivo, t }: o último ensaio não terminou
+    registro: [],                  // o que o ESP32 grava no cartão durante o ensaio
+    hist: DUTS.map(() => []),      // histórico de cada produto, comprimido (veja gravarHistorico)
+    leiturasBrutas: 0,             // quantas leituras (1 por segundo por produto) passaram
+
+    relatorio: null,               // o relatório do fim do ciclo
+    tRegistro: 0,
     sp: tAmb,
     saidas: { compressor: false, aquecDuty: 0, ventilador: false, ventiladorGira: false },
     rpm: 0,
@@ -107,7 +124,12 @@ function avancarReceita(g, dt) {
   let avaliar = false;
 
   if (e.tipo === 'rampa') {
-    r.tEstavel = Math.abs(g.T.ar - e.sp) < TOLERANCIA_RAMPA_K ? r.tEstavel + dt : 0;
+    // no retorno (a última etapa) a CARGA também tem que chegar: o sensor de
+    // retorno (TT-RET) sente o rack e os produtos — sem isso, o calor guardado
+    // na massa volta para o ar depois que o ciclo acaba
+    const ultima = r.idx === receitaDe(g).etapas.length - 1;
+    const cargaOk = !ultima || Math.abs((g.leituras['TT-RET'] ?? g.T.ar) - e.sp) < 1.5;
+    r.tEstavel = Math.abs(g.T.ar - e.sp) < TOLERANCIA_RAMPA_K && cargaOk ? r.tEstavel + dt : 0;
     if (r.tEstavel >= ESTAVEL_RAMPA_S) proximaEtapa(g);
   } else {
     avaliar = !!e.avalia && r.tEtapa >= (e.encharque ?? 0);
@@ -130,9 +152,91 @@ function proximaEtapa(g) {
     g.estado = ESTADO.AGUARDA_START;
     const c = contarStatus(g.duts);
     evento(g, `Receita concluída: ${c.aprovado} aprovados, ${c.falhou} reprovados.`, c.falhou ? 'alerta' : 'ok');
+    registrar(g, c.falhou ? 'alerta' : 'ok', `Fim do ensaio: ${c.aprovado} aprovados, ${c.falhou} reprovados.`);
+    g.relatorio = montarRelatorio(g);
+    g.produtosLiberados = false;
+    evento(g, 'Fim do ciclo: compressor, resistência e ventilador desligados.', 'ok');
+    registrar(g, 'info', 'Fim do ciclo: câmara a +25 °C, cargas desligadas.');
   } else {
     evento(g, `Etapa: ${etapas[r.idx].nome}`);
+    registrar(g, 'info', `Etapa ${r.idx + 1}/${etapas.length}: ${etapas[r.idx].nome}`);
+    // acabaram os patamares julgados: os produtos são desligados (KM3) e a
+    // câmara volta a +25 °C com eles frios — o resultado de cada um já está dado
+    if (g.produtosLiberados && !etapas.slice(r.idx).some(e => e.avalia)) {
+      g.produtosLiberados = false;
+      concluirDuts(g.duts);
+      evento(g, 'Último patamar julgado concluído: KM3 aberto, produtos desligados para o retorno.', 'ok');
+      registrar(g, 'info', 'Julgamento concluído: KM3 aberto, produtos desligados; a câmara volta a +25 °C.');
+    }
   }
+}
+
+/* ── registro e relatório (o que o ESP32 grava e mostra no dashboard) ── */
+const dois = n => String(n).padStart(2, '0');
+function registrar(g, nivel, texto, extra = {}) {
+  g.registro.push({ t: g.t, rel: g.receita.iniciadaEm != null ? g.t - g.receita.iniciadaEm : 0, nivel, texto, ...extra });
+  if (g.registro.length > 600) g.registro.shift();
+}
+const um = v => v.toFixed(1).replace('.', ',');
+
+/* Histórico de cada produto, por EXCEÇÃO (banda morta) com gravação mínima:
+   o ESP32 lê o medidor de cada posição a cada segundo, mas só grava um ponto
+   quando algo muda de verdade —
+     potência mudou mais que 3 % do esperado (mín. 0,15 W: acima da
+       resolução de 0,1 W do medidor e do ruído), ou
+     temperatura do corpo mudou 2 K, ou
+     o estado mudou (reprovou), ou
+     passaram 5 min desde o último ponto (prova de vida, mesmo sem mudança).
+   Um ciclo de ~3 h tem ~10 800 leituras por produto; ficam algumas dezenas
+   de pontos, sem perder nenhuma variação relevante. */
+const BANDA = { pRel: 0.03, pMinW: 0.15, tK: 2.0, maxS: 300 };   // acima da resolução do PZEM (0,1 W) e do ruído
+function gravarHistorico(g, forcar = false) {
+  g.leiturasBrutas += g.duts.length;
+  g.duts.forEach((d, i) => {
+    const h = g.hist[i];
+    const ult = h[h.length - 1];
+    const ponto = { t: g.t - g.receita.iniciadaEm, P: d.P, pEsp: d.pEsperada, T: d.T, ar: g.T.ar, st: d.status };
+    const muda = !ult || forcar
+      || Math.abs(d.P - ult.P) > Math.max(BANDA.pMinW, BANDA.pRel * (d.pEsperada || 1))
+      || Math.abs(d.T - ult.T) >= BANDA.tK || d.status !== ult.st || ponto.t - ult.t >= BANDA.maxS;
+    if (muda) h.push(ponto);
+  });
+}
+
+/* um produto acabou de reprovar: a linha do registro com os valores */
+function registrarFalha(g, i) {
+  const d = g.duts[i];
+  const f = d.falha;
+  const t = TIPOS_DUT[d.tipo];
+  f.etapa = etapaAtual(g).nome;
+  const valores = f.criterio === 'potencia'
+    ? `${um(f.P)} W medidos, esperado ${um(f.pEsperada)} W ±${Math.round(f.tol * 100)} % (desvio ${f.desvio > 0 ? '+' : ''}${Math.round(f.desvio * 100)} %)`
+    : f.criterio === 'temperatura' ? `corpo a ${um(f.T)} °C, máximo ${f.tMax} °C` : `ar a ${um(f.tAr)} °C, fora da faixa do produto`;
+  registrar(g, 'falha', `Posição ${dois(i + 1)} (${t.categoria}) REPROVADA · ${valores} · corpo ${um(f.T)} °C · ${f.etapa}`, { pos: i + 1 });
+}
+
+/* o ensaio não chega ao fim: corta os produtos, registra e gera o relatório */
+function interromper(g, motivo, estado = ESTADO.AGUARDA_START) {
+  if (g.estado !== ESTADO.RODANDO) return;
+  g.estado = estado;
+  g.produtosLiberados = false;
+  g.interrompido = { motivo, t: g.t };
+  evento(g, `Ensaio INTERROMPIDO: ${motivo}.`, 'falha');
+  registrar(g, 'falha', `Ensaio INTERROMPIDO: ${motivo}. KM3 aberto, medição dos produtos parada.`);
+  g.relatorio = montarRelatorio(g);
+}
+
+function montarRelatorio(g) {
+  const rc = receitaDe(g);
+  const c = contarStatus(g.duts);
+  const falhas = g.duts.map((d, i) => ({ d, i })).filter(x => x.d.status === STATUS.FALHOU).map(({ d, i }) => ({
+    posicao: i + 1, id: d.id, tipo: d.tipo, categoria: TIPOS_DUT[d.tipo].categoria, nomeTipo: TIPOS_DUT[d.tipo].nome,
+    criterio: d.falha.criterio, em: d.falha.em, etapa: d.falha.etapa, tAr: d.falha.tAr, T: d.falha.T, P: d.falha.P,
+    pEsperada: d.falha.pEsperada, desvio: d.falha.desvio, tol: d.falha.tol, tMax: d.falha.tMax,
+    rel: d.falha.em - g.receita.iniciadaEm, motivo: d.motivo,
+  }));
+  return { receita: rc.nome, inicio: g.receita.iniciadaEm, fim: g.t, duracao: g.t - g.receita.iniciadaEm, contagem: c, falhas,
+    interrompido: g.interrompido && g.interrompido.t === g.t ? g.interrompido.motivo : null };
 }
 
 function ler(g, ventilado) {
@@ -155,7 +259,7 @@ function ler(g, ventilado) {
    com a emergência. */
 function atualizarEnergia(g) {
   if (!logica(g)) {
-    if (g.estado === ESTADO.RODANDO) evento(g, 'Falta de energia no comando: ensaio interrompido.', 'falha');
+    interromper(g, 'falta de energia no comando');
     if (g.estado !== ESTADO.DESLIGADO) evento(g, 'Painel desligado.');
     g.estado = ESTADO.DESLIGADO;
     g.km0 = false;
@@ -175,10 +279,8 @@ function atualizarEnergia(g) {
   if (g.boot.esp && !antes.esp) evento(g, 'ESP32 pronto: Wi-Fi conectado, registro e dashboard no ar.');
   if (g.estado === ESTADO.BOOT && g.boot.arduino) g.estado = ESTADO.AGUARDA_START;
   if (g.seg.emergencia) g.km0 = false;
-  if (g.estado === ESTADO.RODANDO && !g.km0) {
-    g.estado = ESTADO.AGUARDA_START;
-    evento(g, 'Comando desligado (KM0 aberto): ensaio parado.', 'alerta');
-  }
+  if (g.estado === ESTADO.RODANDO && !g.km0) interromper(g, 'comando desligado (KM0 aberto)');
+  if (!g.km0) g.produtosLiberados = false;              // a bobina do KM3 vem do comando
 }
 
 function passoUnico(g, dt) {
@@ -191,7 +293,8 @@ function passoUnico(g, dt) {
 
   const pedido = controlar(g.ctrl, {
     rodando, sp: g.sp, tAr: g.leituras['TT-AR'], tAmb: g.tAmb,
-    concluida: g.receita.concluida, cargaW: g.qDuts,          // manutenção a +25 °C fora do ensaio
+    // manutenção a +25 °C fora do ensaio: só se houver produto alimentado (com o KM3, nunca há)
+    concluida: g.receita.concluida, cargaW: g.produtosLiberados ? g.qDuts : 0,
   }, dt);
   g.modo = pedido.modo;
   if (pedido.manutencao && !g.manutencao) evento(g, `Manutenção: segurando +${MANUTENCAO.SP} °C até os produtos serem desligados.`);
@@ -209,7 +312,25 @@ function passoUnico(g, dt) {
   const qFrio = passoFrio(g.frio, s.compressor, g.T.evap, g.t, dt, g.falhas);
   const qAquec = s.aquecDuty * P_RESISTENCIA;
   // produto com o disjuntor dele fechado consome (e o medidor lê), com ou sem ensaio
-  g.qDuts = passoDuts(g.duts, g.T.ar, DUTS.map((_, i) => dutLigado(g, i)), avaliar, g.rng, dt, g.t, rodando);
+  const antes = rodando ? g.duts.map(d => d.status) : null;
+  g.qDuts = passoDuts(g.duts, g.T.ar, DUTS.map((_, i) => dutLigado(g, i)), avaliar, g.rng, dt, g.t, rodando, g.defeitos);
+  if (rodando) {
+    if (g.produtosLiberados) gravarHistorico(g);     // produto sem alimentação (retorno): nada a medir
+    g.duts.forEach((d, i) => { if (d.status === STATUS.FALHOU && antes[i] !== STATUS.FALHOU) registrarFalha(g, i); });
+    // a cada 10 min de ensaio, uma linha com a temperatura e o maior desvio de consumo
+    if (g.t - g.tRegistro >= 600) {
+      g.tRegistro = g.t;
+      let pior = null;
+      g.duts.forEach((d, i) => {
+        if (d.status !== STATUS.EM_ENSAIO || !d.pEsperada) return;
+        const dv = (d.P - d.pEsperada) / d.pEsperada;
+        if (!pior || Math.abs(dv) > Math.abs(pior.dv)) pior = { dv, i };
+      });
+      const cc = contarStatus(g.duts);
+      registrar(g, 'info', `Leitura · ar ${um(g.leituras['TT-AR'] ?? g.T.ar)} °C · ${cc.em_ensaio} em ensaio, ${cc.falhou} reprovados`
+        + (pior ? ` · maior desvio: posição ${dois(pior.i + 1)} ${pior.dv > 0 ? '+' : ''}${Math.round(pior.dv * 100)} %` : ''));
+    }
+  }
   passoTermico(g.T, {
     qAquec, qFrioEvap: qFrio, qDuts: g.qDuts,
     ventilado: s.ventiladorGira, portaAberta: g.portaAberta, luz: g.luz,
@@ -279,6 +400,12 @@ export function fotoGemeo(g) {
       iniciadaEm: g.receita.iniciadaEm,
     },
     ajuste: { ...g.ajuste },
+    produtosLiberados: g.produtosLiberados,
+    hist: g.hist,                          // referência (não copia): o painel só lê
+    leiturasBrutas: g.leiturasBrutas,
+    interrompido: g.interrompido,
+    registro: g.registro.slice(-300),
+    relatorio: g.relatorio,
     T: { ...g.T },
     leituras: { ...g.leituras },
     compressor: { ligado: g.frio.ligado, pedido: g.frio.pedido, bp: g.frio.bp, ap: g.frio.ap,
@@ -305,13 +432,24 @@ export const acoes = {
     g.duts = novosDuts(g.T.ar);
     Object.assign(g.receita, { idx: 0, tEtapa: 0, tEstavel: 0, concluida: false, iniciadaEm: g.t, concluidaEm: null });
     g.estado = ESTADO.RODANDO;
+    // os defeitos latentes deste ensaio: 2 a 6 produtos, posições e modos sorteados
+    g.defeitos = g.defeitosAleatorios
+      ? Object.fromEntries(sortearDefeitos(receitaDe(g).etapas).map(d => [d.dut, d]))
+      : DEFEITOS_FIXOS;
+    g.registro = [];
+    g.relatorio = null;
+    g.interrompido = null;
+    g.tRegistro = g.t;
+    g.hist = DUTS.map(() => []);
+    g.leiturasBrutas = 0;
+    g.produtosLiberados = true;                        // KM3 fecha: os produtos recebem 220 V
     evento(g, `Ensaio iniciado: ${receitaDe(g).nome}`, 'ok');
+    registrar(g, 'ok', `Ensaio iniciado: ${receitaDe(g).nome} · ${DUTS.filter((_, i) => dutLigado(g, i)).length} produtos energizados`);
     return true;
   },
   parar(g) {
     if (g.estado !== ESTADO.RODANDO) return false;
-    g.estado = ESTADO.AGUARDA_START;
-    evento(g, 'Ensaio interrompido pelo operador.', 'alerta');
+    interromper(g, 'PARAR apertado pelo operador');
     return true;
   },
   definirReceita(g, id) {
@@ -341,11 +479,17 @@ export const acoes = {
     evento(g, `Ajuste: ${L.nome.toLowerCase()} = ${txt}.`);
     return true;
   },
-  porta(g, aberta) { g.portaAberta = aberta; g.luz = aberta; evento(g, aberta ? 'Porta aberta.' : 'Porta fechada.'); },
+  porta(g, aberta) {
+    g.portaAberta = aberta; g.luz = aberta;
+    evento(g, aberta ? 'Porta aberta.' : 'Porta fechada.');
+    // a chave de segurança da porta (SQ-PORTA) interrompe o ensaio
+    if (aberta) interromper(g, 'porta da câmara aberta durante o ensaio (chave de segurança SQ-PORTA)');
+  },
   socarEmergencia(g) {
     g.seg.emergencia = true;
     g.km0 = false;
-    if (g.estado === ESTADO.RODANDO) g.estado = ESTADO.EMERGENCIA;
+    interromper(g, 'botão de EMERGÊNCIA acionado', ESTADO.EMERGENCIA);
+    g.produtosLiberados = false;
     evento(g, 'EMERGÊNCIA acionada.', 'falha');
   },
   destravarEmergencia(g) {
@@ -400,6 +544,11 @@ export const acoes = {
     for (let t = 0; t < maxS && !g.duts.some(d => d.status === STATUS.FALHOU); t += 10) passoGemeo(g, 10);
     return g.duts.some(d => d.status === STATUS.FALHOU);
   },
+  /* fixo = true: os dois defeitos de sempre (posições 03 e 09) — o vídeo do
+     protótipo e o validador; false: sorteio a cada ensaio (o normal) */
+  fixarDefeitos(g, fixo = true) { g.defeitosAleatorios = !fixo; g.defeitos = DEFEITOS_FIXOS; return true; },
+  /* avança o tempo da simulação (o vídeo do protótipo começa com a cabine já em ensaio) */
+  avancar(g, s) { passoGemeo(g, s); return true; },
   injetarFalha(g, id, ativa) { if (id in g.falhas) { g.falhas[id] = ativa; evento(g, `Falha ${ativa ? 'injetada' : 'removida'}: ${id}`, ativa ? 'alerta' : 'info'); } },
   rearmarAlta(g) { rearmarAlta(g.frio); g._avisouAp = false; evento(g, 'Pressostato de alta rearmado.'); },
   rearmarLimitador(g) {

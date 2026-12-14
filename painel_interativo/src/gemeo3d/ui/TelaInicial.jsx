@@ -1,17 +1,12 @@
-/* A tela de entrada: a cena 3D ao fundo e os três modos da página. */
+/* A tela de entrada: a cena 3D ao fundo e os dois modos da página. */
 
 import { entrarModo } from '../estado/modos.js';
 
 const MODOS = [
   {
-    id: 'videos', icone: '🎬', titulo: 'Vídeos de apresentação', cor: '#4dabf7',
-    texto: 'Os vídeos narrados, prontos para apresentar: o projeto inteiro, o corte da entrega e a energização da cabine.',
-    itens: ['Vídeo completo', 'Corte da entrega', 'A energia acorda a cabine'],
-  },
-  {
-    id: 'passo', icone: '🧩', titulo: 'Passo a passo dos componentes', cor: '#ff922b',
-    texto: 'A energização peça por peça, uma cena de cada vez. Você avança quando quiser, ou escolhe um ato.',
-    itens: ['7 atos, 28 cenas', 'Pausa no fim de cada cena', 'Monitor serial do ESP32'],
+    id: 'videos', icone: '🎬', titulo: 'Apresentação', cor: '#4dabf7',
+    texto: 'O vídeo narrado do protótipo: a implementação inteira e o funcionamento, em 1 min 30 s.',
+    itens: ['O problema e a solução', 'ESP32, medidores e dashboard', 'A falha detectada na hora'],
   },
   {
     id: 'simulacao', icone: '🕹️', titulo: 'Simulação real', cor: '#51cf66',

@@ -2,11 +2,14 @@
    pelo Wi-Fi. Só mostra dados quando o ESP32 está no ar (sem ele não há
    dashboard). Lê a foto do simulador (4 Hz). */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useLoja } from '../estado/loja.js';
 import { DUTS } from '../dados/duts.js';
 import { fmt, fmtTempo } from './estilos.js';
 import { LogEsp } from './LogEsp.jsx';
+import { RegistroEnsaio } from './RegistroEnsaio.jsx';
+import { ProdutoHistorico } from './ProdutoHistorico.jsx';
+import { TIPOS_DUT } from '../dados/tipos_dut.js';
 
 const FUNDO = '#0d1724';
 const CARTAO = '#14223a';
@@ -16,7 +19,7 @@ const COR = { aguardando: '#5c7a99', em_ensaio: '#339af0', aprovado: '#40c057', 
 const NOME_ESTADO = { DESLIGADO: 'DESLIGADO', BOOT: 'PARTINDO', AGUARDA_START: 'PRONTO', RODANDO: 'EM ENSAIO', EMERGENCIA: 'EMERGÊNCIA' };
 const dois = n => String(n).padStart(2, '0');
 
-function Valor({ nome, valor, un, cor = '#e7f5ff' }) {
+export function Valor({ nome, valor, un, cor = '#e7f5ff' }) {
   return (
     <div style={{ background: CARTAO, borderRadius: 8, padding: '7px 9px', minWidth: 0 }}>
       <div style={{ fontSize: 10, color: FRACO, textTransform: 'uppercase', letterSpacing: '.06em' }}>{nome}</div>
@@ -29,7 +32,7 @@ function Valor({ nome, valor, un, cor = '#e7f5ff' }) {
 
 /* ar (azul) e setpoint (laranja), −30…+90 °C */
 const W = 336, H = 92, MIN = -30, MAX = 90;
-function Tendencia({ pontos }) {
+export function Tendencia({ pontos }) {
   const caminho = useMemo(() => {
     if (pontos.length < 2) return { ar: '', sp: '' };
     const t0 = pontos[0].t, t1 = pontos[pontos.length - 1].t;
@@ -55,31 +58,53 @@ function Tendencia({ pontos }) {
 }
 
 /* as 50 posições: prateleira 5 em cima, como no rack */
-function Posicoes({ f }) {
-  const selecionar = id => useLoja.getState().selecionar({ tipo: 'dut', id });
+/* as 50 posições: prateleira 5 em cima, como no rack. No fim do ciclo os
+   produtos já estão desligados, mas o resultado fica: verde aprovado,
+   vermelho reprovado. Mouse em cima: o resumo; clique: o histórico do ciclo. */
+const FINAL = new Set(['aprovado', 'falhou']);
+export function Posicoes({ f }) {
+  const [sobre, setSobre] = useState(null);
+  const [aberto, setAberto] = useState(null);
+  const x0 = sobre !== null ? f.duts[sobre] : null;
+  const tipo0 = sobre !== null ? TIPOS_DUT[DUTS[sobre].tipo] : null;
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(10, 1fr)', gap: 3 }}>
-      {[...DUTS].sort((a, b) => b.prateleira - a.prateleira || a.indice - b.indice).map(d => {
-        const i = d.indice;
-        const x = f.duts[i];
-        const ligado = f.dp[i] && x?.V > 0;
-        const cor = !ligado ? '#2a3546' : COR[x.status] ?? COR.aguardando;
-        return (
-          <button key={d.id} onClick={() => selecionar(d.id)}
-            title={`Posição ${dois(i + 1)} · ${ligado ? `${fmt(x.P, 1)} W · ${x.status.replace('_', ' ')}` : 'sem energia'}${x?.motivo ? ` · ${x.motivo}` : ''}`}
-            style={{ border: 'none', borderRadius: 3, padding: '3px 0', cursor: 'pointer', background: cor, color: ligado ? '#fff' : '#5c6b7a',
-              fontSize: 8.5, fontWeight: 700, lineHeight: 1.15, fontFamily: 'ui-monospace, Consolas, monospace' }}>
-            <div>{dois(i + 1)}</div>
-            <div style={{ fontWeight: 500, opacity: 0.9 }}>{ligado ? fmt(x.P, 1) : '—'}</div>
-          </button>
-        );
-      })}
+    <div style={{ position: 'relative' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(10, 1fr)', gap: 3 }}>
+        {[...DUTS].sort((a, b) => b.prateleira - a.prateleira || a.indice - b.indice).map(d => {
+          const i = d.indice;
+          const x = f.duts[i];
+          const ligado = f.dp[i] && x?.V > 0;
+          const fim = FINAL.has(x?.status);
+          const cor = fim || ligado ? COR[x.status] ?? COR.aguardando : '#2a3546';
+          return (
+            <button key={d.id} onClick={() => setAberto(i)} onMouseEnter={() => setSobre(i)} onMouseLeave={() => setSobre(null)}
+              style={{ border: sobre === i ? '1px solid #fff' : '1px solid transparent', borderRadius: 3, padding: '3px 0', cursor: 'pointer',
+                background: cor, color: fim || ligado ? '#fff' : '#5c6b7a',
+                fontSize: 8.5, fontWeight: 700, lineHeight: 1.15, fontFamily: 'ui-monospace, Consolas, monospace' }}>
+              <div>{dois(i + 1)}</div>
+              <div style={{ fontWeight: 500, opacity: 0.9 }}>{ligado ? fmt(x.P, 1) : x?.status === 'aprovado' ? '✔' : x?.status === 'falhou' ? '✖' : '—'}</div>
+            </button>
+          );
+        })}
+      </div>
+      {sobre !== null && x0 && (
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: '100%', marginBottom: 6, background: '#05090e', border: '1px solid #22344f',
+          borderRadius: 6, padding: '6px 9px', fontSize: 11, lineHeight: 1.5, zIndex: 3, pointerEvents: 'none' }}>
+          <b>Posição {dois(sobre + 1)} · {tipo0.categoria}</b>
+          <span style={{ marginLeft: 6, color: COR[x0.status] ?? FRACO, fontWeight: 800 }}>{x0.status.replace('_', ' ').toUpperCase()}</span><br />
+          {x0.V > 0 ? `${fmt(x0.P, 1)} W (esperado ${fmt(x0.pEsperada, 1)} W) · corpo ${fmt(x0.T, 1)} °C` : `sem alimentação · nominal ${fmt(tipo0.pNomW, 1)} W`}
+          {x0.motivo && <div style={{ color: '#ff8787' }}>{x0.motivo}</div>}
+          <div style={{ color: FRACO }}>clique para ver o histórico do ciclo</div>
+        </div>
+      )}
+      {aberto !== null && <ProdutoHistorico indice={aberto} aoFechar={() => setAberto(null)} />}
     </div>
   );
 }
 
 export function Dashboard() {
   const f = useLoja(s => s.foto);
+  const [aberto, setAberto] = useState(false);
   if (!f) return null;
   const noAr = f.boot.esp && f.energizado;
   const manut = f.manutencao && f.estado === 'AGUARDA_START';
@@ -95,6 +120,11 @@ export function Dashboard() {
         <span style={{ fontSize: 10.5, fontWeight: 800, padding: '2px 7px', borderRadius: 4, background: corEstado, color: '#0b1520' }}>
           {manut ? 'MANUTENÇÃO +25 °C' : NOME_ESTADO[f.estado] ?? f.estado}
         </span>
+        {noAr && (
+          <button onClick={() => setAberto(true)} title="Abre o registro do ensaio e o relatório"
+            style={{ border: 'none', background: f.relatorio ? '#e67700' : '#339af0', color: '#fff', fontWeight: 800, fontSize: 11,
+              borderRadius: 5, padding: '3px 8px', cursor: 'pointer' }}>{f.relatorio ? '📋 Relatório' : '⤢ Abrir'}</button>
+        )}
         <span style={{ marginLeft: 'auto', fontSize: 11, color: noAr ? '#69db7c' : '#ffd43b' }}>
           {noAr ? '● Wi-Fi · ao vivo' : !f.energizado ? '○ sem energia' : !f.logica ? '○ fontes desligadas (QF4)' : '◌ ESP32 conectando…'}
         </span>
@@ -107,6 +137,11 @@ export function Dashboard() {
         </div>
       ) : (
         <>
+          {f.interrompido && f.estado !== 'RODANDO' && (
+            <div style={{ background: '#c92a2a', color: '#fff', borderRadius: 6, padding: '6px 9px', fontWeight: 700, marginBottom: 6 }}>
+              ⛔ Ensaio interrompido: {f.interrompido.motivo}
+            </div>
+          )}
           {f.alarmes.length > 0 && (
             <div style={{ marginBottom: 8 }}>
               {f.alarmes.map(a => (
@@ -152,6 +187,7 @@ export function Dashboard() {
       <div style={{ marginTop: 10 }}>
         <LogEsp embutido />
       </div>
+      {aberto && <RegistroEnsaio aoFechar={() => setAberto(false)} />}
     </div>
   );
 }

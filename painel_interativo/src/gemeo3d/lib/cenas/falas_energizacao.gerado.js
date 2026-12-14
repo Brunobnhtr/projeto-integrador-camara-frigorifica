@@ -92,14 +92,15 @@ export default {
   },
   {
    "id": "painel_05",
-   "titulo": "o ESP32 e o monitor serial",
-   "fala": "Ao lado do Arduino, acorda o ESP32. Ele cuida da medição e do registro: conecta no Wi-Fi, acerta o relógio pela internet e prepara o cartão de memória onde o ensaio vai ser gravado. Nesta janela, você acompanha tudo o que ele está fazendo... é o monitor serial dele.",
+   "titulo": "o ESP32, o dashboard e o monitor serial",
+   "fala": "Ao lado do Arduino, acorda o ESP32. Ele cuida da medição e do registro: conecta no Wi-Fi, acerta o relógio pela internet e prepara o cartão de memória onde o ensaio vai ser gravado. Conectado, ele coloca no ar o dashboard: qualquer computador ou celular da rede abre e acompanha o ensaio ao vivo. Nesta janela, você acompanha tudo o que ele está fazendo... é o monitor serial dele.",
    "silencio": 0,
    "legendas": [
     "ESP32: medição, registro e Wi-Fi",
-    "relógio DS3231 · cartão microSD"
+    "relógio DS3231 · cartão microSD",
+    "dashboard no ar pelo Wi-Fi"
    ],
-   "estimativa": 20.2
+   "estimativa": 28.2
   },
   {
    "id": "produtos_01",

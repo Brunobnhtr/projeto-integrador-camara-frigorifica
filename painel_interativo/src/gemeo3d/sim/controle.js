@@ -67,7 +67,8 @@ export const MANUTENCAO = { SP: 25, ENTRA_C: 30, CARGA_W: 5 };
 export function controlar(ctrl, e, dt) {
   if (!e.rodando) {
     const comCarga = (e.cargaW ?? 0) > MANUTENCAO.CARGA_W;
-    if (!ctrl.manter && comCarga && (e.concluida || e.tAr > MANUTENCAO.ENTRA_C)) {
+    // no fim do ciclo o KM3 corta os produtos: sem carga, nada a manter (tudo desliga)
+    if (!ctrl.manter && comCarga && e.tAr > MANUTENCAO.ENTRA_C) {
       ctrl.manter = true;
       ctrl.integ = 0;
     }

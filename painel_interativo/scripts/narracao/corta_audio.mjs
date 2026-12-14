@@ -23,6 +23,7 @@
 
    uso: node scripts/narracao/corta_audio.mjs narracao.mp3 [mais.mp3 …]
           [--video energizacao] o vídeo da energização (FALAS_ENERGIZACAO.md)
+          [--video prototipo]   o vídeo do protótipo, 1 min 30 s (FALAS_PROTOTIPO.md)
           [--simular]           só mostra os cortes, não grava
           [--pelo-texto]        pula a tentativa pelas pausas
           [--saida pasta]       padrão: public/narracao (principal)
@@ -36,6 +37,7 @@ import { dirname, resolve, basename, extname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import FALAS_PRINCIPAL from '../../src/gemeo3d/lib/cenas/falas.gerado.js';
 import FALAS_ENERGIZACAO from '../../src/gemeo3d/lib/cenas/falas_energizacao.gerado.js';
+import FALAS_PROTOTIPO from '../../src/gemeo3d/lib/cenas/falas_prototipo.gerado.js';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -43,8 +45,8 @@ const opc = n => args.includes(n);
 const iSaida = args.indexOf('--saida');
 const iVideo = args.indexOf('--video');
 const VIDEO = iVideo >= 0 ? args[iVideo + 1] : 'principal';
-const FALAS = { principal: FALAS_PRINCIPAL, energizacao: FALAS_ENERGIZACAO }[VIDEO];
-if (!FALAS) { console.log(`\nX vídeo desconhecido: ${VIDEO} (use principal ou energizacao)`); process.exit(1); }
+const FALAS = { principal: FALAS_PRINCIPAL, energizacao: FALAS_ENERGIZACAO, prototipo: FALAS_PROTOTIPO }[VIDEO];
+if (!FALAS) { console.log(`\nX vídeo desconhecido: ${VIDEO} (use principal, energizacao ou prototipo)`); process.exit(1); }
 const PASTA_PADRAO = VIDEO === 'principal' ? 'public/narracao' : `public/narracao/${VIDEO}`;
 const SAIDA = resolve(iSaida >= 0 ? args[iSaida + 1] : resolve(raiz, PASTA_PADRAO));
 const valorDeOpcao = i => (iSaida >= 0 && i === iSaida + 1) || (iVideo >= 0 && i === iVideo + 1);

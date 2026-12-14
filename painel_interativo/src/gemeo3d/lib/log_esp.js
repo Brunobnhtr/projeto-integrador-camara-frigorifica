@@ -65,13 +65,14 @@ function leitura(foto, i) {
 }
 
 /* Um passo. `est`: estados visuais com o que o vídeo sobrepõe;
-   `foco`: 'P-01' (só ele é lido) ou null; `injetar`: linhas do vídeo. */
-export function passoLog(L, { foto, est, agora, foco = null, injetar = [] }) {
+   `foco`: 'P-01' (só ele é lido) ou null; `injetar`: linhas do vídeo;
+   `pularBoot`: o ESP32 já estava no ar antes do vídeo (as manobras LIGA e
+   INICIAR) — sem as linhas de boot. */
+export function passoLog(L, { foto, est, agora, foco = null, injetar = [], pularBoot = false }) {
   for (const l of injetar) por(L, l.tag ?? 'INFO', l.texto, l.nivel ?? 'info', agora + (l.atrasoMs ?? 0));
 
   const esp = !!est.ESP?.pronto;
-  // o vídeo começou com o ESP32 já ligado (as manobras LIGA e INICIAR): sem boot
-  if (L.n === 0 && !L.fila.length && L.eventoVisto === null && esp) L.esp = true;
+  if (pularBoot && L.n === 0 && !L.fila.length && L.eventoVisto === null && esp) L.esp = true;
   if (esp && !L.esp) bootDoEsp(L, agora);
   if (!esp && L.esp) por(L, 'BOOT', 'ESP32 sem energia', 'falha', agora);
   L.esp = esp;

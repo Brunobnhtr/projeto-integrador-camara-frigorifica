@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>Inspeção dos GLB</title>
+<style>
+  body { margin: 0; background: #e9ecef; font: 12px system-ui, sans-serif; }
+  .linha { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-bottom: 1px solid #ced4da; }
+  .nome { width: 150px; font-weight: 700; }
+  canvas { background: #fff; border: 1px solid #adb5bd; }
+  .rot { width: 60px; text-align: center; color: #495057; }
+</style>
+</head>
+<body>
+<!-- Ferramenta de desenvolvimento (só no npm run dev): cada GLB de
+     src/gemeo3d/modelos/glb visto de FRENTE (+z), de CIMA (+y) e do LADO (+x),
+     já com a rotação do catálogo (rotGlb). A frente certa de uma peça DIN é a
+     face que fica para fora do painel. -->
+<div id="lista"></div>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+  import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+  import { URL_GLB } from './src/gemeo3d/modelos/indice.js';
+  import { PECAS } from './src/gemeo3d/dados/catalogo/index.js';
+
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const VISTAS = [['frente', [0, 0, 1]], ['cima', [0, 1, 0]], ['lado', [1, 0, 0]]];
+  const T = 180;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(T, T);
+
+  for (const [id, url] of Object.entries(URL_GLB)) {
+    const peca = Object.values(PECAS).find(p => (p.modelo?.glb ?? p.id) === id);
+    const rot = (peca?.modelo?.rotGlb ?? [0, 0, 0]).map(g => g * Math.PI / 180);
+    const linha = document.createElement('div');
+    linha.className = 'linha';
+    linha.innerHTML = `<div class="nome">${id}<br><span style="font-weight:400">${peca?.dims?.join(' × ')} mm</span></div>`;
+    document.getElementById('lista').appendChild(linha);
+    const gltf = await loader.loadAsync(url);
+    const raiz = new THREE.Group();
+    gltf.scene.rotation.set(...rot);
+    raiz.add(gltf.scene);
+    const caixa = new THREE.Box3().setFromObject(raiz);
+    const centro = caixa.getCenter(new THREE.Vector3());
+    const r = caixa.getSize(new THREE.Vector3()).length() / 2;
+    const cena = new THREE.Scene();
+    cena.add(raiz, new THREE.AmbientLight(0xffffff, 1.2));
+    const sol = new THREE.DirectionalLight(0xffffff, 2); sol.position.set(1, 2, 3); cena.add(sol);
+    cena.add(new THREE.AxesHelper(r * 1.2).translateX(centro.x).translateY(centro.y).translateZ(centro.z));
+    for (const [nome, d] of VISTAS) {
+      const cam = new THREE.OrthographicCamera(-r, r, r, -r, -r * 10, r * 10);
+      cam.position.copy(centro).add(new THREE.Vector3(...d).multiplyScalar(r * 3));
+      if (nome === 'cima') cam.up.set(0, 0, -1);
+      cam.lookAt(centro);
+      renderer.render(cena, cam);
+      const c = document.createElement('canvas'); c.width = c.height = T;
+      c.getContext('2d').drawImage(renderer.domElement, 0, 0);
+      const rot = document.createElement('div'); rot.className = 'rot'; rot.textContent = nome;
+      linha.append(rot, c);
+    }
+  }
+  document.body.dataset.pronto = '1';
+</script>
+</body>
+</html>

@@ -6,13 +6,14 @@
         o arquivo falhar, aparece o procedural (Suspense + barreira);
      2. senão → construtor procedural do registro. */
 
-import { Component, Suspense, useMemo } from 'react';
-import { useGLTF } from '@react-three/drei';
+import { Component, Suspense } from 'react';
 import { Select } from '@react-three/postprocessing';
+import { ModeloEncaixado } from './casca.jsx';
+import { CascaCtx } from './casca_ctx.js';
 import { PECAS } from '../dados/catalogo/index.js';
 import { REGISTRO, SEM_HOVER } from './registro.js';
 import { URL_GLB } from '../modelos/indice.js';
-import { useLoja } from '../estado/loja.js';
+import { useLoja, useRaioX } from '../estado/loja.js';
 import { registrarObjeto } from './registroCena.js';
 import { acaoDoOperador, manobrarDisjuntor } from '../estado/narrador.js';
 import { emOperacao } from '../estado/modos.js';
@@ -27,10 +28,30 @@ class BarreiraGlb extends Component {
   render() { return this.state.erro ? this.props.reserva : this.props.children; }
 }
 
-function ModeloGlb({ url, origem = [0, 0, 0], rot = [0, 0, 0] }) {
-  const { scene } = useGLTF(url);
-  const copia = useMemo(() => scene.clone(true), [scene]);
-  return <primitive object={copia} position={origem} rotation={rot.map(g => g * GRAU)} />;
+/* Construtores cujas partes vivas ficam por cima do GLB (o corpo deles
+   respeita <Corpo>). Os demais: o GLB substitui a peça inteira. */
+const COM_CASCA = new Set([
+  'disjuntorDin', 'drDin', 'seccionadoraDin', 'contatorDin', 'ssrDissipador',
+  'medidorPzem', 'controladorPorta', 'moduloRele',
+]);
+/* Nunca trocar por GLB: a tela da IHM é desenhada ao vivo. */
+const SEM_GLB = new Set(['ihmNextion']);
+
+function ComGlb({ p, url, procedural, inst }) {
+  const raioX = useRaioX(inst);
+  // no raio-X a peça volta a ser procedural: corpo translúcido e mecanismo à mostra
+  if (raioX) return procedural;
+  const casca = COM_CASCA.has(p.builder);
+  const m = p.modelo ?? {};
+  return (
+    <Suspense fallback={procedural}>
+      <BarreiraGlb reserva={procedural}>
+        <ModeloEncaixado url={url} dims={p.dims} rot={m.rotGlb} ajuste={m.ajusteGlb} porta={p.montagem === 'porta'}
+          base={['piso', 'casa_maquinas', 'camara', 'estrutura'].includes(p.montagem)} />
+        {casca && <CascaCtx.Provider value>{procedural}</CascaCtx.Provider>}
+      </BarreiraGlb>
+    </Suspense>
+  );
 }
 
 /* Duplo clique = manobrar a peça como o operador faria. */
@@ -63,7 +84,8 @@ export function Peca({ linha }) {
 
   const semHover = SEM_HOVER.has(p.builder);
   const rot = (linha.rot ?? [0, 0, 0]).map(g => g * GRAU);
-  const urlGlb = p.modelo?.glb ? URL_GLB[p.modelo.glb] : null;
+  // o arquivo modelos/glb/<id da peça>.glb (ou o nome em modelo.glb) troca o corpo procedural
+  const urlGlb = SEM_GLB.has(p.builder) ? null : URL_GLB[p.modelo?.glb ?? p.id] ?? null;
   const procedural = <Procedural peca={p} linha={linha} />;
 
   const loja = useLoja.getState;
@@ -83,13 +105,7 @@ export function Peca({ linha }) {
       onDoubleClick={e => { if (!emOperacao() && duploClique(inst)) e.stopPropagation(); }}
     >
       <Select enabled={sel || (hov && !semHover)}>
-        {urlGlb ? (
-          <Suspense fallback={procedural}>
-            <BarreiraGlb reserva={procedural}>
-              <ModeloGlb url={urlGlb} origem={p.modelo.origemGlb} rot={p.modelo.rotGlb} />
-            </BarreiraGlb>
-          </Suspense>
-        ) : procedural}
+        {urlGlb ? <ComGlb p={p} url={urlGlb} procedural={procedural} inst={inst} /> : procedural}
       </Select>
     </group>
   );

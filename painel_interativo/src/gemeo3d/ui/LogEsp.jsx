@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLoja } from '../estado/loja.js';
 import { criarLog, passoLog } from '../lib/log_esp.js';
 import { estadosComSobreposicao } from '../lib/energia.js';
+import { SEQUENCIAS_ENERGIZACAO } from '../lib/cenas/roteiro_energizacao.js';
 
 const COR = {
   info: '#c3d0dc', ok: '#69db7c', alerta: '#ffd43b', falha: '#ff6b6b', dado: '#66d9e8', pedido: '#9fb3c8',
@@ -28,6 +29,10 @@ export function LogEsp({ embutido = false }) {
     L.current = criarLog();
     injetadoN.current = 0;
     let primeiro = true;                  // limpa o que sobrou do vídeo anterior
+    // a sequência segura o ESP32 para acordá-lo na fala? então o boot aparece; senão ele já estava no ar
+    const seq = SEQUENCIAS_ENERGIZACAO[useLoja.getState().video.sequencia];
+    // embutido no dashboard: se o ESP32 já está no ar quando a janela abre, não repete o boot
+    const pularBoot = embutido ? !!useLoja.getState().estados?.ESP?.pronto : !seq?.seguras?.ESP;
     const id = setInterval(() => {
       const s = useLoja.getState();
       if (s.video.pausado) return;
@@ -35,7 +40,7 @@ export function LogEsp({ embutido = false }) {
       const injetar = log.n && log.n !== injetadoN.current ? (log.linhas ?? []) : [];
       injetadoN.current = log.n ?? 0;
       const est = estadosComSobreposicao(s.estados, s.video.sobrepor);
-      const mudou = passoLog(L.current, { foto: s.foto, est, agora: performance.now(), foco: log.foco ?? null, injetar });
+      const mudou = passoLog(L.current, { foto: s.foto, est, agora: performance.now(), foco: log.foco ?? null, injetar, pularBoot });
       if (mudou || primeiro) {
         primeiro = false;
         setLinhas([...L.current.linhas]);
@@ -44,7 +49,7 @@ export function LogEsp({ embutido = false }) {
       }
     }, 120);
     return () => clearInterval(id);
-  }, [ativo]);
+  }, [ativo, embutido]);
 
   if (!ativo || !mostrar) return null;
   const caixa = embutido

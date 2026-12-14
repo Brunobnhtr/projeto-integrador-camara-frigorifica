@@ -13,5 +13,6 @@ export const PRESETS = {
   rack: { nome: 'Rack dos 50 produtos', pos: [0.02, 0.98, 2.05], alvo: [0, 0.9, 0], porta: true, portaPainel: false },
   plenum: { nome: 'Plenum (evaporador e resistência)', pos: [0.95, 1.55, 0.45], alvo: [0, 1.15, -0.26], corte: true, portaPainel: false },
   casaMaquinas: { nome: 'Casa de máquinas', pos: [1.15, 0.55, 1.45], alvo: [0, 0.2, -0.05], portaPainel: false },
+  tv: { nome: 'Dashboard na TV (ao vivo)', pos: [-1.17, 1.55, 2.50], alvo: [-2.06, 1.55, 0.49], portaPainel: false },
   interface: { nome: 'Caixa de interface', pos: [1.55, 1.25, 0.75], alvo: [0.68, 1.12, 0.09] },
 };

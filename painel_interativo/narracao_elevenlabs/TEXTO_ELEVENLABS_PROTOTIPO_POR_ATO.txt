@@ -1,0 +1,18 @@
+Use este arquivo só se o seu plano do ElevenLabs não aceitar o texto inteiro numa geração.
+Cole SÓ o texto de cada bloco (sem a linha ===). Gere um MP3 por ato, com a mesma voz e as mesmas configurações.
+
+=== ATO 1: o protótipo → salve como ato_1.mp3 (7 cenas: proto_01 a proto_07) ===
+
+Nesta cabine, cinquenta produtos são ensaiados ao mesmo tempo, no frio e no calor. O Arduino controla o ciclo... mas ninguém vê o que acontece lá dentro. Uma falha só aparece no fim.
+<break time="1.5s" />
+A nossa implementação acrescenta um ESP32 ao painel, sem mexer no controle do Arduino. Ele conecta no Wi-Fi, acerta o relógio e grava tudo num cartão de memória.
+<break time="1.5s" />
+Em cada posição, um medidor de energia mede a tensão, a corrente e a potência do produto.
+<break time="1.5s" />
+O ESP32 pergunta aos cinquenta medidores, um por vez, por uma rede RS-485... e recebe cada leitura.
+<break time="1.5s" />
+Tudo vira um dashboard no navegador: a temperatura, a etapa do ensaio e o consumo das cinquenta posições, ao vivo, no computador ou no celular.
+<break time="1.5s" />
+E quando um produto sai da faixa, o sistema aponta na hora qual posição falhou, quando e por quê... e grava o desvio.
+<break time="1.5s" />
+A câmara e o painel continuam os mesmos. Com cerca de cinco mil reais em ESP32, medidores e rede... o ensaio deixa de ser cego.

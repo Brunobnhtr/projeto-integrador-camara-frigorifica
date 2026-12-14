@@ -9,11 +9,14 @@ import * as THREE from 'three';
 import { MAT, plastico, matLuz as luz, BRANCO_DIN } from '../materiais.js';
 import { useEstado } from '../../estado/loja.js';
 import { Caixa, Cilindro, Rotulo, Parafuso, Aletas } from '../primitivas.jsx';
+import { useCasca } from '../casca_ctx.js';
 
 const ESCURO = plastico('#2b2f35', 0.5);
 
 /* Fileira de parafusos de borne numa face (y), com o furo do cabo. */
 export function Bornes({ n, w, y, z, r = 2.6 }) {
+  // com o modelo real (GLB), os bornes já vêm nele
+  if (useCasca()) return null;
   return Array.from({ length: n }, (_, i) => {
     const x = n === 1 ? 0 : -w / 2 + (w / n) * (i + 0.5);
     return (
@@ -27,6 +30,7 @@ export function Bornes({ n, w, y, z, r = 2.6 }) {
 
 /* Corpo típico de modular DIN: base alta e "nariz" estreito na frente. */
 export function CorpoModular({ w, h, d, mat = BRANCO_DIN }) {
+  if (useCasca()) return null;
   const prof1 = d * 0.6;
   return (
     <group>

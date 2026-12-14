@@ -14,7 +14,8 @@
     "narracao:cortar": "node scripts/narracao/corta_audio.mjs",
     "valida:gemeo": "node scripts/valida_gemeo3d.mjs",
     "narracao:textos": "node scripts/narracao/exporta_textos.mjs",
-    "narracao:kokoro": "python scripts/narracao/gerar_kokoro.py"
+    "narracao:kokoro": "python scripts/narracao/gerar_kokoro.py",
+    "modelo:otimiza": "node scripts/otimiza_glb.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -30,6 +31,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
+    "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",

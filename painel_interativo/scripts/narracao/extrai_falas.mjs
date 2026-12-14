@@ -7,6 +7,7 @@
    Vídeos:
      principal   — FALAS.md               → falas.gerado.js
      energizacao — FALAS_ENERGIZACAO.md   → falas_energizacao.gerado.js
+     prototipo   — FALAS_PROTOTIPO.md     → falas_prototipo.gerado.js (1 min 30 s, entrega)
 
    Extrai de cada cena (### id: título):
      - fala       → texto entre aspas da linha **Fala:** (sem os asteriscos)
@@ -64,6 +65,11 @@ const VIDEOS = [
       falha_02: '[slower, revealing]',
       falha_06: '[calm, reflective conclusion]',
     },
+  },
+  {
+    roteiro: 'FALAS_PROTOTIPO.md', gerado: 'falas_prototipo.gerado.js', textos: 'TEXTO_ELEVENLABS_PROTOTIPO',
+    tomAto: { proto: '[confident, clear presentation tone, brisk pace]' },
+    tomCena: { proto_06: '[serious, revealing]', proto_07: '[warm, satisfied conclusion]' },
   },
 ];
 
@@ -149,7 +155,13 @@ export default ${JSON.stringify(dados, null, 1)};
   return { v, versao, cenas, corte, erros, arquivos, textoUnico, textoV4, total };
 }
 
-const resultados = VIDEOS.map(processar);
+// roteiro ausente (apagado da pasta): o .gerado.js dele fica como está, e ele é pulado
+const presentes = VIDEOS.filter(v => {
+  const ok = existsSync(resolve(raiz, 'narracao_elevenlabs', v.roteiro));
+  if (!ok) console.log(`  ! ${v.roteiro} não existe: pulado (o ${v.gerado} atual continua valendo)`);
+  return ok;
+});
+const resultados = presentes.map(processar);
 const erros = resultados.reduce((a, r) => a + r.erros, 0);
 if (erros) { console.log(`FALHOU — ${erros} erro(s)`); process.exit(1); }
 

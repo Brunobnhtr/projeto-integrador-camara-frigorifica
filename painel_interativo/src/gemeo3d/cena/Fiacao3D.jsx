@@ -20,7 +20,11 @@ import { useLoja } from '../estado/loja.js';
 import { registrarReferencial } from '../pecas/registroCena.js';
 import { PROGRESSO } from '../lib/narracao/progresso.js';
 
-const raioDe = f => (f.via === 'cabo' ? 6 : 0.7 + f.secao * 0.32);
+/* raio do condutor com a isolação, pela seção (mm²): 0,5 → 0,8 mm · 1,5 → 1,1 mm ·
+   2,5 → 1,4 mm. Vale também para os que seguem "por cabo" até a câmara: cada
+   condutor é desenhado com a sua espessura real (antes, 6 mm cada um, e a
+   régua de bornes virava uma massa de tubos grossos). */
+const raioDe = f => 0.65 + (f.secao ?? 0.75) * 0.3;
 
 function curva(pontos) {
   const c = new THREE.CurvePath();
@@ -198,8 +202,8 @@ export function LacoDobradica({ q, anguloRef }) {
   const ultimo = useRef(null);
   // geometria inicial (o <Bvh> não aceita malha vazia); o useFrame troca pela real
   const inicial = useMemo(() => [
-    new THREE.TubeGeometry(new THREE.LineCurve3(fixo, fixo.clone().add(new THREE.Vector3(0, 1, 0))), 2, 7, 6, false),
-    new THREE.TubeGeometry(new THREE.LineCurve3(fixo, fixo.clone().add(new THREE.Vector3(0, 1, 0))), 2, 8.5, 6, false),
+    new THREE.TubeGeometry(new THREE.LineCurve3(fixo, fixo.clone().add(new THREE.Vector3(0, 1, 0))), 2, 4, 6, false),
+    new THREE.TubeGeometry(new THREE.LineCurve3(fixo, fixo.clone().add(new THREE.Vector3(0, 1, 0))), 2, 5, 6, false),
   ], [fixo]);
   const sx = q.porta.dobradica === 'esquerda' ? -1 : 1;
   const ativo = useLoja(s => s.narracao.ativa && Object.keys(s.narracao.fios).some(id => {
@@ -221,10 +225,10 @@ export function LacoDobradica({ q, anguloRef }) {
     const naPorta = local.add(new THREE.Vector3(sx * G.w / 2, 0, G.p));
     const meio = naPorta.clone().lerp(fixo, 0.5).add(new THREE.Vector3(sx * 25, -60, 10));
     const c = new THREE.CatmullRomCurve3([naPorta, meio, fixo]);
-    const g = new THREE.TubeGeometry(c, 24, 7, 8, false);
+    const g = new THREE.TubeGeometry(c, 24, 4, 8, false);   // chicote da porta, Ø 8 mm
     const troca = (m, nova) => { if (!m) return; if (!inicial.includes(m.geometry)) m.geometry.dispose(); m.geometry = nova; };
     troca(malha.current, g);
-    troca(fluxo.current, new THREE.TubeGeometry(c, 24, 8.5, 8, false));
+    troca(fluxo.current, new THREE.TubeGeometry(c, 24, 5, 8, false));
   });
   return (
     <group>

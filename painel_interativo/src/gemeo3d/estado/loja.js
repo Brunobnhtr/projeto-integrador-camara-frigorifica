@@ -69,7 +69,7 @@ export const useLoja = create((set, get) => ({
   // destaque do vídeo: quadro com zoom ao vivo + detalhes (lib/cenas/destaque.js)
   destaque: null,          // { alvo: { peca } | { dut }, modo, marca, … , n }
   // modo da página (ui/TelaInicial.jsx): null = tela de escolha;
-  // 'videos' · 'passo' (energização peça por peça) · 'simulacao' (o usuário opera)
+  // 'videos' (vídeos de apresentação) · 'simulacao' (o usuário opera)
   modo: null,
   // dentro da simulação: 'operar' (passa o mouse e clica, como na vida real) ou 'editar'
   simModo: 'operar',

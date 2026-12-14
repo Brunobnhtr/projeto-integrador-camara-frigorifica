@@ -21,6 +21,8 @@ import { MAT, plastico, matLuz } from '../materiais.js';
 import { Caixa, Cilindro, Rotulo, Parafuso, Aletas } from '../primitivas.jsx';
 import { useLoja, useEstado, useRaioX } from '../../estado/loja.js';
 import { Bornes, CorpoModular, BaseDin, Plaqueta } from './painel.jsx';
+import { Corpo } from '../casca.jsx';
+import { useCasca } from '../casca_ctx.js';
 import { BRANCO_DIN, CINZA_DIN } from '../materiais.js';
 
 const VIDRO = new THREE.MeshStandardMaterial({ color: '#dfe7f0', transparent: true, opacity: 0.16, depthWrite: false, roughness: 0.2 });
@@ -75,6 +77,8 @@ function PoloDisjuntor({ x, d, fechado }) {
 }
 
 function Alavanca({ w, d, fechado, cor = '#111' }) {
+  // com o modelo real, a alavanca é a dele: aqui fica só a tarja de estado, na base
+  if (useCasca()) return <Tarja w={w} d={d} fechado={fechado} />;
   return (
     <group position={[0, 2, d + 1]}>
       <Movel rot={[fechado ? -0.38 : 0.5, 0, 0]}>
@@ -86,22 +90,39 @@ function Alavanca({ w, d, fechado, cor = '#111' }) {
   );
 }
 
+/* tarja pequena de estado e nome, na base da peça (não tapa a frente do modelo real) */
+function Tarja({ w, h = 88, d, fechado, nome, texto }) {
+  const t = texto ?? (nome ? `${nome} · ${fechado ? 'ON' : 'OFF'}` : fechado ? 'ON' : 'OFF');
+  const fundo = texto ? '#1d3557' : fechado ? '#2f9e44' : '#c92a2a';
+  return (
+    <Rotulo texto={t} largura={Math.max(18, Math.min(w - 2, 34))} altura={5}
+      fundo={fundo} cor="#ffffff" position={[0, -h / 2 - 4, d * 0.55]} />
+  );
+}
+
 export function DisjuntorDin({ peca, linha }) {
   const [w, h, d] = peca.dims;
   const { polos, alavanca } = peca.modelo.params;
   const e = peca.eletrica;
+  const casca = useCasca();
   const est = useEstado(linha.inst);
   const raioX = useRaioX(linha.inst);
   const fechado = est.fechado !== false;
   return (
     <group>
       <CorpoModular w={w} h={h} d={d} mat={corpo(raioX, BRANCO_DIN)} />
-      {Array.from({ length: polos - 1 }, (_, i) => (
-        <Caixa key={i} args={[0.6, h * 0.98, d * 0.98]} position={[-w / 2 + 18 * (i + 1), 0, d / 2]} mat={raioX ? VIDRO : MAT.plasticoCinza} />
-      ))}
-      <Alavanca w={w} d={d} fechado={fechado} cor={alavanca} />
-      <Rotulo texto={[`${e.curva}${e.In}`, e.dc ? 'DC' : linha.inst]} largura={Math.min(w - 4, 30)} altura={13}
-        fundo="#ffffff" cor="#111" position={[0, -13, d + 0.2]} />
+      <Corpo>
+        {Array.from({ length: polos - 1 }, (_, i) => (
+          <Caixa key={i} args={[0.6, h * 0.98, d * 0.98]} position={[-w / 2 + 18 * (i + 1), 0, d / 2]} mat={raioX ? VIDRO : MAT.plasticoCinza} />
+        ))}
+      </Corpo>
+      {casca ? <Tarja w={w} h={h} d={d} fechado={fechado} nome={linha.inst} /> : (
+        <>
+          <Alavanca w={w} d={d} fechado={fechado} cor={alavanca} />
+          <Rotulo texto={[`${e.curva}${e.In}`, e.dc ? 'DC' : linha.inst]} largura={Math.min(w - 4, 30)} altura={13}
+            fundo="#ffffff" cor="#111" position={[0, -13, d + 0.2]} />
+        </>
+      )}
       {raioX && Array.from({ length: polos }, (_, i) => <PoloDisjuntor key={i} x={-w / 2 + 9 + 18 * i} d={d} fechado={fechado} />)}
       <Bornes n={polos} w={w} y={h / 2 - 7} z={d * 0.55} />
       <Bornes n={polos} w={w} y={-h / 2 + 7} z={d * 0.55} />
@@ -117,9 +138,13 @@ export function DrDin({ peca, linha }) {
   return (
     <group>
       <CorpoModular w={w} h={h} d={d} mat={corpo(raioX, BRANCO_DIN)} />
-      <Alavanca w={w} d={d} fechado={fechado} />
-      <Caixa args={[7, 7, 3]} position={[w / 2 - 7, -6, d + 1.5]} mat={plastico('#fab005')} />
-      <Rotulo texto={['DR 30 mA', linha.inst]} largura={w - 6} altura={13} fundo="#ffffff" cor="#111" position={[-3, -14, d + 0.2]} />
+      {useCasca() ? <Tarja w={w} h={h} d={d} fechado={fechado} nome={linha.inst} /> : (
+        <>
+          <Alavanca w={w} d={d} fechado={fechado} />
+          <Caixa args={[7, 7, 3]} position={[w / 2 - 7, -6, d + 1.5]} mat={plastico('#fab005')} />
+          <Rotulo texto={['DR 30 mA', linha.inst]} largura={w - 6} altura={13} fundo="#ffffff" cor="#111" position={[-3, -14, d + 0.2]} />
+        </>
+      )}
       {raioX && (
         <group position={[0, -4, d * 0.42]}>
           {/* transformador toroidal: fase e neutro passam por dentro; a diferença induz corrente na bobina de disparo */}
@@ -145,10 +170,14 @@ export function SeccionadoraDin({ peca, linha }) {
   return (
     <group>
       <CorpoModular w={w} h={h} d={d} mat={corpo(raioX, plastico('#5c636a'))} />
-      <Movel rot={[0, 0, fechado ? -Math.PI / 2 : 0]}>
-        <Caixa args={[8, 8, 30]} position={[0, 0, d + 12]} mat={MAT.inox} />
-      </Movel>
-      <Rotulo texto={['Q0', fechado ? 'I' : '0']} largura={22} altura={11} fundo="#fab005" cor="#111" position={[0, -22, d * 0.6 + 0.3]} />
+      {useCasca() ? <Tarja w={w} h={h} d={d} fechado={fechado} nome="Q0" /> : (
+        <>
+          <Movel rot={[0, 0, fechado ? -Math.PI / 2 : 0]}>
+            <Caixa args={[8, 8, 30]} position={[0, 0, d + 12]} mat={MAT.inox} />
+          </Movel>
+          <Rotulo texto={['Q0', fechado ? 'I' : '0']} largura={22} altura={11} fundo="#fab005" cor="#111" position={[0, -22, d * 0.6 + 0.3]} />
+        </>
+      )}
       {raioX && [-12, 12].map(x => (
         <group key={x} position={[x, 0, d * 0.4]}>
           <Caixa args={[5, 4, 5]} position={[0, 12, 0]} mat={PRATA} />
@@ -170,13 +199,19 @@ export function ContatorDin({ peca, linha }) {
   const fechado = !!est.fechado;
   return (
     <group>
-      <Caixa args={[w, h, d * 0.7]} position={[0, 0, d * 0.35]} mat={corpo(raioX, CINZA_DIN)} raio={raioX ? 0 : 2} />
-      <Caixa args={[w - 6, h - 16, d * 0.3]} position={[0, 0, d * 0.85]} mat={corpo(raioX, BRANCO_DIN)} raio={raioX ? 0 : 2} />
+      <Corpo>
+        <Caixa args={[w, h, d * 0.7]} position={[0, 0, d * 0.35]} mat={corpo(raioX, CINZA_DIN)} raio={raioX ? 0 : 2} />
+        <Caixa args={[w - 6, h - 16, d * 0.3]} position={[0, 0, d * 0.85]} mat={corpo(raioX, BRANCO_DIN)} raio={raioX ? 0 : 2} />
+      </Corpo>
       {/* janela do indicador: o "botão" de teste afunda quando fecha */}
-      <Movel pos={[0, 4, d + (fechado ? -1.5 : 0.8)]}>
-        <Caixa args={[10, 6, 2]} mat={fechado ? plastico('#e03131') : plastico('#2f9e44')} />
-      </Movel>
-      <Rotulo texto={[linha.inst, fechado ? 'FECHADO' : 'aberto']} largura={30} altura={11} fundo="#ffffff" cor="#111" position={[0, -11, d + 0.3]} />
+      {useCasca() ? <Tarja w={w} h={h} d={d} fechado={fechado} nome={linha.inst} /> : (
+        <>
+          <Movel pos={[0, 4, d + (fechado ? -1.5 : 0.8)]}>
+            <Caixa args={[10, 6, 2]} mat={fechado ? plastico('#e03131') : plastico('#2f9e44')} />
+          </Movel>
+          <Rotulo texto={[linha.inst, fechado ? 'FECHADO' : 'aberto']} largura={30} altura={11} fundo="#ffffff" cor="#111" position={[0, -11, d + 0.3]} />
+        </>
+      )}
       {raioX && (
         <group position={[0, 0, d * 0.42]}>
           {/* núcleo fixo e bobina A1-A2 */}
@@ -213,10 +248,12 @@ export function SsrDissipador({ linha }) {
   const aq = !!est.conduzindo;
   return (
     <group>
-      <Caixa args={[52, 100, 8]} position={[0, 0, 4]} mat={MAT.aluminio} />
-      <Aletas n={9} passo={6} tam={[1.6, 100, 60]} eixo="x" position={[0, 0, 38]} mat={MAT.aluminio} />
-      <Caixa args={[52, 100, 4]} position={[0, 0, 70]} mat={MAT.aluminio} />
-      <Caixa args={[45, 62, 30]} position={[0, 0, 87]} mat={corpo(raioX, plastico('#1e2024'))} raio={raioX ? 0 : 1.5} />
+      <Corpo>
+        <Caixa args={[52, 100, 8]} position={[0, 0, 4]} mat={MAT.aluminio} />
+        <Aletas n={9} passo={6} tam={[1.6, 100, 60]} eixo="x" position={[0, 0, 38]} mat={MAT.aluminio} />
+        <Caixa args={[52, 100, 4]} position={[0, 0, 70]} mat={MAT.aluminio} />
+        <Caixa args={[45, 62, 30]} position={[0, 0, 87]} mat={corpo(raioX, plastico('#1e2024'))} raio={raioX ? 0 : 1.5} />
+      </Corpo>
       {raioX && (
         <group position={[0, 0, 80]}>
           <Caixa args={[14, 14, 3]} mat={aq ? COBRE_ACESO : plastico('#343a40')} />
@@ -224,10 +261,12 @@ export function SsrDissipador({ linha }) {
           <Rotulo texto={aq ? 'triac conduzindo' : 'triac bloqueado'} largura={30} altura={6} fundo="#fff3bf" cor="#111" position={[0, -14, 2]} />
         </group>
       )}
-      <Caixa args={[40, 20, 1]} position={[0, 0, 102.5]} mat={plastico('#f8f9fa')} />
-      <Rotulo texto={['SSR 25 A', '24-380 VAC']} largura={38} altura={18} fundo="#f8f9fa" cor="#111" position={[0, 0, 103.1]} />
+      <Corpo>
+        <Caixa args={[40, 20, 1]} position={[0, 0, 102.5]} mat={plastico('#f8f9fa')} />
+        <Rotulo texto={['SSR 25 A', '24-380 VAC']} largura={38} altura={18} fundo="#f8f9fa" cor="#111" position={[0, 0, 103.1]} />
+      </Corpo>
       <mesh position={[14, -18, 103]} material={matLuz('#ff3b30', aq)}><sphereGeometry args={[1.8, 10, 8]} /></mesh>
-      {[[-12, 25], [12, 25], [-12, -25], [12, -25]].map(([x, y], i) => <Parafuso key={i} r={3} position={[x, y, 103]} />)}
+      <Corpo>{[[-12, 25], [12, 25], [-12, -25], [12, -25]].map(([x, y], i) => <Parafuso key={i} r={3} position={[x, y, 103]} />)}</Corpo>
     </group>
   );
 }
@@ -236,7 +275,8 @@ export function SsrDissipador({ linha }) {
 function ReleUm({ on, raioX, destaque }) {
   return (
     <group>
-      <Caixa args={[15.5, 19, 15]} position={[0, 0, 7.5]} mat={raioX ? VIDRO : plastico('#1c64c4', 0.4)} />
+      {raioX ? <Caixa args={[15.5, 19, 15]} position={[0, 0, 7.5]} mat={VIDRO} />
+        : <Corpo><Caixa args={[15.5, 19, 15]} position={[0, 0, 7.5]} mat={plastico('#1c64c4', 0.4)} /></Corpo>}
       {raioX && (
         <group position={[0, 0, 7]}>
           <Cilindro r={3.4} h={8} position={[-3, -3, 0]} mat={on ? COBRE_ACESO : MAT.cobre} />
@@ -270,15 +310,17 @@ export function ModuloRele({ linha }) {
   })));
   return (
     <group>
-      <BaseDin w={185} h={92} alt={7} />
-      <Caixa args={[180, 86, 1.6]} position={[0, 0, 9]} mat={plastico('#14181d')} />
+      <Corpo>
+        <BaseDin w={185} h={92} alt={7} />
+        <Caixa args={[180, 86, 1.6]} position={[0, 0, 9]} mat={plastico('#14181d')} />
+      </Corpo>
       {K.map((on, i) => {
         const fila = Math.floor(i / 8), col = i % 8;
         const x = -78 + col * 22.3, y = fila ? -18 : 18;
         return (
           <group key={i} position={[x, y, 10]}>
             <ReleUm on={on} raioX={raioX} destaque={sub === `K${i + 1}`} />
-            <Caixa args={[15, 9, 9]} position={[0, fila ? -17 : 17, 4.5]} mat={plastico('#1c7ed6')} />
+            <Corpo><Caixa args={[15, 9, 9]} position={[0, fila ? -17 : 17, 4.5]} mat={plastico('#1c7ed6')} /></Corpo>
             <mesh position={[0, fila ? 11.5 : -11.5, 1.6]} material={matLuz('#ff3b30', on)}><boxGeometry args={[2, 1.2, 1]} /></mesh>
             <Rotulo texto={`K${i + 1}`} largura={9} altura={4} fundo={null} cor="#ffffff" position={[0, fila ? 14.5 : -14.5, 1.7]} />
           </group>
@@ -368,12 +410,14 @@ export function ControladorPorta({ linha }) {
   const txt = !est.ligado ? '' : tLim === undefined ? '----' : tLim.toFixed(1);
   return (
     <group>
-      <Caixa args={[45, 45, 80]} position={[0, 0, -40]} mat={plastico('#2b2f35')} />
-      <Caixa args={[48, 48, 6]} position={[0, 0, 3]} mat={plastico('#111')} raio={1.5} />
+      <Corpo>
+        <Caixa args={[45, 45, 80]} position={[0, 0, -40]} mat={plastico('#2b2f35')} />
+        <Caixa args={[48, 48, 6]} position={[0, 0, 3]} mat={plastico('#111')} raio={1.5} />
+      </Corpo>
       <Rotulo texto={txt || ' '} largura={34} altura={14} fundo="#140303" cor={atuou ? '#ffd43b' : '#ff4d4f'} position={[0, 8, 6.2]} />
       <Rotulo texto={!est.ligado ? 'desligado' : atuou ? 'LIM ATUOU' : 'N1040 · LIM'} largura={34} altura={6} fundo={null} cor="#adb5bd" position={[0, -6, 6.2]} />
       <mesh position={[18, 18, 6.3]} material={matLuz('#40c057', !!est.rele)}><boxGeometry args={[3, 2, 1]} /></mesh>
-      {[-12, 0, 12].map(x => <Caixa key={x} args={[8, 5, 1.5]} position={[x, -16, 6.4]} mat={plastico('#495057')} />)}
+      <Corpo>{[-12, 0, 12].map(x => <Caixa key={x} args={[8, 5, 1.5]} position={[x, -16, 6.4]} mat={plastico('#495057')} />)}</Corpo>
       <Plaqueta texto="LIMITADOR" y={-34} />
     </group>
   );
@@ -383,13 +427,16 @@ export function MedidorPzem({ linha }) {
   const est = useEstado(linha.inst);
   return (
     <group>
-      <Caixa args={[48, 75, 6]} position={[0, 0, 3]} mat={plastico('#5c636a')} />
-      <Caixa args={[46, 62, 28]} position={[0, 0, 20]} mat={plastico('#e9ecef', 0.45)} raio={2} />
-      <Caixa args={[40, 13, 9]} position={[0, 27, 30]} mat={plastico('#1e2024')} />
-      {[-13, 0, 13].map(x => <Parafuso key={x} r={2.2} position={[x, 27, 35]} />)}
-      <Caixa args={[24, 9, 8]} position={[0, -28, 29]} mat={plastico('#2b8a3e')} />
-      {[-6, 6].map(x => <Parafuso key={x} r={1.7} position={[x, -28, 33.5]} />)}
-      <Rotulo texto={['PZEM-016', linha.inst]} largura={36} altura={14} fundo="#ffffff" cor="#1d3557" position={[0, 4, 34.1]} />
+      <Corpo>
+        <Caixa args={[48, 75, 6]} position={[0, 0, 3]} mat={plastico('#5c636a')} />
+        <Caixa args={[46, 62, 28]} position={[0, 0, 20]} mat={plastico('#e9ecef', 0.45)} raio={2} />
+        <Caixa args={[40, 13, 9]} position={[0, 27, 30]} mat={plastico('#1e2024')} />
+        {[-13, 0, 13].map(x => <Parafuso key={x} r={2.2} position={[x, 27, 35]} />)}
+        <Caixa args={[24, 9, 8]} position={[0, -28, 29]} mat={plastico('#2b8a3e')} />
+        {[-6, 6].map(x => <Parafuso key={x} r={1.7} position={[x, -28, 33.5]} />)}
+      </Corpo>
+      {useCasca() ? <Tarja w={48} h={75} d={35} texto={linha.inst} />
+        : <Rotulo texto={['PZEM-016', linha.inst]} largura={36} altura={14} fundo="#ffffff" cor="#1d3557" position={[0, 4, 34.1]} />}
       <mesh position={[-15, -14, 34.2]} material={matLuz('#ffd43b', !!est.ligado)}><boxGeometry args={[2.4, 1.6, 1]} /></mesh>
       <mesh position={[15, -14, 34.2]} material={matLuz('#40c057', !!est.comunicando)}><boxGeometry args={[2.4, 1.6, 1]} /></mesh>
     </group>

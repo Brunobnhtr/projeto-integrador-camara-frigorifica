@@ -39,7 +39,9 @@ function disjuntor({ id, polos, curva, In, codigo, preco, dc = false, nome, desc
     certificacoes: dc ? ['IEC 60947-2'] : ['INMETRO', 'NBR NM 60898'],
     eletrica: { In, curva, polos, dc },
     preco: est(preco),
-    modelo: { glb: null, params: { polos, alavanca: dc ? '#1c7ed6' : '#111' } },
+    // um modelo por tamanho de corpo: todo MDW 1P usa mdw-1p.glb, todo 2P usa mdw-2p.glb
+    // o modelo do Meshy veio de lado: gira para a frente olhar para fora do painel
+    modelo: { glb: polos === 1 ? 'mdw-1p' : 'mdw-2p', rotGlb: [0, 90, 0], params: { polos, alavanca: dc ? '#1c7ed6' : '#111' } },
     terminais: bornesDin(dims, topo, base),
     descricao,
   };
@@ -55,7 +57,7 @@ export const PECAS_PAINEL = [
     certificacoes: ['IEC 60947-3'],
     eletrica: { In: 32 },
     preco: est(130),
-    modelo: { glb: null, params: {} },
+    modelo: { rotGlb: [90, 0, 0], glb: null, params: {} },
     terminais: bornesDin([54, 88, 72], ['1', '3'], ['2', '4']),
     descricao: 'A primeira peça depois da entrada: desliga o painel inteiro, fase e neutro, de forma visível. '
       + 'Não protege contra curto — quem protege é o disjuntor geral logo depois.',
@@ -123,7 +125,7 @@ export const PECAS_PAINEL = [
     certificacoes: ['IEC 62314'],
     eletrica: { Ie: 25 },
     preco: est(190),
-    modelo: { glb: null, params: {} },
+    modelo: { rotGlb: [90, 90, 0], glb: null, params: {} },
     terminais: [
       { id: '1', papel: 'L_ENTRA', tipo: 'parafuso', p: [-12, 30, 108] },
       { id: '2', papel: 'L_SAI', tipo: 'parafuso', p: [-12, -30, 108] },
@@ -195,7 +197,7 @@ export const PECAS_PAINEL = [
       Seriais: '4 (Serial1 → ESP32, Serial2 → Nextion)', Alimentação: '5 V pela fonte de lógica' },
     certificacoes: ['CE', 'FCC'],
     preco: est(520),
-    modelo: { glb: null, params: {} },
+    modelo: { rotGlb: [90, 0, 0], glb: null, params: {} },
     terminais: [],
     descricao: 'O controlador que a fábrica já usa. Continua dono do ciclo térmico: lê os sensores, '
       + 'roda o controle do compressor e da resistência, intertravamentos e a IHM local. O ESP32 não '
@@ -218,7 +220,7 @@ export const PECAS_PAINEL = [
     categoria: 'interface', montagem: 'din', dims: [185, 92, 32],
     specs: { Canais: '16', Contato: '10 A 250 Vca / 30 Vcc (NA/NF)', Comando: '5 V, optoacoplado', Uso: '10 de 16 (6 reserva)' },
     certificacoes: [], preco: est(85),
-    modelo: { glb: null, params: { n: 16 } },
+    modelo: { rotGlb: [90, 0, 0], glb: null, params: { n: 16 } },
     terminais: [],
     descricao: 'Os relés de interface entre o Arduino e o campo: bobinas dos contatores, solenoide, '
       + 'ventilador, luzes da câmara, visor e os sinaleiros LED da porta. O optoacoplador isola a '
@@ -309,7 +311,7 @@ export const PECAS_PAINEL = [
       Tensão: '80–260 Vca', Corrente: '0–10 A (começa a medir em 10 mA)', Resolução: '1 mA · 0,1 W',
       Exatidão: '±0,5 % da leitura', Comunicação: 'RS-485 Modbus RTU isolado, endereço 1–247' },
     certificacoes: ['CE'], preco: est(85),
-    modelo: { glb: null, params: {} },
+    modelo: { rotGlb: [0, 0, 90], glb: null, params: {} },
     terminais: [
       { id: 'L-IN', papel: 'FASE_ENTRA', tipo: 'parafuso', p: [-12, 30, 35] },
       { id: 'L-OUT', papel: 'FASE_SAI', tipo: 'parafuso', p: [12, 30, 35] },
@@ -339,7 +341,7 @@ export const PECAS_PAINEL = [
     categoria: 'comunicacao', montagem: 'din', dims: [72, 88, 60],
     specs: { Portas: '1 mestre → 4 segmentos isolados', Segmento: 'até 32 cargas', Uso: 'S1 prateleiras 1–2, S2 3–4, S3 5, S4 reserva' },
     certificacoes: [], preco: est(140),
-    modelo: { glb: null, params: { cor: '#495057', rotulo: 'HUB RS-485', bornes: 10 } },
+    modelo: { rotGlb: [90, 0, 0], glb: null, params: { cor: '#495057', rotulo: 'HUB RS-485', bornes: 10 } },
     terminais: [],
     descricao: 'O RS-485 aceita 32 cargas por trecho; com 50 medidores o barramento é dividido em 3 segmentos. '
       + 'Um defeito num segmento não derruba a leitura dos outros.',
@@ -352,7 +354,7 @@ export const PECAS_PAINEL = [
     categoria: 'bornes', montagem: 'din', dims: [5.2, 50, 42],
     specs: { Seção: '0,5–2,5 mm²', Corrente: '24 A', Tensão: '800 V' },
     certificacoes: ['IEC 60947-7-1'], preco: est(4.5),
-    modelo: { glb: null, params: { cor: '#adb5bd' } },
+    modelo: { rotGlb: [0, 90, 0], glb: null, params: { cor: '#adb5bd' } },
     terminais: [],
     descricao: 'Réguas de saída para a caixa de interface da câmara (XI-01): XP no painel (X1–X3) e XQ no '
       + 'quadro de medição (X4), com os mesmos bornes na mesma ordem.',
